@@ -1,0 +1,44 @@
+# Roadmap
+
+Owned by `curriculum-architect` (curriculum) and the product owner (product). Update it when a work order closes.
+
+## Where we are: v0.1
+
+Four units, nine lessons, 56 words and expressions, 19 sentences, 63 characters, nine history cards. Eight exercise types, spaced-repetition review, streak, daily goal, Spanish and English interface, installable PWA.
+
+## Curriculum
+
+The goal of the first course is survival conversation: roughly the 300 most useful everyday words, which overlap heavily with HSK levels 1 and 2. Order is by usefulness for a traveller or beginner in conversation, not by textbook chapter.
+
+| Unit | Theme | Lessons (planned) | Key words and structures | Status |
+| --- | --- | --- | --- | --- |
+| 1 | The sounds | Tones · Pinyin | 4 tones, tricky initials, 好 很 吃 喝 去 茶 | shipped |
+| 2 | First words | Hello · People · Countries | 你好 谢谢 我 你 他 是 不 也 吗 中国 西班牙 | shipped |
+| 3 | Numbers and characters | 1–5 · to 99 · Pictographs | 一…十, 口 日 月 山 木 火 水 明 | shipped |
+| 4 | Survival | Shopping · **Asking for help** · **Yes, no, maybe** | 要 这个 那个 多少钱 有 没有 · 请 帮 懂 会 说 · 对 可以 行 | 1 of 3 |
+| 5 | Eating and drinking | Food · Ordering · Paying | 饭 面 水 菜 肉 好吃 · 我要… 来一个 · 买单 块 | planned |
+| 6 | Time | Today and tomorrow · Clock · Days and dates | 今天 明天 昨天 现在 · 点 分 · 星期 月 号 · 了 (completed) | planned |
+| 7 | Getting around | Where · Directions · Transport | 在 哪儿 这儿 那儿 · 左 右 前 · 车 地铁 机场 · 怎么 | planned |
+| 8 | Family and people | Family · Describing · Age | 家 儿子 女儿 朋友 · 大 小 高 · 几岁 · 的 (possession) | planned |
+| 9 | Daily life | Verbs of the day · Likes · Can and want | 看 听 说 买 做 工作 学习 · 喜欢 · 想 会 能 | planned |
+| 10 | Talking | Questions · Opinions · On the phone | 什么 谁 为什么 怎么样 · 觉得 因为 所以 · 喂 | planned |
+
+Each planned lesson becomes a work order with a brief from the architect: the word list (with frequency rank and reason), the single grammar point, target sentences, and the history card it unlocks.
+
+History cards still to write (one per new lesson), in rough order: the Great Canal, the invention of paper in detail, Chinese New Year, the zodiac, the abacus, Marco Polo and the Yuan, porcelain, the four great inventions, the imperial exams, the first Spanish contacts via Manila, pinyin's creation in the 1950s, simplified versus traditional characters.
+
+## Product
+
+| Item | Why | Owner |
+| --- | --- | --- |
+| Independent language review of units 1–4 | The v0.1 Chinese was written and checked by one agent. Gate G2 demands a second | `linguist-reviewer` (WO-002) |
+| Capacitor shell for iOS and Android | The owner wants store releases | `release-engineer` (WO-003) |
+| Native speech adapter | Web Speech is missing in iOS and Android webviews | `frontend-engineer` (WO-004) |
+| Recorded or neural audio per item | Text-to-speech quality varies by device; some devices have no Chinese voice | `frontend-engineer` + content |
+| Dialogue exercise | Short two-person exchanges: the next step in listening | `frontend-engineer` (WO-005) |
+| FSRS scheduler | More efficient than the SM-2 variant; fewer reviews for the same retention | `frontend-engineer` |
+| Typing pinyin answers | Production without multiple choice | `frontend-engineer` |
+| Placement test | Let non-beginners skip ahead | `curriculum-architect` + engineer |
+| Cloud sync and accounts | Same progress on phone and computer | `frontend-engineer` |
+| Reminders | A daily nudge protects the streak (native builds) | `release-engineer` |
+| More interface languages | The content model is already per-language | `lesson-author` |

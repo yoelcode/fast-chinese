@@ -1,0 +1,243 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { getLesson, itemsUpTo, lessonOrder, type Item } from '../content';
+import { buildLesson, buildReview, isGraded, shuffle, type Step } from '../engine/exercises';
+import { toneOf } from '../engine/pinyin';
+import { sfx } from '../engine/sfx';
+import { stopSpeaking } from '../engine/speech';
+import { dueCards } from '../engine/srs';
+import { useT } from '../i18n/ui';
+import {
+  completeLesson,
+  completeReview,
+  getState,
+  type LessonOutcome,
+  type ReviewOutcome,
+} from '../state/store';
+import { AudioButton, usePlay } from '../ui/audio';
+import { IconCheck, IconClose } from '../ui/icons';
+import { Sheet } from '../ui/Sheet';
+import { Word } from '../ui/Word';
+import { Complete } from './Complete';
+import { BuildStep } from './steps/BuildStep';
+import { ChooseStep } from './steps/ChooseStep';
+import { MatchStep } from './steps/MatchStep';
+import { SpeakStep } from './steps/SpeakStep';
+import { TeachStep } from './steps/TeachStep';
+import { TipStep } from './steps/TipStep';
+import { ToneStep } from './steps/ToneStep';
+import { WriteStep } from './steps/WriteStep';
+import type { AnswerExtra, Result } from './types';
+
+export type SessionSource = { type: 'lesson'; lessonId: string } | { type: 'review' };
+
+export type SessionOutcome =
+  | { type: 'lesson'; lessonId: string; accuracy: number; outcome: LessonOutcome }
+  | { type: 'review'; accuracy: number; outcome: ReviewOutcome };
+
+interface SessionProps {
+  source: SessionSource;
+  /** Leave the session. `historyId` asks the app to open that history card. */
+  onExit: (historyId?: string) => void;
+}
+
+/** How many times a missed step comes back before we let it go. */
+const MAX_RETRIES = 2;
+
+function learnedItems(): Item[] {
+  const s = getState();
+  const done = lessonOrder.filter((id) => s.lessons[id]);
+  const last = done[done.length - 1];
+  return last ? itemsUpTo(last).filter((i) => s.cards[i.id]) : [];
+}
+
+function buildQueue(source: SessionSource): Step[] {
+  const { settings, cards } = getState();
+  const opts = { speaking: settings.speaking, writing: settings.writing };
+  if (source.type === 'lesson') return buildLesson(getLesson(source.lessonId), opts);
+  return buildReview(dueCards(cards, Date.now()), learnedItems(), opts);
+}
+
+function stepItem(step: Step): Item | null {
+  return 'item' in step ? step.item : null;
+}
+
+export function Session({ source, onExit }: SessionProps) {
+  const { t, l } = useT();
+  const play = usePlay();
+  const [queue, setQueue] = useState<Step[]>(() => buildQueue(source));
+  const [index, setIndex] = useState(0);
+  const [feedback, setFeedback] = useState<Result | null>(null);
+  const [quitting, setQuitting] = useState(false);
+  const [finished, setFinished] = useState<SessionOutcome | null>(null);
+
+  /** First-attempt result per original step, and per item for the review scheduler. */
+  const firstTry = useRef(new Map<string, boolean>());
+  const itemResult = useRef(new Map<string, boolean>());
+  const retries = useRef(new Map<string, number>());
+
+  const step = queue[index];
+  const total = queue.length;
+  const progress = total === 0 ? 1 : (index + (feedback ? 1 : 0)) / total;
+
+  useEffect(() => () => stopSpeaking(), []);
+
+  const finish = () => {
+    const tries = [...firstTry.current.values()];
+    const accuracy = tries.length === 0 ? 1 : tries.filter(Boolean).length / tries.length;
+    sfx.complete();
+    if (source.type === 'lesson') {
+      setFinished({ type: 'lesson', lessonId: source.lessonId, accuracy, outcome: completeLesson(source.lessonId, accuracy) });
+    } else {
+      const results = [...itemResult.current].map(([id, correct]) => ({ id, correct }));
+      setFinished({ type: 'review', accuracy, outcome: completeReview(results) });
+    }
+  };
+
+  const advance = (nextQueue: Step[] = queue) => {
+    setFeedback(null);
+    if (index + 1 >= nextQueue.length) finish();
+    else setIndex(index + 1);
+  };
+
+  const onAnswer = (result: Result, extra?: AnswerExtra) => {
+    if (!step || feedback) return;
+    const origin = step.key.split('~')[0];
+
+    if (result === 'skip') {
+      let next = queue;
+      if (extra?.muteSpeaking) {
+        next = queue.filter((s, i) => i <= index || s.kind !== 'speak');
+        setQueue(next);
+      }
+      advance(next);
+      return;
+    }
+
+    const correct = result === 'correct';
+    if (isGraded(step)) {
+      if (!firstTry.current.has(origin)) firstTry.current.set(origin, correct);
+      const item = stepItem(step);
+      if (item && !itemResult.current.has(item.id)) itemResult.current.set(item.id, correct);
+    }
+
+    if (correct) sfx.correct();
+    else sfx.wrong();
+
+    if (!correct) {
+      const count = retries.current.get(origin) ?? 0;
+      if (count < MAX_RETRIES) {
+        retries.current.set(origin, count + 1);
+        const again: Step =
+          step.kind === 'choose'
+            ? { ...step, key: `${origin}~${count + 1}`, options: shuffle(step.options) }
+            : { ...step, key: `${origin}~${count + 1}` };
+        setQueue((q) => [...q, again]);
+      }
+    }
+
+    const item = stepItem(step);
+    if (item && step.kind !== 'speak') {
+      window.setTimeout(() => void play(step.kind === 'write' ? step.char : item.hanzi), correct ? 350 : 500);
+    }
+    setFeedback(result);
+  };
+
+  // Stable reference for children that keep the callback in effects.
+  const answerRef = useRef(onAnswer);
+  answerRef.current = onAnswer;
+  const handleAnswer = useMemo(() => (r: Result, e?: AnswerExtra) => answerRef.current(r, e), []);
+
+  if (finished) {
+    return <Complete result={finished} onDone={onExit} />;
+  }
+
+  if (!step) {
+    // Nothing to do (for example a review opened with no due cards).
+    return (
+      <div className="session">
+        <div className="step-body">
+          <p className="hint">{t('nothingDue')}</p>
+        </div>
+        <div className="step-footer">
+          <button type="button" className="btn btn-primary" onClick={() => onExit()}>
+            {t('continue')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const locked = feedback !== null;
+  const item = stepItem(step);
+  const title = source.type === 'lesson' ? l(getLesson(source.lessonId).title) : t('reviewTitle');
+
+  return (
+    <div className="session">
+      <header className="session-head">
+        <button type="button" className="icon-btn" aria-label={t('close')} onClick={() => setQuitting(true)}>
+          <IconClose />
+        </button>
+        <div
+          className="progress"
+          role="progressbar"
+          aria-label={title}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+        >
+          <div className="progress-fill" style={{ width: `${Math.max(4, progress * 100)}%` }} />
+        </div>
+      </header>
+
+      <main className="session-main" key={step.key}>
+        {step.kind === 'tip' && <TipStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'teach' && <TeachStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'choose' && <ChooseStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'tone' && <ToneStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'build' && <BuildStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'write' && <WriteStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'speak' && <SpeakStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'match' && <MatchStep step={step} locked={locked} onAnswer={handleAnswer} />}
+
+        {feedback && (
+          <div className={`feedback ${feedback === 'correct' ? 'feedback-ok' : 'feedback-bad'}`} role="status">
+            <div className="feedback-text">
+              <p className="feedback-title">
+                {feedback === 'correct' && <IconCheck size={20} />}
+                {feedback === 'correct' ? t('correct') : t('almost')}
+              </p>
+              {item && (
+                <div className="feedback-item">
+                  <Word hanzi={item.hanzi} pinyin={item.pinyin} size="sm" />
+                  <span className="feedback-meaning">
+                    {l(item.meaning)}
+                    {step.kind === 'tone' && ` · ${t('toneN', { n: toneOf(item.pinyin) })}`}
+                  </span>
+                  <AudioButton text={item.hanzi} label={t('listen')} size="sm" />
+                </div>
+              )}
+            </div>
+            <button type="button" className="btn btn-primary" autoFocus onClick={() => advance()}>
+              {t('continue')}
+            </button>
+          </div>
+        )}
+      </main>
+
+      {quitting && (
+        <Sheet onClose={() => setQuitting(false)} label={t('quitTitle')}>
+          <h2 className="sheet-title">{t('quitTitle')}</h2>
+          <p className="sheet-text">{t('quitBody')}</p>
+          <div className="sheet-actions">
+            <button type="button" className="btn btn-primary" onClick={() => setQuitting(false)}>
+              {t('quitStay')}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => onExit()}>
+              {t('quitLeave')}
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}

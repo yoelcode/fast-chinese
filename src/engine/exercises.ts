@@ -1,0 +1,257 @@
+/**
+ * Turns lesson data into a playable sequence of steps.
+ * Authors only list items; this file decides how they are taught and drilled:
+ * teach in pairs → immediate recall → mixed practice (interleaving) →
+ * sentence building → writing → speaking.
+ */
+import { getItem, hanziChars, itemsUpTo, lessonItems, type Item, type Lesson, type Tip } from '../content';
+import { syllables, toneOf } from './pinyin';
+import type { Card } from './srs';
+
+/**
+ * read          hanzi + pinyin → pick the meaning
+ * recall        meaning → pick the hanzi
+ * listen        audio only → pick the meaning
+ * listen-hanzi  audio only → pick the hanzi
+ */
+export type ChooseMode = 'read' | 'recall' | 'listen' | 'listen-hanzi';
+
+export type Step = { key: string } & (
+  | { kind: 'tip'; tip: Tip }
+  | { kind: 'teach'; item: Item }
+  /** `hint`: show pinyin next to the characters (support that fades as the word matures). */
+  | { kind: 'choose'; item: Item; mode: ChooseMode; options: Item[]; hint: boolean }
+  | { kind: 'tone'; item: Item }
+  | { kind: 'build'; item: Item; tiles: string[] }
+  | { kind: 'write'; item: Item; char: string; pinyin: string }
+  | { kind: 'speak'; item: Item }
+  | { kind: 'match'; items: Item[] }
+);
+
+export type StepKind = Step['kind'];
+
+/** Steps that are answered right or wrong (and re-queued when wrong). */
+export function isGraded(step: Step): boolean {
+  return step.kind !== 'tip' && step.kind !== 'teach';
+}
+
+export interface BuildOptions {
+  speaking: boolean;
+  writing: boolean;
+  rng?: () => number;
+}
+
+type Rng = () => number;
+
+export function shuffle<T>(list: readonly T[], rng: Rng = Math.random): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+let counter = 0;
+const key = (prefix: string) => `${prefix}-${++counter}`;
+
+function isListenMode(mode: ChooseMode): boolean {
+  return mode === 'listen' || mode === 'listen-hanzi';
+}
+
+/** True when `other` would be an unfair wrong option for `target`. */
+function clashes(target: Item, other: Item, mode: ChooseMode): boolean {
+  if (other.id === target.id || other.hanzi === target.hanzi) return true;
+  if (other.meaning.es === target.meaning.es || other.meaning.en === target.meaning.en) return true;
+  // Homophones (他 / 她) cannot be told apart by ear.
+  if (isListenMode(mode) && other.pinyin.toLowerCase() === target.pinyin.toLowerCase()) return true;
+  return false;
+}
+
+/**
+ * Picks wrong options. Items from the same lesson come first (they are the
+ * most confusable, which is what makes recall effortful), then earlier ones.
+ */
+export function pickOptions(target: Item, near: Item[], far: Item[], mode: ChooseMode, rng: Rng, count = 3): Item[] {
+  const chosen: Item[] = [];
+  const take = (candidates: Item[], sameKind: boolean) => {
+    for (const c of shuffle(candidates, rng)) {
+      if (chosen.length >= count) return;
+      if (sameKind && c.kind !== target.kind) continue;
+      if (clashes(target, c, mode)) continue;
+      if (chosen.some((x) => x.id === c.id || clashes(x, c, mode))) continue;
+      chosen.push(c);
+    }
+  };
+  take(near, true);
+  take(far, true);
+  take(near, false);
+  take(far, false);
+  return shuffle([target, ...chosen], rng);
+}
+
+function isSingleToned(item: Item): boolean {
+  const s = syllables(item.pinyin);
+  return item.kind === 'word' && s.length === 1 && toneOf(s[0]) !== 5;
+}
+
+function buildTiles(item: Item, pool: Item[], rng: Rng): string[] {
+  const tokens = item.tokens ?? [];
+  const vocabulary = new Set<string>();
+  for (const p of pool) {
+    if (p.kind === 'word') vocabulary.add(p.hanzi);
+    for (const t of p.tokens ?? []) vocabulary.add(t);
+  }
+  const extras = shuffle(
+    [...vocabulary].filter((w) => !tokens.includes(w) && w.length <= 3),
+    rng,
+  ).slice(0, tokens.length <= 2 ? 2 : 3);
+  return shuffle([...tokens, ...extras], rng);
+}
+
+function writeStep(char: string, pool: Item[]): Step | null {
+  // Find the item (and syllable) the character belongs to, shortest item first.
+  const owners = pool.filter((i) => hanziChars(i.hanzi).includes(char)).sort((a, b) => a.hanzi.length - b.hanzi.length);
+  const owner = owners[0];
+  if (!owner) return null;
+  const idx = hanziChars(owner.hanzi).indexOf(char);
+  return { key: key('write'), kind: 'write', item: owner, char, pinyin: syllables(owner.pinyin)[idx] ?? '' };
+}
+
+/** Alternates the elements of several lists so exercise types are mixed. */
+function interleave<T>(...lists: T[][]): T[] {
+  const out: T[] = [];
+  const max = Math.max(0, ...lists.map((l) => l.length));
+  for (let i = 0; i < max; i++) {
+    for (const l of lists) if (i < l.length) out.push(l[i]);
+  }
+  return out;
+}
+
+const PRACTICE_MODES: ChooseMode[] = ['recall', 'listen', 'read', 'listen-hanzi'];
+
+export function buildLesson(lesson: Lesson, opts: BuildOptions): Step[] {
+  const rng = opts.rng ?? Math.random;
+  const own = lessonItems(lesson);
+  const pool = itemsUpTo(lesson.id);
+  const earlier = pool.filter((p) => !own.includes(p));
+  const words = own.filter((i) => i.kind === 'word');
+  const sentences = own.filter((i) => i.kind === 'sentence');
+  const steps: Step[] = [];
+
+  for (const tip of lesson.tips) steps.push({ key: key('tip'), kind: 'tip', tip });
+
+  // 1 · Teach two words, then immediately ask for one of them.
+  for (let i = 0; i < words.length; i += 2) {
+    const pair = words.slice(i, i + 2);
+    for (const item of pair) steps.push({ key: key('teach'), kind: 'teach', item });
+    const target = pair[0];
+    const mode: ChooseMode = (i / 2) % 2 === 0 ? 'read' : 'listen';
+    steps.push({
+      key: key('choose'),
+      kind: 'choose',
+      item: target,
+      mode,
+      hint: true,
+      options: pickOptions(target, words, earlier, mode, rng),
+    });
+  }
+
+  // 2 · Mixed practice: every word once, in a rotating mode, plus tone drills.
+  const drills: Step[] = shuffle(words, rng).map((item, i) => {
+    const mode = PRACTICE_MODES[i % PRACTICE_MODES.length];
+    // Reading practice hides the pinyin so the eye learns the character itself.
+    return { key: key('choose'), kind: 'choose', item, mode, hint: mode !== 'read', options: pickOptions(item, words, earlier, mode, rng) };
+  });
+
+  const tones: Step[] = [];
+  const toneCandidates = shuffle(words.filter(isSingleToned), rng);
+  if (toneCandidates.length > 0) {
+    for (let i = 0; i < (lesson.toneDrills ?? 0); i++) {
+      tones.push({ key: key('tone'), kind: 'tone', item: toneCandidates[i % toneCandidates.length] });
+    }
+  }
+
+  const practice = interleave(drills, tones);
+  if (words.length >= 4) {
+    const matchItems = shuffle(words, rng).slice(0, 5);
+    practice.splice(Math.ceil(practice.length / 2), 0, { key: key('match'), kind: 'match', items: matchItems });
+  }
+  steps.push(...practice);
+
+  // 3 · Produce: build sentences, write characters.
+  const builds: Step[] = sentences.map((item) => ({
+    key: key('build'),
+    kind: 'build',
+    item,
+    tiles: buildTiles(item, pool, rng),
+  }));
+  const writes: Step[] = opts.writing
+    ? (lesson.write ?? []).map((ch) => writeStep(ch, pool)).filter((s): s is Step => s !== null)
+    : [];
+  steps.push(...interleave(builds, writes));
+
+  // 4 · Understand a full sentence by ear, then say things aloud.
+  if (sentences.length >= 2) {
+    const target = sentences[Math.floor(rng() * sentences.length)];
+    steps.push({
+      key: key('choose'),
+      kind: 'choose',
+      item: target,
+      mode: 'listen',
+      hint: true,
+      options: pickOptions(target, sentences, earlier, 'listen', rng),
+    });
+  }
+  if (opts.speaking) {
+    const speakTargets = [
+      ...shuffle(sentences, rng).slice(0, 1),
+      ...shuffle(
+        words.filter((w) => w.hanzi.length >= 2),
+        rng,
+      ).slice(0, 1),
+    ];
+    if (speakTargets.length === 0 && words.length > 0) speakTargets.push(shuffle(words, rng)[0]);
+    for (const item of speakTargets) steps.push({ key: key('speak'), kind: 'speak', item });
+  }
+
+  return steps;
+}
+
+export const REVIEW_SIZE = 12;
+
+/** A review session over due cards. Weak cards come first. */
+export function buildReview(cards: Card[], learned: Item[], opts: BuildOptions): Step[] {
+  const rng = opts.rng ?? Math.random;
+  const steps: Step[] = [];
+  const due = cards.slice(0, REVIEW_SIZE);
+
+  due.forEach((card, i) => {
+    let item: Item;
+    try {
+      item = getItem(card.id);
+    } catch {
+      return; // card for an item that no longer exists
+    }
+    const near = learned.filter((l) => l.kind === item.kind);
+    if (item.kind === 'sentence') {
+      if (i % 2 === 0 && item.tokens) {
+        steps.push({ key: key('build'), kind: 'build', item, tiles: buildTiles(item, learned, rng) });
+      } else if (opts.speaking && i % 3 === 0) {
+        steps.push({ key: key('speak'), kind: 'speak', item });
+      } else {
+        steps.push({ key: key('choose'), kind: 'choose', item, mode: 'listen', hint: false, options: pickOptions(item, near, learned, 'listen', rng) });
+      }
+      return;
+    }
+    if (isSingleToned(item) && i % 4 === 3) {
+      steps.push({ key: key('tone'), kind: 'tone', item });
+      return;
+    }
+    // Young cards get recognition, mature cards get the harder recall.
+    const mode: ChooseMode = card.reps <= 1 ? (i % 2 === 0 ? 'read' : 'listen') : i % 2 === 0 ? 'recall' : 'listen-hanzi';
+    steps.push({ key: key('choose'), kind: 'choose', item, mode, hint: card.reps <= 1, options: pickOptions(item, near, learned, mode, rng) });
+  });
+
+  return steps;
+}

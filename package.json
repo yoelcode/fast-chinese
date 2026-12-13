@@ -1,0 +1,37 @@
+{
+  "name": "fast-chinese",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run sync:hanzi && vite",
+    "dev:phone": "npm run sync:hanzi && vite --host",
+    "build": "npm run sync:hanzi && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "sync:hanzi": "tsx scripts/sync-hanzi.ts",
+    "icons": "node scripts/make-icons.mjs",
+    "check": "npm run sync:hanzi && tsc --noEmit && vitest run && vite build && node scripts/smoke.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "hanzi-writer": "^3.7.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "hanzi-writer-data": "^2.0.1",
+    "puppeteer-core": "^26.1.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,219 @@
+/**
+ * End-to-end smoke test: serves the production build, opens it in the Chrome or
+ * Edge already installed on this machine, plays a whole lesson like a learner
+ * would, visits every tab, and fails on any console error.
+ * Screenshots land in .smoke/ for visual review.
+ *
+ *   npm run build && npm run smoke
+ *   CHROME_PATH=/path/to/chrome npm run smoke     (custom browser)
+ *   SMOKE_LANG=en npm run smoke                   (English interface)
+ */
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+import { preview } from 'vite';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const shots = join(root, '.smoke');
+const lang = process.env.SMOKE_LANG === 'en' ? 'en' : 'es';
+const scheme = process.env.SMOKE_SCHEME === 'dark' ? 'dark' : 'light';
+
+const BROWSERS = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+].filter(Boolean);
+
+const executablePath = BROWSERS.find((p) => existsSync(p));
+if (!executablePath) {
+  console.error('smoke: no Chrome or Edge found. Set CHROME_PATH.');
+  process.exit(2);
+}
+if (!existsSync(join(root, 'dist', 'index.html'))) {
+  console.error('smoke: dist/ is missing. Run `npm run build` first.');
+  process.exit(2);
+}
+
+rmSync(shots, { recursive: true, force: true });
+mkdirSync(shots, { recursive: true });
+
+const server = await preview({ root, preview: { port: 4317, strictPort: false }, logLevel: 'silent' });
+const url = server.resolvedUrls.local[0];
+const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--mute-audio', `--lang=${lang}`] });
+
+const problems = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failed = false;
+
+try {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
+  await page.evaluateOnNewDocument((l) => {
+    Object.defineProperty(navigator, 'language', { get: () => l });
+  }, lang);
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+  });
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()}`));
+  page.on('response', (r) => {
+    if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+
+  let n = 0;
+  const shot = async (name) => {
+    await sleep(450);
+    await page.screenshot({ path: join(shots, `${String(++n).padStart(2, '0')}-${name}.png`) });
+  };
+  const has = (sel) => page.$(sel).then(Boolean);
+  const click = async (sel) => {
+    await page.waitForSelector(sel, { timeout: 5000 });
+    await page.click(sel);
+    await sleep(120);
+  };
+  const check = (ok, message) => {
+    if (!ok) problems.push(`check failed: ${message}`);
+  };
+
+  /** Plays the open session to the end. Returns the step kinds seen. */
+  const play = async (label) => {
+    const seen = new Set();
+    for (let guard = 0; guard < 400; guard++) {
+      if (await has('.complete')) break;
+      if (await has('.feedback .btn-primary')) {
+        await click('.feedback .btn-primary');
+        continue;
+      }
+      const kind = await page.evaluate(() => {
+        const body = document.querySelector('.step-body');
+        return [...(body?.classList ?? [])].find((c) => c.startsWith('step-') && c !== 'step-body')?.slice(5) ?? null;
+      });
+      if (!kind) {
+        await sleep(100);
+        continue;
+      }
+      if (!seen.has(kind)) {
+        seen.add(kind);
+        if (kind === 'write') {
+          await page.waitForSelector('.stroke-host svg', { timeout: 5000 });
+          await sleep(600);
+          check(!(await has('.stroke-fallback')), 'stroke data failed to load');
+        }
+        await shot(`${label}-${kind}`);
+      }
+      if (kind === 'tip' || kind === 'teach') {
+        await click('.step-footer .btn-primary');
+      } else if (kind === 'choose' || kind === 'tone') {
+        const options = await page.$$('.option:not(:disabled)');
+        await options[Math.floor(Math.random() * options.length)].click();
+        await sleep(150);
+        if (!seen.has(`${kind}-feedback`)) {
+          seen.add(`${kind}-feedback`);
+          await shot(`${label}-${kind}-feedback`);
+        }
+      } else if (kind === 'build') {
+        for (const tile of await page.$$('.build-bank .tile:not(:disabled)')) await tile.click();
+        await click('.step-footer .btn-primary');
+      } else if (kind === 'write') {
+        await click('.step-footer .btn-ghost');
+      } else if (kind === 'speak') {
+        await click('.footer-row .btn-ghost');
+      } else if (kind === 'match') {
+        for (let tries = 0; tries < 60; tries++) {
+          const left = await page.$('.match-col:first-child .match-cell:not(:disabled)');
+          if (!left) break;
+          const rights = await page.$$('.match-col:last-child .match-cell:not(:disabled)');
+          await left.click();
+          await rights[tries % rights.length].click();
+          await sleep(650);
+        }
+      }
+      await sleep(80);
+    }
+    check(await has('.complete'), `${label} never reached the completion screen`);
+    return seen;
+  };
+
+  // Onboarding
+  await page.goto(url, { waitUntil: 'networkidle0' });
+  await shot('onboarding');
+  await click('.onboarding .btn-primary');
+  await shot('home');
+
+  // First lesson, start to finish
+  await click('.lesson.is-current');
+  await shot('lesson-sheet');
+  await click('.sheet .btn-primary');
+  const first = await play('lesson1');
+  for (const kind of ['tip', 'teach', 'choose', 'tone', 'match']) check(first.has(kind), `lesson 1 has no ${kind} step`);
+  await shot('complete');
+
+  // The reward opens the unlocked history card
+  await click('.unlock-card');
+  check(await has('.story'), 'history card did not open');
+  await shot('history-card');
+  await click('.sheet .btn-primary');
+  await shot('history');
+
+  // Second lesson covers building, writing and speaking
+  await click('.tab:nth-child(1)');
+  check((await page.$$('.lesson.is-done')).length === 1, 'lesson 1 not marked done');
+  await shot('home-after');
+  for (const lessonLabel of ['lesson2', 'lesson3']) {
+    await click('.lesson.is-current');
+    await click('.sheet .btn-primary');
+    const seen = await play(lessonLabel);
+    if (lessonLabel === 'lesson2') check(seen.has('build') && seen.has('speak'), 'lesson 2 lacks build/speak steps');
+    if (lessonLabel === 'lesson3') check(seen.has('write'), 'lesson 3 lacks a write step');
+    await click('.complete .step-footer .btn-primary');
+  }
+
+  // Review: make every card due, then run a session
+  await page.evaluate(() => {
+    const key = 'fast-chinese.progress.v1';
+    const s = JSON.parse(localStorage.getItem(key));
+    for (const c of Object.values(s.cards)) c.due = Date.now() - 1000;
+    localStorage.setItem(key, JSON.stringify(s));
+  });
+  await page.reload({ waitUntil: 'networkidle0' });
+  await click('.tab:nth-child(2)');
+  check(await has('.review-count'), 'no due cards shown');
+  await shot('review');
+  await click('.review-hero .btn-primary');
+  await play('review');
+  await shot('review-complete');
+  await click('.complete .step-footer .btn-primary');
+
+  await click('.tab:nth-child(2)');
+  await shot('review-after');
+  await click('.tab:nth-child(4)');
+  await shot('profile');
+
+  // Wide screen
+  await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
+  await click('.tab:nth-child(1)');
+  await shot('desktop-home');
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  check(!overflow, 'page scrolls horizontally');
+} catch (err) {
+  failed = true;
+  console.error('smoke: crashed —', err);
+} finally {
+  await browser.close();
+  await new Promise((r) => server.httpServer.close(r));
+}
+
+if (problems.length > 0 || failed) {
+  console.error(`smoke: FAILED (${lang}, ${scheme})`);
+  for (const p of [...new Set(problems)]) console.error('  - ' + p);
+  process.exit(1);
+}
+console.log(`smoke: OK (${lang}, ${scheme}) — screenshots in .smoke/`);

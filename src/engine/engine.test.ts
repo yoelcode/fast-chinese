@@ -1,0 +1,171 @@
+import { describe, expect, it } from 'vitest';
+import { getItem, items, lessons } from '../content';
+import { strings } from '../i18n/ui';
+import { buildLesson, buildReview, isGraded, pickOptions } from './exercises';
+import { stripTones, syllables, toneOf, withTone } from './pinyin';
+import { matchesSpeech, numberToHanzi } from './speechMatch';
+import { DAY, dueCards, newCard, review, strength } from './srs';
+
+/** Deterministic random numbers so failures are reproducible. */
+function seeded(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    return s / 4294967296;
+  };
+}
+
+describe('pinyin', () => {
+  it('reads tones', () => {
+    expect(['mā', 'má', 'mǎ', 'mà', 'ma'].map(toneOf)).toEqual([1, 2, 3, 4, 5]);
+    expect(toneOf('Zhōng')).toBe(1);
+    expect(toneOf('qù')).toBe(4);
+  });
+
+  it('strips and restores tone marks', () => {
+    expect(stripTones('Xī bān yá')).toBe('xi ban ya');
+    expect(syllables(' nǐ  hǎo ')).toEqual(['nǐ', 'hǎo']);
+    for (const item of items) {
+      for (const syl of syllables(item.pinyin)) {
+        const tone = toneOf(syl);
+        expect(withTone(stripTones(syl), tone)).toBe(syl.toLowerCase());
+      }
+    }
+  });
+});
+
+describe('spaced repetition', () => {
+  it('pushes a remembered card further away each time', () => {
+    const t0 = 1_000_000;
+    let card = newCard('x', t0);
+    expect(card.due).toBe(t0 + DAY);
+    const intervals: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      card = review(card, true, card.due);
+      intervals.push(card.interval);
+    }
+    expect(intervals[0]).toBe(3);
+    for (let i = 1; i < intervals.length; i++) expect(intervals[i]).toBeGreaterThan(intervals[i - 1]);
+    expect(strength(card)).toBe(4);
+  });
+
+  it('brings a forgotten card back the same day', () => {
+    const now = 5 * DAY;
+    const card = review(review(newCard('x', 0), true, DAY), false, now);
+    expect(card.interval).toBe(0);
+    expect(card.lapses).toBe(1);
+    expect(card.due - now).toBeLessThan(DAY / 2);
+    expect(strength(card)).toBe(0);
+    expect(review(card, true, card.due).interval).toBe(1);
+  });
+
+  it('lists due cards oldest first', () => {
+    const cards = { a: { ...newCard('a', 0), due: 30 }, b: { ...newCard('b', 0), due: 10 }, c: { ...newCard('c', 0), due: 99 } };
+    expect(dueCards(cards, 50).map((c) => c.id)).toEqual(['b', 'a']);
+  });
+});
+
+describe('exercise generator', () => {
+  it.each(lessons.map((l) => [l.id, l] as const))('%s builds a fair, complete session', (_id, lesson) => {
+    for (const seed of [1, 7, 42, 2026]) {
+      const steps = buildLesson(lesson, { speaking: true, writing: true, rng: seeded(seed) });
+      const keys = steps.map((s) => s.key);
+      expect(new Set(keys).size).toBe(keys.length);
+
+      // Every new word is taught before it is first tested, and every item is practised.
+      const taught = new Set<string>();
+      const practised = new Set<string>();
+      for (const step of steps) {
+        if (step.kind === 'teach') taught.add(step.item.id);
+        if (isGraded(step) && 'item' in step) {
+          practised.add(step.item.id);
+          if (step.item.kind === 'word' && lesson.items.includes(step.item.id)) {
+            expect(taught.has(step.item.id), `${step.item.id} tested before taught`).toBe(true);
+          }
+        }
+      }
+      for (const id of lesson.items) expect(practised.has(id), `${id} never practised`).toBe(true);
+
+      for (const step of steps) {
+        if (step.kind === 'choose') {
+          const { item, options, mode } = step;
+          expect(options.length).toBeGreaterThanOrEqual(3);
+          expect(options.filter((o) => o.id === item.id).length).toBe(1);
+          // No two options may look or mean the same, and by ear none may sound the same.
+          expect(new Set(options.map((o) => o.hanzi)).size).toBe(options.length);
+          expect(new Set(options.map((o) => o.meaning.es)).size).toBe(options.length);
+          expect(new Set(options.map((o) => o.meaning.en)).size).toBe(options.length);
+          if (mode === 'listen' || mode === 'listen-hanzi') {
+            expect(new Set(options.map((o) => o.pinyin.toLowerCase())).size).toBe(options.length);
+          }
+        }
+        if (step.kind === 'build') {
+          for (const token of step.item.tokens!) expect(step.tiles).toContain(token);
+          expect(step.tiles.length).toBeGreaterThan(step.item.tokens!.length);
+        }
+        if (step.kind === 'tone') {
+          expect(syllables(step.item.pinyin).length).toBe(1);
+          expect(toneOf(step.item.pinyin)).not.toBe(5);
+        }
+        if (step.kind === 'match') expect(step.items.length).toBeGreaterThanOrEqual(4);
+      }
+
+      expect(steps.filter((s) => s.kind === 'write').length).toBe(lesson.write?.length ?? 0);
+      expect(steps.length).toBeLessThanOrEqual(45);
+    }
+  });
+
+  it('respects the speaking and writing switches', () => {
+    for (const lesson of lessons) {
+      const steps = buildLesson(lesson, { speaking: false, writing: false, rng: seeded(3) });
+      expect(steps.some((s) => s.kind === 'speak' || s.kind === 'write')).toBe(false);
+    }
+  });
+
+  it('never offers a homophone as a wrong answer by ear', () => {
+    const he = getItem('ta-he');
+    const she = getItem('ta-she');
+    for (let seed = 0; seed < 30; seed++) {
+      const options = pickOptions(he, items, [], 'listen-hanzi', seeded(seed));
+      expect(options).not.toContain(she);
+    }
+  });
+
+  it('builds a review from due cards', () => {
+    const learned = items.slice(0, 20);
+    const cards = learned.map((i) => newCard(i.id, 0));
+    const steps = buildReview(cards, learned, { speaking: true, writing: true, rng: seeded(5) });
+    expect(steps.length).toBe(12);
+    expect(steps.every(isGraded)).toBe(true);
+  });
+});
+
+describe('speech matching', () => {
+  it('accepts exact text, punctuation differences and homophones', () => {
+    expect(matchesSpeech('你好吗？', ['你好吗'])).toBe(true);
+    expect(matchesSpeech('她是我妈妈。', ['他是我妈妈'])).toBe(true);
+    expect(matchesSpeech('谢谢', ['再见', '谢谢'])).toBe(true);
+  });
+
+  it('rejects something else', () => {
+    expect(matchesSpeech('谢谢', ['你好'])).toBe(false);
+    expect(matchesSpeech('我是西班牙人。', ['我是中国人'])).toBe(false);
+  });
+
+  it('understands digits', () => {
+    expect([0, 7, 10, 11, 20, 35, 99].map(numberToHanzi)).toEqual(['零', '七', '十', '十一', '二十', '三十五', '九十九']);
+    expect(matchesSpeech('三十五', ['35'])).toBe(true);
+    expect(matchesSpeech('八', ['8'])).toBe(true);
+  });
+});
+
+describe('interface strings', () => {
+  it('exist in both languages with the same placeholders', () => {
+    for (const [key, text] of Object.entries(strings)) {
+      expect(text.es.trim().length, key).toBeGreaterThan(0);
+      expect(text.en.trim().length, key).toBeGreaterThan(0);
+      const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+      expect(holes(text.es), key).toBe(holes(text.en));
+    }
+  });
+});

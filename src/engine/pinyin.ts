@@ -1,0 +1,75 @@
+/** Pinyin helpers: tone detection, tone stripping and syllable splitting. */
+
+export type Tone = 1 | 2 | 3 | 4 | 5;
+
+const TONE_MARKS: Record<string, [base: string, tone: Tone]> = {
+  ā: ['a', 1], á: ['a', 2], ǎ: ['a', 3], à: ['a', 4],
+  ē: ['e', 1], é: ['e', 2], ě: ['e', 3], è: ['e', 4],
+  ī: ['i', 1], í: ['i', 2], ǐ: ['i', 3], ì: ['i', 4],
+  ō: ['o', 1], ó: ['o', 2], ǒ: ['o', 3], ò: ['o', 4],
+  ū: ['u', 1], ú: ['u', 2], ǔ: ['u', 3], ù: ['u', 4],
+  ǖ: ['ü', 1], ǘ: ['ü', 2], ǚ: ['ü', 3], ǜ: ['ü', 4],
+};
+
+/** Tone of a single syllable (5 = neutral). */
+export function toneOf(syllable: string): Tone {
+  for (const ch of syllable.toLowerCase()) {
+    const hit = TONE_MARKS[ch];
+    if (hit) return hit[1];
+  }
+  return 5;
+}
+
+/** "Zhōng" → "zhong". Lower-cases and removes tone marks. */
+export function stripTones(pinyin: string): string {
+  let out = '';
+  for (const ch of pinyin.toLowerCase()) {
+    out += TONE_MARKS[ch]?.[0] ?? ch;
+  }
+  return out;
+}
+
+/** "nǐ hǎo" → ["nǐ", "hǎo"]. */
+export function syllables(pinyin: string): string[] {
+  return pinyin.trim().split(/\s+/).filter(Boolean);
+}
+
+const VOWEL_ORDER = ['a', 'o', 'e'];
+const MARKED: Record<string, string[]> = {
+  a: ['ā', 'á', 'ǎ', 'à'],
+  e: ['ē', 'é', 'ě', 'è'],
+  i: ['ī', 'í', 'ǐ', 'ì'],
+  o: ['ō', 'ó', 'ǒ', 'ò'],
+  u: ['ū', 'ú', 'ǔ', 'ù'],
+  ü: ['ǖ', 'ǘ', 'ǚ', 'ǜ'],
+};
+
+/** Put a tone mark on a bare syllable: ("ma", 3) → "mǎ". Used by tone drills. */
+export function withTone(bare: string, tone: Tone): string {
+  const s = stripTones(bare);
+  if (tone === 5) return s;
+  // Standard placement: a, o, e take the mark; in "iu"/"ui" the last vowel does.
+  let target = -1;
+  for (const v of VOWEL_ORDER) {
+    const i = s.indexOf(v);
+    if (i !== -1) {
+      target = i;
+      break;
+    }
+  }
+  if (target === -1) {
+    for (let i = s.length - 1; i >= 0; i--) {
+      if ('iuü'.includes(s[i])) {
+        target = i;
+        break;
+      }
+    }
+  }
+  if (target === -1) return s;
+  return s.slice(0, target) + MARKED[s[target]][tone - 1] + s.slice(target + 1);
+}
+
+/** Display form of a multi-syllable pinyin string: joins syllables of one word. */
+export function joinPinyin(pinyin: string): string {
+  return syllables(pinyin).join('');
+}

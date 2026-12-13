@@ -1,0 +1,110 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { lessonOrder } from '../content';
+import { DAY } from '../engine/srs';
+import {
+  completeLesson,
+  completeReview,
+  currentStreak,
+  exportProgress,
+  getState,
+  importProgress,
+  isLessonUnlocked,
+  nextLessonId,
+  resetProgress,
+  starsFor,
+  todayXp,
+  updateSettings,
+} from './store';
+
+const DAY_1 = new Date(2026, 0, 10, 12).getTime();
+
+beforeEach(() => {
+  resetProgress();
+  updateSettings({ dailyGoal: 30 });
+});
+
+describe('progress', () => {
+  it('unlocks lessons one at a time', () => {
+    const [first, second] = lessonOrder;
+    expect(isLessonUnlocked(getState(), first)).toBe(true);
+    expect(isLessonUnlocked(getState(), second)).toBe(false);
+    expect(nextLessonId(getState())).toBe(first);
+
+    completeLesson(first, 1, DAY_1);
+    expect(isLessonUnlocked(getState(), second)).toBe(true);
+    expect(nextLessonId(getState())).toBe(second);
+  });
+
+  it('rewards a first completion with XP, review cards and a history card', () => {
+    const out = completeLesson(lessonOrder[0], 0.95, DAY_1);
+    expect(out.firstTime).toBe(true);
+    expect(out.stars).toBe(3);
+    expect(out.xp).toBe(25);
+    expect(out.newWords).toBeGreaterThan(0);
+    expect(out.unlockedHistory).not.toBeNull();
+    expect(out.streak).toBe(1);
+    expect(out.streakGrew).toBe(true);
+    expect(Object.keys(getState().cards).length).toBe(out.newWords);
+    expect(getState().history).toEqual([out.unlockedHistory]);
+
+    const again = completeLesson(lessonOrder[0], 0.5, DAY_1);
+    expect(again.firstTime).toBe(false);
+    expect(again.newWords).toBe(0);
+    expect(again.unlockedHistory).toBeNull();
+    expect(again.xp).toBeLessThan(out.xp);
+    // The best result is kept.
+    expect(getState().lessons[lessonOrder[0]].stars).toBe(3);
+  });
+
+  it('grades accuracy into stars', () => {
+    expect([1, 0.9, 0.89, 0.7, 0.69, 0].map(starsFor)).toEqual([3, 3, 2, 2, 1, 1]);
+  });
+
+  it('counts a streak across consecutive days and resets after a gap', () => {
+    completeLesson(lessonOrder[0], 1, DAY_1);
+    completeLesson(lessonOrder[1], 1, DAY_1 + DAY);
+    expect(currentStreak(getState(), DAY_1 + DAY)).toBe(2);
+    // Still alive the morning after, gone two days later.
+    expect(currentStreak(getState(), DAY_1 + 2 * DAY)).toBe(2);
+    expect(currentStreak(getState(), DAY_1 + 3 * DAY)).toBe(0);
+
+    completeLesson(lessonOrder[2], 1, DAY_1 + 5 * DAY);
+    expect(currentStreak(getState(), DAY_1 + 5 * DAY)).toBe(1);
+    expect(getState().streak.best).toBe(2);
+  });
+
+  it('tracks the daily goal per day', () => {
+    const out = completeLesson(lessonOrder[0], 1, DAY_1);
+    expect(out.goalReached).toBe(false);
+    expect(todayXp(getState(), DAY_1)).toBe(25);
+    expect(completeLesson(lessonOrder[1], 1, DAY_1).goalReached).toBe(true);
+    expect(todayXp(getState(), DAY_1 + DAY)).toBe(0);
+  });
+
+  it('reschedules cards after a review', () => {
+    completeLesson(lessonOrder[0], 1, DAY_1);
+    const [a, b] = Object.keys(getState().cards);
+    const later = DAY_1 + DAY;
+    const out = completeReview(
+      [
+        { id: a, correct: true },
+        { id: b, correct: false },
+      ],
+      later,
+    );
+    expect(out.remembered).toBe(1);
+    expect(getState().cards[a].due).toBe(later + 3 * DAY);
+    expect(getState().cards[b].interval).toBe(0);
+  });
+
+  it('round-trips a backup and rejects junk', () => {
+    completeLesson(lessonOrder[0], 1, DAY_1);
+    const backup = exportProgress();
+    resetProgress();
+    expect(getState().xp).toBe(0);
+    expect(importProgress(backup)).toBe(true);
+    expect(getState().xp).toBe(25);
+    expect(importProgress('not json')).toBe(false);
+    expect(importProgress('{"version":2}')).toBe(false);
+  });
+});
