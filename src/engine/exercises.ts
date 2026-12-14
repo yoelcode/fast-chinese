@@ -4,7 +4,7 @@
  * teach in pairs → immediate recall → mixed practice (interleaving) →
  * sentence building → writing → speaking.
  */
-import { getItem, hanziChars, itemsUpTo, lessonItems, type Item, type Lesson, type Tip } from '../content';
+import { getItem, getLesson, hanziChars, itemsUpTo, lessonItems, type Item, type Lesson, type Tip, type Unit } from '../content';
 import { syllables, toneOf } from './pinyin';
 import type { Card } from './srs';
 
@@ -25,6 +25,8 @@ export type Step = { key: string } & (
   | { kind: 'build'; item: Item; tiles: string[] }
   | { kind: 'write'; item: Item; char: string; pinyin: string }
   | { kind: 'speak'; item: Item }
+  /** Type the pinyin of a word you see and hear. */
+  | { kind: 'type'; item: Item }
   | { kind: 'match'; items: Item[] }
 );
 
@@ -191,6 +193,12 @@ export function buildLesson(lesson: Lesson, opts: BuildOptions): Step[] {
     : [];
   steps.push(...interleave(builds, writes));
 
+  // Typing the pinyin: active production of the sound, longer words first.
+  const typeTargets = shuffle(words, rng)
+    .sort((a, b) => syllables(b.pinyin).length - syllables(a.pinyin).length)
+    .slice(0, words.length >= 6 ? 2 : 1);
+  for (const item of typeTargets) steps.push({ key: key('type'), kind: 'type', item });
+
   // 4 · Understand a full sentence by ear, then say things aloud.
   if (sentences.length >= 2) {
     const target = sentences[Math.floor(rng() * sentences.length)];
@@ -248,10 +256,43 @@ export function buildReview(cards: Card[], learned: Item[], opts: BuildOptions):
       steps.push({ key: key('tone'), kind: 'tone', item });
       return;
     }
+    // Mature words are sometimes typed from memory: the hardest, most useful recall.
+    if (card.reps >= 2 && i % 5 === 2) {
+      steps.push({ key: key('type'), kind: 'type', item });
+      return;
+    }
     // Young cards get recognition, mature cards get the harder recall.
     const mode: ChooseMode = card.reps <= 1 ? (i % 2 === 0 ? 'read' : 'listen') : i % 2 === 0 ? 'recall' : 'listen-hanzi';
     steps.push({ key: key('choose'), kind: 'choose', item, mode, hint: card.reps <= 1, options: pickOptions(item, near, learned, mode, rng) });
   });
 
+  return steps;
+}
+
+export const UNIT_TEST_WORDS = 10;
+/** Share of first-try answers needed to pass a unit test and skip its lessons. */
+export const UNIT_TEST_PASS = 0.8;
+
+/**
+ * "I already know this": a short test over a unit, for learners who are not
+ * beginners. Recall-heavy and without pinyin support, plus sentence building.
+ */
+export function buildUnitTest(unit: Unit, opts: BuildOptions): Step[] {
+  const rng = opts.rng ?? Math.random;
+  const own = unit.lessons.flatMap((id) => lessonItems(getLesson(id)));
+  const last = unit.lessons[unit.lessons.length - 1];
+  const earlier = itemsUpTo(last).filter((i) => !own.includes(i));
+  const words = own.filter((i) => i.kind === 'word');
+  const modes: ChooseMode[] = ['recall', 'listen', 'read', 'listen-hanzi'];
+  const steps: Step[] = shuffle(words, rng)
+    .slice(0, UNIT_TEST_WORDS)
+    .map((item, i) => {
+      const mode = modes[i % modes.length];
+      return { key: key('choose'), kind: 'choose', item, mode, hint: false, options: pickOptions(item, words, earlier, mode, rng) };
+    });
+  const pool = itemsUpTo(last);
+  for (const item of shuffle(own.filter((i) => i.kind === 'sentence' && i.tokens), rng).slice(0, 2)) {
+    steps.splice(Math.floor(rng() * (steps.length + 1)), 0, { key: key('build'), kind: 'build', item, tiles: buildTiles(item, pool, rng) });
+  }
   return steps;
 }

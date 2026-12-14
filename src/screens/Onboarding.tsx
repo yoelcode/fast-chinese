@@ -13,6 +13,7 @@ const GOALS: { xp: number; minutes: number; label: StringKey }[] = [
 export function Onboarding() {
   const lang = useStore().settings.lang;
   const [goal, setGoal] = useState(30);
+  const [knowsSome, setKnowsSome] = useState(false);
   const t = (key: StringKey, vars?: Record<string, string | number>) => translate(lang, key, vars);
   const setLang = (next: Lang) => updateSettings({ lang: next });
 
@@ -44,6 +45,16 @@ export function Onboarding() {
           </button>
         </div>
 
+        <span className="eyebrow">{t('obLevel')}</span>
+        <div className="segmented segmented-wide" role="group" aria-label={t('obLevel')}>
+          <button type="button" className={!knowsSome ? 'is-active' : ''} aria-pressed={!knowsSome} onClick={() => setKnowsSome(false)}>
+            {t('obLevelZero')}
+          </button>
+          <button type="button" className={knowsSome ? 'is-active' : ''} aria-pressed={knowsSome} onClick={() => setKnowsSome(true)}>
+            {t('obLevelSome')}
+          </button>
+        </div>
+
         <span className="eyebrow">{t('obGoal')}</span>
         <div className="goal-options" role="group" aria-label={t('obGoal')}>
           {GOALS.map((g) => (
@@ -55,7 +66,7 @@ export function Onboarding() {
         </div>
       </div>
       <div className="step-footer">
-        <button type="button" className="btn btn-primary" onClick={() => finishOnboarding(lang, goal)}>
+        <button type="button" className="btn btn-primary" onClick={() => finishOnboarding(lang, goal, knowsSome)}>
           {t('obStart')}
         </button>
       </div>

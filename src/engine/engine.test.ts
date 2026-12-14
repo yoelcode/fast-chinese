@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getItem, items, lessons } from '../content';
+import { getItem, getUnit, items, lessons } from '../content';
 import { strings } from '../i18n/ui';
-import { buildLesson, buildReview, isGraded, pickOptions } from './exercises';
+import { buildLesson, buildReview, buildUnitTest, isGraded, pickOptions, UNIT_TEST_WORDS } from './exercises';
 import { lineText, resolveLine } from './reading';
-import { stripTones, syllables, toneOf, withTone } from './pinyin';
+import { checkPinyin, stripTones, syllables, toneOf, withTone } from './pinyin';
 import { matchesSpeech, numberToHanzi } from './speechMatch';
 import { DAY, dueCards, newCard, review, strength } from './srs';
 
@@ -187,5 +187,41 @@ describe('reading lines', () => {
     const line = { tokens: ['那个', '九十九', '。'], translation: { es: '', en: '' } };
     expect(resolveLine(line)[1].item?.id).toBe('s-99');
     expect(lineText(line)).toBe('那个九十九。');
+  });
+});
+
+describe('typed pinyin', () => {
+  it('accepts answers with or without tones, spaces and capitals', () => {
+    expect(checkPinyin('nihao', 'nǐ hǎo')).toBe('toneless');
+    expect(checkPinyin('Ni Hao', 'nǐ hǎo')).toBe('toneless');
+    expect(checkPinyin('ni3 hao3', 'nǐ hǎo')).toBe('exact');
+    expect(checkPinyin('nǐhǎo', 'nǐ hǎo')).toBe('exact');
+    expect(checkPinyin('xie4xie', 'xiè xie')).toBe('exact');
+    expect(checkPinyin('xie4 xie5', 'xiè xie')).toBe('exact');
+    expect(checkPinyin('lv4', 'lǜ')).toBe('exact');
+  });
+
+  it('rejects wrong sounds and wrong typed tones', () => {
+    expect(checkPinyin('ni hau', 'nǐ hǎo')).toBe('wrong');
+    expect(checkPinyin('', 'nǐ hǎo')).toBe('wrong');
+    expect(checkPinyin('ni2 hao3', 'nǐ hǎo')).toBe('tones-wrong');
+  });
+});
+
+describe('unit test', () => {
+  it('asks about the unit words without pinyin help, plus sentence building', () => {
+    const unit = getUnit('u2');
+    const steps = buildUnitTest(unit, { speaking: true, writing: true, rng: () => 0.42 });
+    const unitItems = new Set(unit.lessons.flatMap((id) => lessons.find((l) => l.id === id)!.items));
+    const chooses = steps.filter((s) => s.kind === 'choose');
+    expect(chooses.length).toBeLessThanOrEqual(UNIT_TEST_WORDS);
+    expect(chooses.length).toBeGreaterThanOrEqual(6);
+    for (const s of chooses) {
+      expect(unitItems.has(s.item.id)).toBe(true);
+      expect(s.hint).toBe(false);
+      expect(s.options.map((o) => o.id)).toContain(s.item.id);
+    }
+    expect(steps.some((s) => s.kind === 'build')).toBe(true);
+    expect(steps.every(isGraded)).toBe(true);
   });
 });

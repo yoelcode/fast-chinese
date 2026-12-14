@@ -6,6 +6,7 @@ import { Home } from './screens/Home';
 import { Onboarding } from './screens/Onboarding';
 import { Profile } from './screens/Profile';
 import { Reader } from './screens/Reader';
+import { ToneTrainer } from './screens/ToneTrainer';
 import { Review } from './screens/Review';
 import { Session, type SessionSource } from './session/Session';
 import { useStore } from './state/store';
@@ -27,6 +28,7 @@ export function App() {
   const [session, setSession] = useState<SessionSource | null>(null);
   const [historyToOpen, setHistoryToOpen] = useState<string | null>(null);
   const [readingId, setReadingId] = useState<string | null>(null);
+  const [trainer, setTrainer] = useState(false);
 
   useEffect(() => {
     setSfxEnabled(state.settings.sound);
@@ -38,18 +40,20 @@ export function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [tab, session, readingId]);
+  }, [tab, session, readingId, trainer]);
 
   const clearHistoryToOpen = useCallback(() => setHistoryToOpen(null), []);
 
   if (!state.onboarded) return <Onboarding />;
+
+  if (trainer) return <ToneTrainer onExit={() => setTrainer(false)} />;
 
   if (readingId) return <Reader key={readingId} readingId={readingId} onExit={() => setReadingId(null)} />;
 
   if (session) {
     return (
       <Session
-        key={session.type === 'lesson' ? session.lessonId : 'review'}
+        key={session.type === 'lesson' ? session.lessonId : session.type === 'test' ? `test-${session.unitId}` : 'review'}
         source={session}
         onExit={(historyId) => {
           setSession(null);
@@ -69,9 +73,10 @@ export function App() {
           onStartLesson={(lessonId) => setSession({ type: 'lesson', lessonId })}
           onStartReview={() => setSession({ type: 'review' })}
           onStartReading={setReadingId}
+          onStartTest={(unitId) => setSession({ type: 'test', unitId })}
         />
       )}
-      {tab === 'review' && <Review onStartReview={() => setSession({ type: 'review' })} />}
+      {tab === 'review' && <Review onStartReview={() => setSession({ type: 'review' })} onOpenTrainer={() => setTrainer(true)} />}
       {tab === 'history' && <History openId={historyToOpen} onOpened={clearHistoryToOpen} />}
       {tab === 'profile' && <Profile />}
 

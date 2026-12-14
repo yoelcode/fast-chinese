@@ -12,6 +12,7 @@ interface HomeProps {
   onStartLesson: (lessonId: string) => void;
   onStartReview: () => void;
   onStartReading: (readingId: string) => void;
+  onStartTest: (unitId: string) => void;
 }
 
 function Stars({ n }: { n: number }) {
@@ -45,7 +46,7 @@ function GoalRing({ value, goal }: { value: number; goal: number }) {
   );
 }
 
-export function Home({ onStartLesson, onStartReview, onStartReading }: HomeProps) {
+export function Home({ onStartLesson, onStartReview, onStartReading, onStartTest }: HomeProps) {
   const { t, l } = useT();
   const state = useStore();
   const [open, setOpen] = useState<Lesson | null>(null);
@@ -123,12 +124,26 @@ export function Home({ onStartLesson, onStartReview, onStartReading }: HomeProps
         </button>
       )}
 
+      {state.settings.knowsSome && Object.keys(state.lessons).length < 3 && <p className="card knows-tip">{t('knowsSomeTip')}</p>}
+
       {units.map((unit, u) => (
         <section key={unit.id} className={`unit ${unit.comingSoon ? 'unit-soon' : ''}`}>
           <div className="unit-head">
             <span className="eyebrow">{t('unit', { n: u + 1 })}</span>
             <h2 className="unit-title">{l(unit.title)}</h2>
             <p className="unit-sub">{unit.comingSoon ? t('comingSoon') : l(unit.subtitle)}</p>
+            {!unit.comingSoon && u > 0 && unit.lessons.some((id) => !state.lessons[id]) && (
+              <button
+                type="button"
+                className="chip unit-test"
+                onClick={() => {
+                  primeSpeech();
+                  onStartTest(unit.id);
+                }}
+              >
+                {t('testOut')}
+              </button>
+            )}
           </div>
           {!unit.comingSoon && (
             <ol className="path">

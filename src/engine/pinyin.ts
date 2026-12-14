@@ -73,3 +73,34 @@ export function withTone(bare: string, tone: Tone): string {
 export function joinPinyin(pinyin: string): string {
   return syllables(pinyin).join('');
 }
+
+export type PinyinCheck = 'exact' | 'toneless' | 'tones-wrong' | 'wrong';
+
+const foldLetters = (text: string) =>
+  stripTones(text)
+    .replace(/u:|ü/g, 'v')
+    .replace(/[^a-z]/g, '');
+
+/** Tones the learner typed, as marks (nǐ) or numbers (ni3); empty when none. */
+function typedTones(answer: string): Tone[] {
+  const out: Tone[] = [];
+  for (const ch of answer.toLowerCase()) {
+    if (TONE_MARKS[ch]) out.push(TONE_MARKS[ch][1]);
+    else if (ch >= '1' && ch <= '5') out.push(Number(ch) as Tone);
+  }
+  return out;
+}
+
+/**
+ * Checks a typed pinyin answer. Spaces, capitals and "v"/"u:" for ü are
+ * forgiven. Tones are optional; if the learner types them (marks or numbers)
+ * they must be right. Neutral tones may be left out.
+ */
+export function checkPinyin(answer: string, target: string): PinyinCheck {
+  if (!answer.trim() || foldLetters(answer) !== foldLetters(target)) return 'wrong';
+  const given = typedTones(answer);
+  if (given.length === 0) return 'toneless';
+  const expected = syllables(target).map(toneOf);
+  const same = (a: Tone[], b: Tone[]) => a.length === b.length && a.every((t, i) => t === b[i]);
+  return same(given, expected) || same(given, expected.filter((t) => t !== 5)) ? 'exact' : 'tones-wrong';
+}

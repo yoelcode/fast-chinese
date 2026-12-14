@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { spokenForm } from '../content';
 import { speak } from '../engine/speech';
 import { useStore } from '../state/store';
 import { IconSound } from './icons';
@@ -6,7 +7,7 @@ import { IconSound } from './icons';
 /** Returns a function that says Chinese text at the learner's chosen speed. */
 export function usePlay(): (text: string) => Promise<void> {
   const slow = useStore().settings.slowAudio;
-  return useCallback((text: string) => speak(text, slow ? 0.6 : 0.85), [slow]);
+  return useCallback((text: string) => speak(spokenForm(text), slow ? 0.6 : 0.85), [slow]);
 }
 
 interface AudioButtonProps {

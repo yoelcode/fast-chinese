@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { lessonOrder, type Lang } from '../content';
+import { findItem, hanziChars, lessonOrder, type Lang } from '../content';
+import { strength } from '../engine/srs';
 import { canRecognize, hasChineseVoice, onVoicesChanged, speakChecked, speechInfo, type SpeakOutcome } from '../engine/speech';
 import { useT } from '../i18n/ui';
 import {
@@ -72,6 +73,14 @@ export function Profile() {
   const set = (patch: Partial<Settings>) => updateSettings(patch);
   const lessonsDone = lessonOrder.filter((id) => state.lessons[id]).length;
 
+  /** Each character met so far, with the strength of the strongest word that contains it. */
+  const known = new Map<string, number>();
+  for (const card of Object.values(state.cards)) {
+    const item = findItem(card.id);
+    if (!item) continue;
+    for (const ch of hanziChars(item.hanzi)) known.set(ch, Math.max(known.get(ch) ?? 0, strength(card)));
+  }
+
   const download = () => {
     const blob = new Blob([exportProgress()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -124,6 +133,22 @@ export function Profile() {
           <span className="stat-label">{t('statLessons')}</span>
         </div>
       </section>
+
+      {known.size > 0 && (
+        <>
+          <h2 className="section-title">
+            {t('yourCharacters')} <span className="count">{known.size}</span>
+          </h2>
+          <section className="card char-grid" lang="zh-Hans" aria-label={t('yourCharacters')}>
+            {[...known].map(([ch, s]) => (
+              <span key={ch} className={`char-cell char-s${s}`}>
+                {ch}
+              </span>
+            ))}
+          </section>
+          <p className="note">{t('charactersHint')}</p>
+        </>
+      )}
 
       <h2 className="section-title">{t('settings')}</h2>
       <section className="card rows">

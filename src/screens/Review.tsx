@@ -1,9 +1,14 @@
-import { findItem } from '../content';
+import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { findItem, getItem, getLesson, lessonOrder, type Item } from '../content';
+import { stripTones } from '../engine/pinyin';
 import { primeSpeech } from '../engine/speech';
 import { DAY, dueCards, strength, type Card } from '../engine/srs';
 import { useT, type Translator } from '../i18n/ui';
 import { useStore } from '../state/store';
-import { usePlay } from '../ui/audio';
+import { AudioButton, usePlay } from '../ui/audio';
+import { IconChevron, IconEye, IconMic } from '../ui/icons';
+import { Sheet } from '../ui/Sheet';
 import { Word } from '../ui/Word';
 
 function when(card: Card, now: number, t: Translator['t']): string {
@@ -15,15 +20,74 @@ function when(card: Card, now: number, t: Translator['t']): string {
   return days === 1 ? t('tomorrow') : t('inDays', { n: days });
 }
 
-export function Review({ onStartReview }: { onStartReview: () => void }) {
+/** Lowercase, no accents, no tone marks, no spaces: so "nihao", "ni hao" and "nǐ hǎo" all match. */
+const fold = (text: string) =>
+  stripTones(text)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\s'’]/g, '')
+    .toLowerCase();
+
+function matches(item: Item, query: string): boolean {
+  if (!query) return true;
+  const q = fold(query);
+  return (
+    item.hanzi.includes(query.trim()) ||
+    fold(item.pinyin).includes(q) ||
+    fold(item.meaning.es).includes(q) ||
+    fold(item.meaning.en).includes(q)
+  );
+}
+
+/** Every item in course order, for the "whole course" phrasebook view. */
+const courseItems: Item[] = lessonOrder.flatMap((id) => getLesson(id).items.map(getItem));
+
+/** Full-screen card to show a word or sentence to someone, for example a waiter. */
+function ShowCard({ item, onClose }: { item: Item; onClose: () => void }) {
+  const { l } = useT();
+  const chars = Array.from(item.hanzi).length;
+  const perLine = chars <= 4 ? chars : Math.ceil(chars / 2);
+  const size = `min(${Math.floor(84 / perLine)}vw, ${chars <= 2 ? 180 : 120}px)`;
+  return createPortal(
+    <button type="button" className="show-card" onClick={onClose}>
+      <span className="show-zh" lang="zh-Hans" style={{ fontSize: size }}>
+        {item.hanzi}
+      </span>
+      <span className="show-py" lang="zh-Latn">
+        {item.pinyin}
+      </span>
+      <span className="show-meaning">{l(item.meaning)}</span>
+    </button>,
+    document.body,
+  );
+}
+
+interface ReviewProps {
+  onStartReview: () => void;
+  onOpenTrainer: () => void;
+}
+
+export function Review({ onStartReview, onOpenTrainer }: ReviewProps) {
   const { t, l } = useT();
   const state = useStore();
   const play = usePlay();
+  const [query, setQuery] = useState('');
+  // New learners see the whole course: it is already a usable phrasebook.
+  const [scope, setScope] = useState<'mine' | 'all'>(() => (Object.keys(state.cards).length === 0 ? 'all' : 'mine'));
+  const [open, setOpen] = useState<Item | null>(null);
+  const [showing, setShowing] = useState<Item | null>(null);
   const now = Date.now();
   const cards = Object.values(state.cards);
   const due = dueCards(state.cards, now);
   const upcoming = cards.filter((c) => c.due > now).sort((a, b) => a.due - b.due);
-  const bank = [...cards].sort((a, b) => a.due - b.due);
+
+  const list = useMemo(() => {
+    const source =
+      scope === 'all'
+        ? courseItems
+        : [...cards].sort((a, b) => a.due - b.due).flatMap((c) => findItem(c.id) ?? []);
+    return source.filter((item) => matches(item, query));
+  }, [scope, cards, query]);
 
   return (
     <div className="screen">
@@ -59,21 +123,59 @@ export function Review({ onStartReview }: { onStartReview: () => void }) {
         <p className="hint">{t('reviewLead')}</p>
       </section>
 
-      {bank.length > 0 && (
-        <section>
-          <h2 className="section-title">
-            {t('wordBank')} <span className="count">{bank.length}</span>
-          </h2>
-          <ul className="bank">
-            {bank.map((card) => {
-              const item = findItem(card.id);
-              if (!item) return null;
-              const s = strength(card);
-              return (
-                <li key={card.id}>
-                  <button type="button" className="bank-row" onClick={() => void play(item.hanzi)}>
-                    <Word hanzi={item.hanzi} pinyin={item.pinyin} size="sm" />
-                    <span className="bank-meaning">{l(item.meaning)}</span>
+      <h2 className="section-title">{t('practiceTools')}</h2>
+      <button type="button" className="card tool-card" onClick={onOpenTrainer}>
+        <span className="tool-icon" aria-hidden="true">
+          <IconMic size={22} />
+        </span>
+        <span className="tool-text">
+          <strong>{t('toneTrainer')}</strong>
+          <span className="today-sub">{t('toneTrainerSub')}</span>
+        </span>
+        <IconChevron size={18} />
+      </button>
+
+      <section>
+        <h2 className="section-title">
+          {scope === 'mine' ? t('wordBank') : t('phrasebook')} <span className="count">{list.length}</span>
+        </h2>
+        <div className="bank-tools">
+          <input
+            className="search"
+            type="search"
+            inputMode="search"
+            placeholder={t('searchWords')}
+            aria-label={t('searchWords')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <div className="segmented" role="group" aria-label={t('phrasebook')}>
+            {(['mine', 'all'] as const).map((s) => (
+              <button key={s} type="button" className={scope === s ? 'is-active' : ''} aria-pressed={scope === s} onClick={() => setScope(s)}>
+                {s === 'mine' ? t('scopeMine') : t('scopeAll')}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="hint">{t('phrasebookHint')}</p>
+        {list.length === 0 && <p className="hint center">{query ? t('noMatches') : scope === 'mine' && cards.length > 0 ? null : t('noWordsYet')}</p>}
+        <ul className="bank">
+          {list.map((item) => {
+            const card = state.cards[item.id];
+            const s = card ? strength(card) : 0;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="bank-row"
+                  onClick={() => {
+                    setOpen(item);
+                    void play(item.hanzi);
+                  }}
+                >
+                  <Word hanzi={item.hanzi} pinyin={item.pinyin} size="sm" />
+                  <span className="bank-meaning">{l(item.meaning)}</span>
+                  {card && (
                     <span className="bank-meta">
                       <span className="bars" aria-hidden="true">
                         {[1, 2, 3, 4].map((n) => (
@@ -82,13 +184,42 @@ export function Review({ onStartReview }: { onStartReview: () => void }) {
                       </span>
                       <span className="bank-when">{when(card, now, t)}</span>
                     </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {open && (
+        <Sheet onClose={() => setOpen(null)} label={open.hanzi}>
+          <div className="reader-word-sheet">
+            <Word hanzi={open.hanzi} pinyin={open.pinyin} size={Array.from(open.hanzi).length > 5 ? 'md' : 'lg'} />
+            <p className="reader-word-meaning">{l(open.meaning)}</p>
+            {open.note && <p className="sheet-text">{l(open.note)}</p>}
+            <AudioButton text={open.hanzi} label={t('listen')} size="md" />
+          </div>
+          <div className="sheet-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setShowing(open);
+                setOpen(null);
+              }}
+            >
+              <IconEye size={18} />
+              {t('showIt')}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setOpen(null)}>
+              {t('close')}
+            </button>
+          </div>
+        </Sheet>
       )}
+
+      {showing && <ShowCard item={showing} onClose={() => setShowing(null)} />}
     </div>
   );
 }

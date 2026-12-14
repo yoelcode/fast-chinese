@@ -1,4 +1,4 @@
-import type { Item, Lesson, Unit } from '../types';
+import type { Item, Lesson, Unit, Reading } from '../types';
 
 export const unit: Unit = {
   id: 'u2',
@@ -69,7 +69,7 @@ export const items: Item[] = [
     hanzi: '没关系',
     pinyin: 'méi guān xi',
     kind: 'word',
-    meaning: { es: 'no pasa nada', en: "it's okay, no problem" },
+    meaning: { es: 'no pasa nada', en: "it's OK, never mind" },
     note: {
       es: 'La respuesta natural a 对不起. Literalmente «no hay relación».',
       en: 'The natural reply to 对不起. Literally "there is no relation".',
@@ -372,3 +372,6 @@ export const lessons: Lesson[] = [
     unlocks: 'h-silk',
   },
 ];
+
+/** Graded readings for this unit's lessons (see factory/specs/content-spec.md). */
+export const readings: Reading[] = [];

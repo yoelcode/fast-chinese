@@ -42,6 +42,12 @@ export interface Item {
   note?: L10n;
   /** Illustration shown on the teaching card. */
   picto?: PictoKey;
+  /**
+   * Words only: what the speech engine reads instead of `hanzi`, for a
+   * character that voices may read with the wrong tone when it stands alone.
+   * Use a homophone with one single reading: 差 (chà) is spoken as 岔.
+   */
+  say?: string;
 }
 
 /** An explanation card shown before the practice starts. */
@@ -88,7 +94,15 @@ export type HistoryArt =
   | 'tang'
   | 'tea'
   | 'song'
-  | 'ming';
+  | 'ming'
+  | 'pinyin'
+  | 'wall'
+  | 'chopsticks'
+  | 'noodles'
+  | 'money'
+  | 'zodiac'
+  | 'clock'
+  | 'mooncake';
 
 export interface HistoryCard {
   id: string;

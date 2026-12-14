@@ -85,7 +85,8 @@ try {
   /** Plays the open session to the end. Returns the step kinds seen. */
   const play = async (label) => {
     const seen = new Set();
-    for (let guard = 0; guard < 400; guard++) {
+    // Random answers mean many retries: allow long sessions.
+    for (let guard = 0; guard < 600; guard++) {
       if (await has('.complete')) break;
       if (await has('.feedback .btn-primary')) {
         await click('.feedback .btn-primary');
@@ -123,6 +124,14 @@ try {
         await click('.step-footer .btn-primary');
       } else if (kind === 'write') {
         await click('.step-footer .btn-ghost');
+      } else if (kind === 'type') {
+        // A wrong answer: the step comes back later, which exercises the retry path too.
+        await page.type('.type-input', 'xx');
+        await click('.step-footer .btn-primary');
+        if (!seen.has('type-feedback')) {
+          seen.add('type-feedback');
+          await shot(`${label}-type-feedback`);
+        }
       } else if (kind === 'speak') {
         await click('.footer-row .btn-ghost');
       } else if (kind === 'match') {
@@ -137,6 +146,7 @@ try {
       }
       await sleep(80);
     }
+    if (!(await has('.complete'))) await shot(`${label}-stuck`);
     check(await has('.complete'), `${label} never reached the completion screen`);
     return seen;
   };
@@ -196,6 +206,12 @@ try {
   await click('.complete .step-footer .btn-primary');
   check(await has('.lesson-reading.is-done'), 'reading not marked done');
 
+  // "I know this": a unit test (random answers, so it usually ends in "not yet")
+  await click('.unit-test');
+  await play('unit-test');
+  await shot('unit-test-complete');
+  await click('.complete .step-footer .btn-primary');
+
   // Review: make every card due, then run a session
   await page.evaluate(() => {
     const key = 'fast-chinese.progress.v1';
@@ -214,6 +230,19 @@ try {
 
   await click('.tab:nth-child(2)');
   await shot('review-after');
+
+  // Practice tools: the tone trainer, then the phrasebook search and its show-it card
+  await click('.tool-card');
+  check(await has('.contour-chart'), 'tone trainer did not open');
+  await shot('trainer');
+  await click('.session-head .icon-btn');
+  await page.type('.search', lang === 'en' ? 'hello' : 'hola');
+  check((await page.$$('.bank-row')).length >= 1, 'phrasebook search found nothing');
+  await click('.bank-row');
+  await click('.sheet .btn-primary');
+  check(await has('.show-card'), 'show-it card did not open');
+  await shot('show-it');
+  await click('.show-card');
   await click('.tab:nth-child(4)');
   await shot('profile');
 

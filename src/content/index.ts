@@ -3,8 +3,10 @@ import * as u1 from './units/u1-sounds';
 import * as u2 from './units/u2-first-words';
 import * as u3 from './units/u3-numbers-characters';
 import * as u4 from './units/u4-survival';
+import * as u5 from './units/u5-food';
+import * as u6 from './units/u6-time';
 import { history } from './history';
-import { readings } from './readings';
+import { readings as firstReadings } from './readings';
 
 export type {
   HistoryCard,
@@ -23,12 +25,13 @@ export type {
 } from './types';
 
 /** Register a new unit here. Order is the order learners see. */
-const modules = [u1, u2, u3, u4];
+const modules = [u1, u2, u3, u4, u5, u6];
 
 export const units: Unit[] = [...modules.map((m) => m.unit), ...u4.upcoming];
 export const lessons: Lesson[] = modules.flatMap((m) => m.lessons);
 export const items: Item[] = modules.flatMap((m) => m.items);
-export { history, readings };
+export const readings: Reading[] = [...firstReadings, ...modules.flatMap((m) => m.readings)];
+export { history };
 
 const itemIndex = new Map(items.map((i) => [i.id, i]));
 const lessonIndex = new Map(lessons.map((l) => [l.id, l]));
@@ -43,6 +46,12 @@ export function getItem(id: string): Item {
 
 export function findItem(id: string): Item | undefined {
   return itemIndex.get(id);
+}
+
+export function getUnit(id: string): Unit {
+  const unit = units.find((u) => u.id === id);
+  if (!unit) throw new Error(`Unknown unit: ${id}`);
+  return unit;
 }
 
 export function getLesson(id: string): Lesson {
@@ -121,6 +130,13 @@ for (const item of items.filter((i) => i.kind === 'word')) {
 for (const item of items.filter((i) => i.kind === 'sentence')) {
   const bare = hanziChars(item.hanzi).join('');
   if (!tokenIndex.has(bare)) tokenIndex.set(bare, item);
+}
+
+const sayIndex = new Map(items.filter((i) => i.say).map((i) => [i.hanzi, i.say!]));
+
+/** The text to hand to the speech engine: a word's `say` override, or the text itself. */
+export function spokenForm(text: string): string {
+  return sayIndex.get(text) ?? text;
 }
 
 /** The taught item a reading token stands for: a word, or a number like 三十五. */

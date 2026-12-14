@@ -4,6 +4,7 @@ import { DAY } from '../engine/srs';
 import {
   completeLesson,
   completeReading,
+  completeUnitTest,
   completeReview,
   currentStreak,
   exportProgress,
@@ -122,5 +123,20 @@ describe('progress', () => {
     expect(b).toMatchObject({ firstTime: false, stars: 1, xp: 4 });
     // Best stars are kept.
     expect(getState().readings['r-test']).toMatchObject({ stars: 3, times: 2 });
+  });
+
+  it('skips a unit when its test is passed, and only then', () => {
+    const unitLessons = ['l-numbers-1', 'l-numbers-2', 'l-pictures'];
+    const failed = completeUnitTest(unitLessons, 0.7, 0.8, DAY_1);
+    expect(failed).toMatchObject({ passed: false, skipped: 0, xp: 5 });
+    expect(getState().lessons['l-numbers-1']).toBeUndefined();
+
+    const passed = completeUnitTest(unitLessons, 0.9, 0.8, DAY_1);
+    expect(passed).toMatchObject({ passed: true, skipped: 3, xp: 25 });
+    expect(getState().lessons['l-pictures']).toMatchObject({ stars: 2 });
+    expect(getState().cards.n1).toBeDefined();
+    expect(passed.unlockedHistory).toHaveLength(3);
+    // The next unit's first lesson is now open.
+    expect(isLessonUnlocked(getState(), 'l-shopping')).toBe(true);
   });
 });

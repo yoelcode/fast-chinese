@@ -28,13 +28,18 @@ Notes for testing:
 - **Profile → Testing → Unlock every lesson** opens the whole course without playing it in order.
 - Progress is stored on the device. Profile has export, import and erase.
 
-## What is in version 0.1
+## What is in version 0.2
 
-- 9 lessons in 4 units: tones, pinyin for Spanish and English speakers, greetings, pronouns, countries, numbers to 99, pictographic characters, shopping
-- 8 exercise types: teaching cards, reading, listening, tone recognition, pair matching, sentence building, character writing with stroke order, speaking
-- Spaced-repetition review, daily goal, streak, stars, levels
-- 9 illustrated history cards, unlocked one per lesson
-- Spanish and English interface, light and dark themes, installable and offline (PWA)
+- **Course:** 17 lessons in 6 units: tones, pinyin for Spanish and English speakers, greetings, people and countries, numbers, pictographic characters, shopping, asking for help, yes/no answers, food, ordering, paying, today and tomorrow, telling the time, days and dates
+- **Exercises (9 types):** teaching cards, reading, listening, tone recognition, pair matching, sentence building, character writing with stroke order, speaking, typing the pinyin
+- **Graded readings:** one short story or dialogue per lesson, using only words already taught. Tap a word for its meaning, hear each line, hide the text to train the ear, then answer comprehension questions
+- **Tone trainer:** say a syllable and see your pitch drawn over the right tone. The analysis runs on the device
+- **Phrasebook:** search every word and sentence of the course in Chinese, pinyin, Spanish or English. "Show it" puts a phrase in large type so you can show it to a waiter or a taxi driver
+- **Unit tests:** learners who already know some Chinese can pass a unit's test and skip it
+- **Motivation:** spaced-repetition review, daily goal, streak, stars, levels, a grid of the characters you know, and one illustrated history card per lesson (17)
+- **Interface:** Spanish and English, light and dark themes, installable and offline (PWA)
+
+The tone trainer needs microphone access, so it works on localhost, over https or in the store app. Over the plain Wi-Fi address it explains why it cannot listen.
 
 ## Develop
 

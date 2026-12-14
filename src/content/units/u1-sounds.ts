@@ -1,4 +1,4 @@
-import type { Item, Lesson, Unit } from '../types';
+import type { Item, Lesson, Unit, Reading } from '../types';
 
 export const unit: Unit = {
   id: 'u1',
@@ -239,3 +239,6 @@ export const lessons: Lesson[] = [
     unlocks: 'h-tea',
   },
 ];
+
+/** Graded readings for this unit's lessons (see factory/specs/content-spec.md). */
+export const readings: Reading[] = [];

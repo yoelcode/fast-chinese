@@ -16,6 +16,8 @@ export interface Settings {
   dailyGoal: number;
   /** Testing aid: open every lesson and history card. */
   unlockAll: boolean;
+  /** Said at onboarding that they already know some Chinese: point them to unit tests. */
+  knowsSome: boolean;
 }
 
 export interface LessonProgress {
@@ -63,6 +65,7 @@ export function initialState(): State {
       slowAudio: false,
       dailyGoal: 30,
       unlockAll: false,
+      knowsSome: false,
     },
     xp: 0,
     lessons: {},
@@ -307,12 +310,72 @@ export function completeReading(readingId: string, correct: number, questions: n
   };
 }
 
+/** XP for free practice (tone trainer). Counts for the streak and the daily goal. */
+export function awardPracticeXp(xp: number, now: number = Date.now()): void {
+  if (xp <= 0) return;
+  set(withXp(state, xp, now));
+}
+
+export interface UnitTestOutcome {
+  passed: boolean;
+  xp: number;
+  /** Lessons marked as done by passing. */
+  skipped: number;
+  unlockedHistory: string[];
+  streak: number;
+  streakGrew: boolean;
+  goalReached: boolean;
+}
+
+/**
+ * Result of a unit test. Passing marks the unit's unfinished lessons as done
+ * (two stars), schedules their words for review and unlocks their history cards.
+ */
+export function completeUnitTest(lessonIds: string[], accuracy: number, passMark: number, now: number = Date.now()): UnitTestOutcome {
+  const passed = accuracy >= passMark;
+  const streakBefore = currentStreak(state, now);
+  const goalBefore = todayXp(state, now) >= state.settings.dailyGoal;
+  let next: State = state;
+  let skipped = 0;
+  const unlockedHistory: string[] = [];
+  if (passed) {
+    const lessons = { ...state.lessons };
+    const cards = { ...state.cards };
+    const history = [...state.history];
+    for (const id of lessonIds) {
+      if (lessons[id]) continue;
+      const lesson = getLesson(id);
+      lessons[id] = { stars: 2, times: 1, lastAt: now };
+      skipped++;
+      for (const item of lessonItems(lesson)) cards[item.id] ??= newCard(item.id, now);
+      if (!history.includes(lesson.unlocks)) {
+        history.push(lesson.unlocks);
+        unlockedHistory.push(lesson.unlocks);
+      }
+    }
+    next = { ...state, lessons, cards, history };
+  }
+  const xp = passed ? 10 + skipped * 5 : 5;
+  next = withXp(next, xp, now);
+  set(next);
+  const streak = currentStreak(next, now);
+  return {
+    passed,
+    xp,
+    skipped,
+    unlockedHistory,
+    streak,
+    streakGrew: streak > streakBefore,
+    goalReached: !goalBefore && todayXp(next, now) >= next.settings.dailyGoal,
+  };
+}
+
 export function updateSettings(patch: Partial<Settings>): void {
   set({ ...state, settings: { ...state.settings, ...patch } });
 }
 
-export function finishOnboarding(lang: Lang, dailyGoal: number): void {
-  set({ ...state, onboarded: true, settings: { ...state.settings, lang, dailyGoal } });
+export function finishOnboarding(lang: Lang, dailyGoal: number, knowsSome = false): void {
+  set({ ...state, onboarded: true, settings: { ...state.settings, lang, dailyGoal, knowsSome } });
 }
 
 export function resetProgress(): void {

@@ -145,7 +145,7 @@ export const readings: Reading[] = [
     title: { es: 'En el mercado', en: 'At the market' },
     intro: {
       es: 'Lucía está de viaje en Pekín y se para en un puesto del mercado.',
-      en: 'Lucía is travelling in Beijing and stops at a market stall.',
+      en: 'Lucía is traveling in Beijing and stops at a market stall.',
     },
     lines: [
       line(SELLER, '你好 ！', '¡Hola!', 'Hello!'),

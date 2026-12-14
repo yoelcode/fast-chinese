@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getLesson, itemsUpTo, lessonOrder, type Item } from '../content';
-import { buildLesson, buildReview, isGraded, shuffle, type Step } from '../engine/exercises';
+import { getLesson, getUnit, itemsUpTo, lessonOrder, type Item } from '../content';
+import { buildLesson, buildReview, buildUnitTest, isGraded, shuffle, UNIT_TEST_PASS, type Step } from '../engine/exercises';
 import { toneOf } from '../engine/pinyin';
 import { sfx } from '../engine/sfx';
 import { onSpeechProblem, stopSpeaking } from '../engine/speech';
@@ -9,9 +9,11 @@ import { useT } from '../i18n/ui';
 import {
   completeLesson,
   completeReview,
+  completeUnitTest,
   getState,
   type LessonOutcome,
   type ReadingOutcome,
+  type UnitTestOutcome,
   type ReviewOutcome,
 } from '../state/store';
 import { AudioButton, usePlay } from '../ui/audio';
@@ -22,6 +24,7 @@ import { Complete } from './Complete';
 import { BuildStep } from './steps/BuildStep';
 import { ChooseStep } from './steps/ChooseStep';
 import { MatchStep } from './steps/MatchStep';
+import { TypeStep } from './steps/TypeStep';
 import { SpeakStep } from './steps/SpeakStep';
 import { TeachStep } from './steps/TeachStep';
 import { TipStep } from './steps/TipStep';
@@ -29,12 +32,13 @@ import { ToneStep } from './steps/ToneStep';
 import { WriteStep } from './steps/WriteStep';
 import type { AnswerExtra, Result } from './types';
 
-export type SessionSource = { type: 'lesson'; lessonId: string } | { type: 'review' };
+export type SessionSource = { type: 'lesson'; lessonId: string } | { type: 'review' } | { type: 'test'; unitId: string };
 
 export type SessionOutcome =
   | { type: 'lesson'; lessonId: string; accuracy: number; outcome: LessonOutcome }
   | { type: 'review'; accuracy: number; outcome: ReviewOutcome }
-  | { type: 'reading'; readingId: string; accuracy: number; outcome: ReadingOutcome };
+  | { type: 'reading'; readingId: string; accuracy: number; outcome: ReadingOutcome }
+  | { type: 'test'; unitId: string; accuracy: number; outcome: UnitTestOutcome };
 
 interface SessionProps {
   source: SessionSource;
@@ -56,6 +60,7 @@ function buildQueue(source: SessionSource): Step[] {
   const { settings, cards } = getState();
   const opts = { speaking: settings.speaking, writing: settings.writing };
   if (source.type === 'lesson') return buildLesson(getLesson(source.lessonId), opts);
+  if (source.type === 'test') return buildUnitTest(getUnit(source.unitId), opts);
   return buildReview(dueCards(cards, Date.now()), learnedItems(), opts);
 }
 
@@ -92,6 +97,9 @@ export function Session({ source, onExit }: SessionProps) {
     sfx.complete();
     if (source.type === 'lesson') {
       setFinished({ type: 'lesson', lessonId: source.lessonId, accuracy, outcome: completeLesson(source.lessonId, accuracy) });
+    } else if (source.type === 'test') {
+      const unit = getUnit(source.unitId);
+      setFinished({ type: 'test', unitId: unit.id, accuracy, outcome: completeUnitTest(unit.lessons, accuracy, UNIT_TEST_PASS) });
     } else {
       const results = [...itemResult.current].map(([id, correct]) => ({ id, correct }));
       setFinished({ type: 'review', accuracy, outcome: completeReview(results) });
@@ -174,7 +182,8 @@ export function Session({ source, onExit }: SessionProps) {
 
   const locked = feedback !== null;
   const item = stepItem(step);
-  const title = source.type === 'lesson' ? l(getLesson(source.lessonId).title) : t('reviewTitle');
+  const title =
+    source.type === 'lesson' ? l(getLesson(source.lessonId).title) : source.type === 'test' ? l(getUnit(source.unitId).title) : t('reviewTitle');
 
   return (
     <div className="session">
@@ -214,6 +223,7 @@ export function Session({ source, onExit }: SessionProps) {
         {step.kind === 'write' && <WriteStep step={step} locked={locked} onAnswer={handleAnswer} />}
         {step.kind === 'speak' && <SpeakStep step={step} locked={locked} onAnswer={handleAnswer} />}
         {step.kind === 'match' && <MatchStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'type' && <TypeStep step={step} locked={locked} onAnswer={handleAnswer} />}
 
         {feedback && (
           <div className={`feedback ${feedback === 'correct' ? 'feedback-ok' : 'feedback-bad'}`} role="status">

@@ -1,5 +1,6 @@
 import { HistoryArt } from '../art/HistoryArt';
 import { getHistory } from '../content';
+import { UNIT_TEST_PASS } from '../engine/exercises';
 import { useT } from '../i18n/ui';
 import { Confetti } from '../ui/Confetti';
 import { IconFlame, IconStar } from '../ui/icons';
@@ -15,21 +16,29 @@ export function Complete({ result, onDone }: CompleteProps) {
   const { t, l } = useT();
   const { outcome } = result;
   const percent = Math.round(result.accuracy * 100);
-  const card = result.type === 'lesson' && result.outcome.unlockedHistory ? getHistory(result.outcome.unlockedHistory) : undefined;
-  const stars = result.type === 'review' ? 0 : result.outcome.stars;
-  const seal = { lesson: '好', review: '记', reading: '读' }[result.type];
-  const title = { lesson: t('lessonComplete'), review: t('reviewComplete'), reading: t('readingComplete') }[result.type];
+  const unlockedId =
+    result.type === 'lesson' ? result.outcome.unlockedHistory : result.type === 'test' ? result.outcome.unlockedHistory[0] : null;
+  const card = unlockedId ? getHistory(unlockedId) : undefined;
+  const failedTest = result.type === 'test' && !result.outcome.passed;
+  const stars = result.type === 'lesson' || result.type === 'reading' ? result.outcome.stars : 0;
+  const seal = { lesson: '好', review: '记', reading: '读', test: failedTest ? '练' : '过' }[result.type];
+  const title = {
+    lesson: t('lessonComplete'),
+    review: t('reviewComplete'),
+    reading: t('readingComplete'),
+    test: failedTest ? t('testFailed') : t('testPassed'),
+  }[result.type];
 
   return (
     <div className="session complete">
-      <Confetti />
+      {!failedTest && <Confetti />}
       <div className="step-body complete-body">
         <div className="seal" aria-hidden="true" lang="zh-Hans">
           {seal}
         </div>
         <h1 className="complete-title">{title}</h1>
 
-        {result.type !== 'review' && (
+        {stars > 0 && (
           <div className="stars stars-lg" aria-label={`${stars} / 3`}>
             {[1, 2, 3].map((n) => (
               <span key={n} className={`star ${n <= stars ? 'star-on' : ''}`} style={{ animationDelay: `${0.25 + n * 0.14}s` }}>
@@ -54,6 +63,11 @@ export function Complete({ result, onDone }: CompleteProps) {
             <div className="stat">
               <span className="stat-value">{result.outcome.newWords}</span>
               <span className="stat-label">{t('newWords')}</span>
+            </div>
+          ) : result.type === 'test' ? (
+            <div className="stat">
+              <span className="stat-value">{result.outcome.skipped}</span>
+              <span className="stat-label">{t('lessonsSkipped')}</span>
             </div>
           ) : result.type === 'reading' ? (
             <div className="stat">
@@ -80,6 +94,7 @@ export function Complete({ result, onDone }: CompleteProps) {
         )}
 
         {result.type === 'lesson' && result.outcome.newWords > 0 && <p className="hint">{t('reviewTomorrow')}</p>}
+        {failedTest && <p className="hint">{t('testFailedHint', { n: Math.round(UNIT_TEST_PASS * 100) })}</p>}
 
         {card && (
           <button type="button" className="unlock-card" onClick={() => onDone(card.id)}>

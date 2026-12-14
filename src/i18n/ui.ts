@@ -7,7 +7,7 @@ export const strings = {
 
   // Tabs
   tabLearn: { es: 'Aprender', en: 'Learn' },
-  tabReview: { es: 'Repasar', en: 'Review' },
+  tabReview: { es: 'Practicar', en: 'Practice' },
   tabHistory: { es: 'Historia', en: 'History' },
   tabProfile: { es: 'Perfil', en: 'Profile' },
 
@@ -19,6 +19,13 @@ export const strings = {
   },
   obLanguage: { es: 'Tu idioma', en: 'Your language' },
   obGoal: { es: 'Meta diaria', en: 'Daily goal' },
+  obLevel: { es: '¿Cuánto chino sabes?', en: 'How much Chinese do you know?' },
+  obLevelZero: { es: 'Nada', en: 'None' },
+  obLevelSome: { es: 'Algo', en: 'Some' },
+  knowsSomeTip: {
+    es: 'Ya sabes algo: cada unidad tiene «Ya lo sé: hacer la prueba». Si aciertas el 80 %, te la saltas.',
+    en: 'You already know some: each unit has "I know this: take the test". Get 80% right and you skip it.',
+  },
   goalCasual: { es: 'Tranquilo', en: 'Casual' },
   goalRegular: { es: 'Constante', en: 'Regular' },
   goalIntense: { es: 'Intenso', en: 'Intense' },
@@ -68,6 +75,10 @@ export const strings = {
   qBuild: { es: 'Construye la frase', en: 'Build the sentence' },
   qWrite: { es: 'Escribe el carácter', en: 'Write the character' },
   qSpeak: { es: 'Dilo en voz alta', en: 'Say it aloud' },
+  qType: { es: 'Escribe cómo suena', en: 'Type how it sounds' },
+  typeHint: { es: 'En pinyin. Los tonos son opcionales: ni3 hao3 o nǐ hǎo.', en: 'In pinyin. Tones are optional: ni3 hao3 or nǐ hǎo.' },
+  typeAddTones: { es: '¡Bien! La próxima vez prueba a añadir los tonos con números.', en: 'Nice! Next time try adding the tones as numbers.' },
+  typeTonesWrong: { es: 'Las letras están bien, pero algún tono no.', en: 'The letters are right, but a tone is not.' },
   qMatch: { es: 'Une las parejas', en: 'Match the pairs' },
   showPinyin: { es: 'Ver pinyin', en: 'Show pinyin' },
   tapTiles: { es: 'Toca las palabras en orden', en: 'Tap the words in order' },
@@ -104,7 +115,7 @@ export const strings = {
   reviewTomorrow: { es: 'Estas palabras volverán mañana, justo antes de que las olvides.', en: 'These words come back tomorrow, just before you forget them.' },
 
   // Review
-  reviewTitle: { es: 'Repaso', en: 'Review' },
+  reviewTitle: { es: 'Practicar', en: 'Practice' },
   reviewLead: {
     es: 'Cada palabra vuelve justo antes de que la olvides. Si aciertas, tarda más en volver.',
     en: 'Each word returns just before you forget it. Get it right and it stays away longer.',
@@ -135,6 +146,8 @@ export const strings = {
   readingTapHint: { es: 'Toca una palabra para ver qué significa.', en: 'Tap a word to see what it means.' },
   readingPinyin: { es: 'Pinyin', en: 'Pinyin' },
   readingTranslation: { es: 'Traducción', en: 'Translation' },
+  earOnly: { es: 'Solo escuchar', en: 'Ears only' },
+  revealLine: { es: 'Toca para ver el texto', en: 'Tap to see the text' },
   listenAll: { es: 'Escuchar todo', en: 'Listen to it all' },
   stopListening: { es: 'Parar', en: 'Stop' },
   listenLine: { es: 'Escuchar la frase', en: 'Listen to the sentence' },
@@ -144,7 +157,77 @@ export const strings = {
   answersRight: { es: 'Aciertos', en: 'Correct' },
   readAgain: { es: 'Volver al texto', en: 'Back to the text' },
 
+  // Unit tests
+  testOut: { es: 'Ya lo sé: hacer la prueba', en: 'I know this: take the test' },
+  testPassed: { es: 'Unidad superada', en: 'Unit passed' },
+  testFailed: { es: 'Aún no', en: 'Not yet' },
+  testFailedHint: {
+    es: 'Hace falta acertar el {n} % a la primera. Haz las lecciones: irás rápido con lo que ya sabes.',
+    en: 'You need {n}% right first time. Take the lessons: what you know will make them quick.',
+  },
+  lessonsSkipped: { es: 'Lecciones superadas', en: 'Lessons passed' },
+
+  // Practice tools
+  phrasebook: { es: 'Frases del curso', en: 'Course phrasebook' },
+  searchWords: { es: 'Buscar en chino, pinyin o español', en: 'Search in Chinese, pinyin or English' },
+  scopeMine: { es: 'Mías', en: 'Mine' },
+  scopeAll: { es: 'Todo el curso', en: 'Whole course' },
+  phrasebookHint: {
+    es: 'Toca una para oírla. «Enséñalo» la pone en grande para mostrársela a alguien, por ejemplo a un camarero.',
+    en: 'Tap one to hear it. "Show it" makes it big so you can show it to someone, such as a waiter.',
+  },
+  noMatches: { es: 'Nada coincide con tu búsqueda.', en: 'Nothing matches your search.' },
+  showIt: { es: 'Enséñalo', en: 'Show it' },
+  practiceTools: { es: 'Practica a tu aire', en: 'Practice your way' },
+  toneTrainer: { es: 'Entrenador de tonos', en: 'Tone trainer' },
+  toneTrainerSub: { es: 'Di una sílaba y mira tu curva sobre la correcta', en: 'Say a syllable and see your pitch over the right one' },
+  trainerAsk: { es: 'Escucha y dilo tú', en: 'Listen, then say it' },
+  trainerLegend: {
+    es: 'La línea de color es el tono correcto. Al hablar, tu voz se dibuja encima.',
+    en: 'The colored line is the right tone. When you speak, your voice is drawn over it.',
+  },
+  trainerSpeak: { es: 'Hablar', en: 'Speak' },
+  trainerAgain: { es: 'Otra vez', en: 'Again' },
+  trainerListening: { es: 'Te escucho…', en: 'Listening…' },
+  trainerNext: { es: 'Otra sílaba', en: 'Next syllable' },
+  trainerRight: { es: '¡Bien! Tono {n} reconocido.', en: 'Nice! Tone {n} recognized.' },
+  trainerHeard: { es: 'Ha sonado más como el tono {n}.', en: 'That sounded more like tone {n}.' },
+  trainerHint1: {
+    es: 'Mantén la nota alta y recta, como si cantaras un «laaa» largo.',
+    en: 'Hold a high, level note, as if singing a long "laaa".',
+  },
+  trainerHint2: {
+    es: 'Empieza a media altura y sube, como un «¿Sí?» de sorpresa.',
+    en: 'Start mid-high and rise, like a surprised "Yes?".',
+  },
+  trainerHint3: {
+    es: 'Baja hasta tu voz más grave y deja que rebote al final: «Bueeeno…».',
+    en: 'Drop to your lowest voice and let it bounce up at the end, like a doubtful "Well…".',
+  },
+  trainerHint4: {
+    es: 'Empieza alto y cae en seco, como un «¡No!» rotundo.',
+    en: 'Start high and drop sharply, like a firm "No!".',
+  },
+  trainerNoVoice: {
+    es: 'No te he oído bien. Acércate al micrófono y di la sílaba entera.',
+    en: "I couldn't hear you well. Get closer to the microphone and say the whole syllable.",
+  },
+  trainerDisclaimer: {
+    es: 'El reconocimiento es orientativo: fíjate sobre todo en la forma de tu curva.',
+    en: 'Recognition is a guide: focus on the shape of your curve.',
+  },
+  micInsecure: {
+    es: 'El micrófono solo funciona si la app se abre con https o en localhost. En la versión instalada desde la tienda funcionará directamente.',
+    en: 'The microphone only works when the app is opened over https or on localhost. The store version will work directly.',
+  },
+  micUnavailable: { es: 'Este navegador no da acceso al micrófono.', en: 'This browser gives no access to the microphone.' },
+
   // Profile
+  yourCharacters: { es: 'Tus caracteres', en: 'Your characters' },
+  charactersHint: {
+    es: 'Cuanto más oscuro, mejor lo recuerdas. Unos 1.000 caracteres bastan para cerca del 90 % de un texto corriente.',
+    en: 'The darker, the better you remember it. About 1,000 characters cover roughly 90% of everyday text.',
+  },
   level: { es: 'Nivel {n}', en: 'Level {n}' },
   xpTotal: { es: '{n} XP', en: '{n} XP' },
   toNext: { es: '{n} XP para el nivel {level}', en: '{n} XP to level {level}' },

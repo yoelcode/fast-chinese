@@ -133,6 +133,130 @@ const SCENES: Record<ArtKey, ReactNode> = {
       ))}
     </>
   ),
+  pinyin: (
+    <>
+      <rect x="40" y="8" width="160" height="124" rx="8" className="p" />
+      <rect x="50" y="18" width="140" height="104" rx="3" className="g" />
+      <path d="M100 26 h40 v40 h-40 Z M120 26 v40 M100 46 h40" className="g" />
+      <path d="M108 37 h24 v17 h-24 Z M120 29 v34" />
+      {[72, 104, 136, 168].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="98" r="8" />
+          <path d={`M${x + 8} 90 v16`} />
+        </g>
+      ))}
+      <path d="M64 81 h16 M100 85 l8 -7 M128 77 l8 7 l8 -7 M164 77 l8 7" className="a" />
+    </>
+  ),
+  wall: (
+    <>
+      <path d="M0 64 L30 42 L58 56 L96 30 L128 50 L176 22 L210 36 L240 26" className="g" />
+      <path d="M72 70 L40 140 M72 70 L104 140 M162 52 L124 140 M162 52 L208 140" className="g" />
+      <path d="M-4 112 C30 96 50 62 72 62 C92 62 96 88 112 88 C130 88 140 46 162 46 C180 46 184 62 200 62 C214 62 226 46 244 40 L244 45 C226 51 214 68 200 68 C184 68 180 53 162 53 C142 53 132 98 112 98 C94 98 90 72 72 72 C52 72 32 108 -4 126 Z" className="p" />
+      <path d="M-4 108 C30 92 50 58 72 58 C92 58 96 84 112 84 C130 84 140 42 162 42 C180 42 184 58 200 58 C214 58 226 42 244 36" strokeDasharray="3 6" />
+      <path d="M152 50 V28 h4 v-4 h4 v4 h4 v-4 h4 v4 h4 V50 Z" className="af" />
+    </>
+  ),
+  chopsticks: (
+    <g transform="translate(0 -6)">
+      <path d="M48 66 C46 56 56 52 64 55 C68 45 82 44 88 49 C94 41 108 42 112 49 C120 44 134 48 132 57 C140 57 142 62 140 66" className="p" />
+      <path d="M68 60 l3 -1 M90 56 l3 1 M112 58 l3 -1" className="g" />
+      <path d="M44 66 H144 C144 96 122 114 94 114 C66 114 44 96 44 66 Z" className="p" />
+      <path d="M82 114 L80 122 H108 L106 114" />
+      <path d="M20 124 H228" className="g" />
+      <path d="M186 124 C186 114 202 114 202 124" className="p" />
+      <path d="M116 122 L232 107 M120 118 L234 103" className="a" />
+    </g>
+  ),
+  noodles: (
+    <>
+      <path d="M78 70 C72 58 84 54 78 42 M164 70 C158 58 170 54 164 42" className="g" />
+      <path d="M210 6 L120 34 M214 14 L126 40" />
+      <path d="M118 36 C110 46 124 52 116 62 C112 67 118 71 114 76 M124 40 C118 50 130 56 124 66 C121 70 126 73 124 76 M130 42 C126 52 138 56 134 66 C132 70 136 73 134 76" />
+      <path d="M58 76 H170 C170 104 146 122 114 122 C82 122 58 104 58 76 Z" className="p" />
+      <path d="M62 90 H166" className="a" />
+      <path d="M100 122 L98 128 H130 L128 122" />
+    </>
+  ),
+  money: (
+    <>
+      <rect x="44" y="12" width="64" height="116" rx="2" className="p" />
+      <rect x="52" y="20" width="48" height="100" className="g" />
+      <path d="M58 30 h36 M62 40 v40 M70 40 v52 M78 40 v34 M86 40 v48 M94 40 v28 M58 108 h36" className="g" />
+      <rect x="72" y="70" width="24" height="24" rx="2" className="af" />
+      <rect x="140" y="18" width="56" height="104" rx="9" className="p" />
+      <path d="M161 27 h14" />
+      <path d="M152 48 h10 v10 h-10 Z M174 48 h10 v10 h-10 Z M152 70 h10 v10 h-10 Z" />
+      <path d="M156 52 h2 v2 h-2 Z M178 52 h2 v2 h-2 Z M156 74 h2 v2 h-2 Z M168 48 v6 M168 62 h4 M180 64 v4 M168 72 h4 v8 M178 76 h6" />
+      <path d="M158 104 h20" className="g" />
+    </>
+  ),
+  zodiac: (
+    <>
+      <circle cx="120" cy="70" r="54" className="g" />
+      {Array.from({ length: 12 }, (_, i) => {
+        const t = (i * Math.PI) / 6;
+        return <circle key={i} cx={120 + 54 * Math.sin(t)} cy={70 - 54 * Math.cos(t)} r="4.500" className="p" />;
+      })}
+      <path d="M120 30 V48 M120 92 V108 M115 96 l-2 10 M125 96 l2 10" />
+      <ellipse cx="120" cy="70" rx="24" ry="19" className="af" />
+      <path d="M109 46 h22 v5 h-22 Z M111 89 h18 v5 h-18 Z" className="p" />
+    </>
+  ),
+  clock: (
+    <>
+      <path d="M16 128 H224" className="g" />
+      {[
+        [112, 172, 98, 128],
+        [118, 166, 72, 88],
+        [124, 160, 50, 62],
+      ].map(([l, r, y, b]) => (
+        <g key={y}>
+          <rect x={l} y={y} width={r - l} height={b - y} className="p" />
+          <path d={`M${l - 12} ${y - 3} Q142 ${y + 5} ${r + 12} ${y - 3} L${r - 4} ${y - 10} H${l + 4} Z`} className="p" />
+        </g>
+      ))}
+      <path d="M134 128 v-12 a8 8 0 0 1 16 0 v12" />
+      <path d="M142 40 V36" />
+      <circle cx="142" cy="22" r="14" className="p" />
+      <path d="M142 8 V36" />
+      <ellipse cx="142" cy="22" rx="14" ry="5" transform="rotate(-24 142 22)" className="a" />
+      <circle cx="74" cy="104" r="23" className="p" />
+      <circle cx="74" cy="104" r="15" />
+      <path d={Array.from({ length: 12 }, (_, i) => {
+        const t = (i * Math.PI) / 6;
+        const [c, n] = [Math.cos(t), Math.sin(t)];
+        return `M${(74 + 15 * c).toFixed(1)} ${(104 + 15 * n).toFixed(1)} L${(74 + 23 * c).toFixed(1)} ${(104 + 23 * n).toFixed(1)}`;
+      }).join(' ')} />
+      <path d="M59 104 H89 M74 89 V119" className="g" />
+      <path d="M74 104 H112" />
+      <path d="M41 62 V128" />
+      <rect x="28" y="44" width="26" height="18" rx="2" className="p" />
+      <path d="M54 54 H62 M60 60 C56 66 62 70 58 78" />
+    </>
+  ),
+  mooncake: (
+    <>
+      <circle cx="186" cy="34" r="20" className="af" />
+      <ellipse cx="100" cy="104" rx="72" ry="18" className="g" />
+      <path d="M48 74 V94 A52 20 0 0 0 152 94 V74" className="p" />
+      <path d={[60, 74, 88, 100, 112, 126, 140].map((x) => {
+        const y = 74 + 20 * Math.sqrt(1 - ((x - 100) / 52) ** 2);
+        return `M${x} ${y.toFixed(1)} v18`;
+      }).join(' ')} className="g" />
+      <ellipse cx="100" cy="74" rx="52" ry="20" className="p" />
+      <path
+        d={
+          'M100 65 ' +
+          Array.from({ length: 12 }, (_, i) => {
+            const t = ((i + 1) * Math.PI) / 6;
+            return `A1 1 0 0 1 ${(100 + 30 * Math.sin(t)).toFixed(1)} ${(74 - 9 * Math.cos(t)).toFixed(1)}`;
+          }).join(' ')
+        }
+      />
+      <path d="M100 67 Q107 74 100 81 Q93 74 100 67 M86 74 Q100 70 114 74 Q100 78 86 74" />
+    </>
+  ),
 };
 
 export function HistoryArt({ art, className = '' }: { art: ArtKey; className?: string }) {

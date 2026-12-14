@@ -37,6 +37,12 @@ describe('items', () => {
       // Words carry no punctuation.
       expect(chars.join('')).toBe(item.hanzi);
     }
+    if (item.say !== undefined) {
+      // A speech override is for single words, with one character per syllable.
+      expect(item.kind).toBe('word');
+      expect(hanziChars(item.say)).toHaveLength(chars.length);
+      expect(item.say).not.toBe(item.hanzi);
+    }
   });
 
   it('are each taught by exactly one lesson', () => {

@@ -2,9 +2,9 @@
 
 Owned by `curriculum-architect` (curriculum) and the product owner (product). Update it when a work order closes.
 
-## Where we are: v0.1
+## Where we are: v0.2
 
-Four units, nine lessons, 56 words and expressions, 19 sentences, 63 characters, nine history cards, four graded readings. Eight exercise types, spaced-repetition review, streak, daily goal, Spanish and English interface, installable PWA.
+Six units, 17 lessons, 112 words and expressions, 51 sentences, 124 characters, 17 history cards, 12 graded readings. Nine exercise types (typed pinyin is the newest), spaced-repetition review, a skip-ahead test per unit, a tone trainer with microphone pitch tracking, a searchable phrasebook with a full-screen card to show a waiter, streak, daily goal, Spanish and English interface, installable PWA.
 
 ## Curriculum
 
@@ -15,9 +15,9 @@ The goal of the first course is survival conversation: roughly the 300 most usef
 | 1 | The sounds | Tones · Pinyin | 4 tones, tricky initials, 好 很 吃 喝 去 茶 | shipped |
 | 2 | First words | Hello · People · Countries | 你好 谢谢 我 你 他 是 不 也 吗 中国 西班牙 | shipped |
 | 3 | Numbers and characters | 1–5 · to 99 · Pictographs | 一…十, 口 日 月 山 木 火 水 明 | shipped |
-| 4 | Survival | Shopping · **Asking for help** · **Yes, no, maybe** | 要 这个 那个 多少钱 有 没有 · 请 帮 懂 会 说 · 对 可以 行 | 1 of 3 |
-| 5 | Eating and drinking | Food · Ordering · Paying | 饭 面 水 菜 肉 好吃 · 我要… 来一个 · 买单 块 | planned |
-| 6 | Time | Today and tomorrow · Clock · Days and dates | 今天 明天 昨天 现在 · 点 分 · 星期 月 号 · 了 (completed) | planned |
+| 4 | Survival | Shopping · **Asking for help** · **Yes, no, maybe** | 要 这个 那个 多少钱 有 没有 · 请 帮 懂 会 说 · 对 可以 行 | shipped |
+| 5 | Eating and drinking | Food · Ordering · Paying | 饭 面条 菜 肉 好吃 · 来 一个 两 杯 碗 · 块 一共 买单 太…了 微信 | shipped |
+| 6 | Time | Today and tomorrow · Clock · Days and dates | 今天 明天 昨天 现在 · 点 分 半 几 差 · 星期 号 年 生日 (了 for completed actions moves to a later unit) | shipped |
 | 7 | Getting around | Where · Directions · Transport | 在 哪儿 这儿 那儿 · 左 右 前 · 车 地铁 机场 · 怎么 | planned |
 | 8 | Family and people | Family · Describing · Age | 家 儿子 女儿 朋友 · 大 小 高 · 几岁 · 的 (possession) | planned |
 | 9 | Daily life | Verbs of the day · Likes · Can and want | 看 听 说 买 做 工作 学习 · 喜欢 · 想 会 能 | planned |
@@ -35,12 +35,13 @@ History cards still to write (one per new lesson), in rough order: the Great Can
 | Capacitor shell for iOS and Android | The owner wants store releases | `release-engineer` (WO-003) |
 | Native speech adapter | Web Speech is missing in iOS and Android webviews | `frontend-engineer` (WO-004) |
 | Recorded or neural audio per item | Text-to-speech quality varies by device; some devices have no Chinese voice | `frontend-engineer` + content |
+| Phrasebook and "show it" (shipped) | Search the whole course; show a phrase full screen to a local | `frontend-engineer` |
 | Dialogue exercise | Short two-person exchanges: the next step in listening | `frontend-engineer` (WO-005) |
-| Graded readings (shipped: 4) | Stories and dialogues with only known words, tap for meaning, audio per line, comprehension questions. One per new lesson from now on | `lesson-author` + `linguist-reviewer` |
-| Tone trainer with your voice | Draws the learner's pitch over the model and drills the 20 tone pairs, the hardest part for Spanish speakers | `frontend-engineer` |
+| Graded readings (shipped: one per lesson) | Stories and dialogues with only known words, tap for meaning, audio per line, comprehension questions. One per new lesson from now on | `lesson-author` + `linguist-reviewer` |
+| Tone trainer with your voice (shipped: single syllables) | Draws the learner's pitch over the model. Next: the 20 two-syllable tone pairs | `frontend-engineer` |
 | FSRS scheduler | More efficient than the SM-2 variant; fewer reviews for the same retention | `frontend-engineer` |
-| Typing pinyin answers | Production without multiple choice | `frontend-engineer` |
-| Placement test | Let non-beginners skip ahead | `curriculum-architect` + engineer |
+| Typing pinyin answers (shipped) | Production without multiple choice; in lessons and for mature review cards | `frontend-engineer` |
+| Unit tests (shipped) | Non-beginners pass a unit's test (80% first try) and skip it. Next: a single placement test at onboarding | `curriculum-architect` + engineer |
 | Cloud sync and accounts | Same progress on phone and computer | `frontend-engineer` |
 | Reminders | A daily nudge protects the streak (native builds) | `release-engineer` |
 | More interface languages | The content model is already per-language | `lesson-author` |
