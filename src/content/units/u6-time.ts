@@ -361,6 +361,14 @@ export const lessons: Lesson[] = [
     ],
     write: ['今', '天', '明'],
     unlocks: 'h-zodiac',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-ni-xianzai-mang-ma' },
+          { speaker: 'b', item: 's-jintian-wo-hen-mang', gap: { wrong: ['s-wo-wanshang-bu-he-cha', 's-jiaozi-hen-haochi'] } },
+        ],
+      },
+    ],
   },
   {
     id: 'l-clock',
@@ -435,6 +443,14 @@ export const lessons: Lesson[] = [
     write: ['年', '号', '生'],
     toneDrills: 2,
     unlocks: 'h-moon-festival',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-ni-shengri-ji-yue-ji-hao' },
+          { speaker: 'b', item: 's-mingtian-shi-wo-shengri', gap: { wrong: ['s-jintian-xingqi-wu', 's-xianzai-san-dian-ban'] } },
+        ],
+      },
+    ],
   },
 ];
 

@@ -123,6 +123,46 @@ describe('lessons', () => {
   });
 });
 
+describe('lesson dialogues', () => {
+  const withDialogues = lessons.filter((l) => (l.dialogues ?? []).length > 0);
+  const cases = withDialogues.flatMap((l) => l.dialogues!.map((d, i) => [`${l.id} #${i + 1}`, l, d] as const));
+
+  it.runIf(cases.length > 0).each(cases)('%s is a fair exchange of known lines', (_name, lesson, dialogue) => {
+    const known = new Map(itemsUpTo(lesson.id).map((i) => [i.id, i]));
+    const { lines } = dialogue;
+    // Two or three turns between two people.
+    expect(lines.length).toBeGreaterThanOrEqual(2);
+    expect(lines.length).toBeLessThanOrEqual(3);
+    expect(new Set(lines.map((l) => l.speaker)).size).toBe(2);
+
+    // Every line is a sentence or expression the learner has already been taught.
+    for (const line of lines) {
+      expect(known.has(line.item), `${line.item} is not taught by ${lesson.id} or earlier`).toBe(true);
+    }
+
+    // Exactly one gap, after at least one line of context, on something this lesson teaches.
+    const gaps = lines.filter((l) => l.gap);
+    expect(gaps.length, 'gaps').toBe(1);
+    const gapAt = lines.indexOf(gaps[0]);
+    expect(gapAt, 'the gap needs a line before it').toBeGreaterThan(0);
+    const answer = known.get(gaps[0].item)!;
+    expect(lesson.items, `the gap ${answer.id} is not taught in this lesson`).toContain(answer.id);
+
+    // Two wrong replies, already taught, not said elsewhere in the dialogue, never look-alikes.
+    const wrong = gaps[0].gap!.wrong;
+    expect(wrong.length).toBe(2);
+    for (const id of wrong) {
+      expect(known.has(id), `wrong reply ${id} is not taught by ${lesson.id} or earlier`).toBe(true);
+      expect(lines.some((l) => l.item === id), `wrong reply ${id} is also a line`).toBe(false);
+    }
+    const options = [answer, ...wrong.map((id) => known.get(id)!)];
+    expect(new Set(options.map((o) => o.id)).size).toBe(3);
+    expect(new Set(options.map((o) => hanziChars(o.hanzi).join(''))).size).toBe(3);
+    expect(new Set(options.map((o) => o.meaning.es)).size).toBe(3);
+    expect(new Set(options.map((o) => o.meaning.en)).size).toBe(3);
+  });
+});
+
 describe('units', () => {
   it('reference existing lessons and are bilingual', () => {
     const ids = new Set(lessons.map((l) => l.id));

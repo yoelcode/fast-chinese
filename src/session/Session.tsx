@@ -23,6 +23,7 @@ import { Word } from '../ui/Word';
 import { Complete } from './Complete';
 import { BuildStep } from './steps/BuildStep';
 import { ChooseStep } from './steps/ChooseStep';
+import { DialogueStep } from './steps/DialogueStep';
 import { MatchStep } from './steps/MatchStep';
 import { TypeStep } from './steps/TypeStep';
 import { SpeakStep } from './steps/SpeakStep';
@@ -141,7 +142,7 @@ export function Session({ source, onExit }: SessionProps) {
       if (count < MAX_RETRIES) {
         retries.current.set(origin, count + 1);
         const again: Step =
-          step.kind === 'choose'
+          step.kind === 'choose' || step.kind === 'dialogue'
             ? { ...step, key: `${origin}~${count + 1}`, options: shuffle(step.options) }
             : { ...step, key: `${origin}~${count + 1}` };
         setQueue((q) => [...q, again]);
@@ -149,7 +150,8 @@ export function Session({ source, onExit }: SessionProps) {
     }
 
     const item = stepItem(step);
-    if (item && step.kind !== 'speak') {
+    // Speaking steps already heard the learner; a dialogue plays itself through after the answer.
+    if (item && step.kind !== 'speak' && step.kind !== 'dialogue') {
       window.setTimeout(() => void play(step.kind === 'write' ? step.char : item.hanzi), correct ? 350 : 500);
     }
     setFeedback(result);
@@ -224,6 +226,7 @@ export function Session({ source, onExit }: SessionProps) {
         {step.kind === 'speak' && <SpeakStep step={step} locked={locked} onAnswer={handleAnswer} />}
         {step.kind === 'match' && <MatchStep step={step} locked={locked} onAnswer={handleAnswer} />}
         {step.kind === 'type' && <TypeStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'dialogue' && <DialogueStep step={step} locked={locked} onAnswer={handleAnswer} />}
 
         {feedback && (
           <div className={`feedback ${feedback === 'correct' ? 'feedback-ok' : 'feedback-bad'}`} role="status">

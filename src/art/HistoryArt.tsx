@@ -257,6 +257,76 @@ const SCENES: Record<ArtKey, ReactNode> = {
       <path d="M100 67 Q107 74 100 81 Q93 74 100 67 M86 74 Q100 70 114 74 Q100 78 86 74" />
     </>
   ),
+  caravan: (
+    <>
+      <path d="M0 82 C40 72 96 80 150 78 C180 77 210 76 240 78" className="g" />
+      <path d="M0 128 C60 116 140 134 240 120" className="g" />
+      <rect x="164" y="60" width="70" height="18" className="p" />
+      <path d={`M164 60 ${Array.from({ length: 7 }, () => 'v-4 h5 v4 h5').join(' ')}`} />
+      <rect x="190" y="46" width="18" height="32" className="p" />
+      <path d="M183 48 Q199 54 215 48 L208 40 H190 Z" className="p" />
+      <path d="M194 78 v-9 a5 5 0 0 1 10 0 v9" />
+      <path d="M199 40 V24" />
+      <path d="M199 24 L213 28 L199 32 Z" className="af" />
+      <path d="M0 104 C60 100 100 100 140 104 C180 108 210 102 240 102" />
+      <g transform="translate(10 61) scale(.9)">{camel}</g>
+      <g transform="translate(80 54) scale(1.05)">
+        {camel}
+        <circle cx="29" cy="3" r="4.500" className="p" />
+        <path d="M29 8 V18 M29 12 L40 14 M29 18 L33 27" />
+      </g>
+    </>
+  ),
+  compass: (
+    <g transform="translate(0 -6)">
+      <path d="M36 84 L120 116 V124 L36 92 Z M120 116 L204 84 V92 L120 124 Z" className="p" />
+      <path d="M36 84 L120 52 L204 84 L120 116 Z" className="p" />
+      <path d="M52 84 L120 58 L188 84 L120 110 Z" className="g" />
+      <path
+        d={[
+          [36, 84, 120, 52, 52, 84, 120, 58],
+          [120, 52, 204, 84, 120, 58, 188, 84],
+          [204, 84, 120, 116, 188, 84, 120, 110],
+          [120, 116, 36, 84, 120, 110, 52, 84],
+        ]
+          .flatMap(([ax, ay, bx, by, cx, cy, dx, dy]) =>
+            [0.25, 0.5, 0.75].map(
+              (s) => `M${ax + (bx - ax) * s} ${ay + (by - ay) * s} L${cx + (dx - cx) * s} ${cy + (dy - cy) * s}`,
+            ),
+          )
+          .join(' ')}
+        className="g"
+      />
+      <ellipse cx="120" cy="84" rx="46" ry="17.500" className="p" />
+      <ellipse cx="120" cy="84" rx="30" ry="11" className="g" />
+      <path d="M111 85 L78 97" className="a thick" />
+      <ellipse cx="126" cy="80" rx="16" ry="9" transform="rotate(-19 126 80)" className="af" />
+    </g>
+  ),
+  canal: (
+    <>
+      <path d="M0 56 H92 M176 56 H240" className="g" />
+      <path d="M0 124 L98 60 M240 124 L170 60" />
+      <path d="M118 70 h32 M152 84 h24 M178 100 h24 M150 112 h36 M30 120 h24 M106 132 h40" className="g" />
+      <path d="M84 60 Q134 10 184 60 H154 A20 20 0 0 0 114 60 Z" className="p" />
+      {[
+        [16, 106, 1],
+        [66, 74, 0.65],
+        [228, 98, 0.9],
+        [192, 70, 0.6],
+      ].map(([x, y, s]) => (
+        <path
+          key={x}
+          transform={`translate(${x} ${y}) scale(${s})`}
+          d="M0 0 V-36 C-10 -34 -15 -24 -15 -8 M0 -36 C-5 -32 -7 -22 -7 -6 M0 -36 C5 -32 7 -22 7 -6 M0 -36 C10 -34 15 -24 15 -8"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      <path d="M68 112 H140 L132 124 H76 Z" className="p" />
+      <rect x="84" y="74" width="30" height="32" className="af" />
+      <path d="M99 112 V66" />
+    </>
+  ),
 };
 
 export function HistoryArt({ art, className = '' }: { art: ArtKey; className?: string }) {

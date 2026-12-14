@@ -1,16 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { setSfxEnabled } from './engine/sfx';
 import { useT } from './i18n/ui';
-import { History } from './screens/History';
 import { Home } from './screens/Home';
 import { Onboarding } from './screens/Onboarding';
 import { Profile } from './screens/Profile';
-import { Reader } from './screens/Reader';
-import { ToneTrainer } from './screens/ToneTrainer';
 import { Review } from './screens/Review';
 import { Session, type SessionSource } from './session/Session';
 import { useStore } from './state/store';
 import { IconPath, IconReview, IconScroll, IconUser } from './ui/icons';
+
+// Screens a learner opens now and then load on demand, keeping start-up light.
+const loadHistory = () => import('./screens/History');
+const loadReader = () => import('./screens/Reader');
+const loadTrainer = () => import('./screens/ToneTrainer');
+const History = lazy(() => loadHistory().then((m) => ({ default: m.History })));
+const Reader = lazy(() => loadReader().then((m) => ({ default: m.Reader })));
+const ToneTrainer = lazy(() => loadTrainer().then((m) => ({ default: m.ToneTrainer })));
 
 type Tab = 'learn' | 'review' | 'history' | 'profile';
 
@@ -42,13 +47,33 @@ export function App() {
     window.scrollTo(0, 0);
   }, [tab, session, readingId, trainer]);
 
+  // Fetch the on-demand screens once the first screen is up, so they open instantly (and offline).
+  useEffect(() => {
+    const id = setTimeout(() => {
+      void loadHistory();
+      void loadReader();
+      void loadTrainer();
+    }, 1200);
+    return () => clearTimeout(id);
+  }, []);
+
   const clearHistoryToOpen = useCallback(() => setHistoryToOpen(null), []);
 
   if (!state.onboarded) return <Onboarding />;
 
-  if (trainer) return <ToneTrainer onExit={() => setTrainer(false)} />;
+  if (trainer)
+    return (
+      <Suspense fallback={null}>
+        <ToneTrainer onExit={() => setTrainer(false)} />
+      </Suspense>
+    );
 
-  if (readingId) return <Reader key={readingId} readingId={readingId} onExit={() => setReadingId(null)} />;
+  if (readingId)
+    return (
+      <Suspense fallback={null}>
+        <Reader key={readingId} readingId={readingId} onExit={() => setReadingId(null)} />
+      </Suspense>
+    );
 
   if (session) {
     return (
@@ -77,7 +102,11 @@ export function App() {
         />
       )}
       {tab === 'review' && <Review onStartReview={() => setSession({ type: 'review' })} onOpenTrainer={() => setTrainer(true)} />}
-      {tab === 'history' && <History openId={historyToOpen} onOpened={clearHistoryToOpen} />}
+      {tab === 'history' && (
+        <Suspense fallback={null}>
+          <History openId={historyToOpen} onOpened={clearHistoryToOpen} />
+        </Suspense>
+      )}
       {tab === 'profile' && <Profile />}
 
       <nav className="tabbar" aria-label={t('appName')}>

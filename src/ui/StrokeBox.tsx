@@ -1,4 +1,4 @@
-import HanziWriter from 'hanzi-writer';
+import type HanziWriter from 'hanzi-writer';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 /** Stroke data is copied to public/hanzi by `npm run sync:hanzi`, one file per character. */
@@ -47,39 +47,46 @@ export const StrokeBox = forwardRef<StrokeBoxHandle, StrokeBoxProps>(function St
     if (!el) return;
     setMissing(false);
     el.innerHTML = '';
-    const w = HanziWriter.create(el, char, {
-      width: size,
-      height: size,
-      padding: size * 0.06,
-      showOutline: true,
-      showCharacter: mode === 'animate',
-      strokeColor: cssVar('--ink', '#1c1917'),
-      outlineColor: cssVar('--line-strong', '#d9d2c5'),
-      drawingColor: cssVar('--ink', '#1c1917'),
-      highlightColor: cssVar('--accent', '#c8372d'),
-      drawingWidth: 28,
-      strokeAnimationSpeed: 1.1,
-      delayBetweenStrokes: 180,
-      showHintAfterMisses: 2,
-      highlightOnComplete: true,
-      charDataLoader: (c, onLoad, onError) => {
-        fetch(hanziDataUrl(c))
-          .then((r) => {
-            if (!r.ok) throw new Error(String(r.status));
-            return r.json();
-          })
-          .then(onLoad)
-          .catch((e) => {
-            setMissing(true);
-            onError(e);
-          });
-      },
+    let cancelled = false;
+    let w: HanziWriter | null = null;
+    // Loaded on first use, so the library stays out of the start-up bundle.
+    void import('hanzi-writer').then(({ default: Writer }) => {
+      if (cancelled) return;
+      w = Writer.create(el, char, {
+        width: size,
+        height: size,
+        padding: size * 0.06,
+        showOutline: true,
+        showCharacter: mode === 'animate',
+        strokeColor: cssVar('--ink', '#1c1917'),
+        outlineColor: cssVar('--line-strong', '#d9d2c5'),
+        drawingColor: cssVar('--ink', '#1c1917'),
+        highlightColor: cssVar('--accent', '#c8372d'),
+        drawingWidth: 28,
+        strokeAnimationSpeed: 1.1,
+        delayBetweenStrokes: 180,
+        showHintAfterMisses: 2,
+        highlightOnComplete: true,
+        charDataLoader: (c, onLoad, onError) => {
+          fetch(hanziDataUrl(c))
+            .then((r) => {
+              if (!r.ok) throw new Error(String(r.status));
+              return r.json();
+            })
+            .then(onLoad)
+            .catch((e) => {
+              setMissing(true);
+              onError(e);
+            });
+        },
+      });
+      writer.current = w;
+      if (mode === 'quiz') startQuiz();
+      else void w.animateCharacter();
     });
-    writer.current = w;
-    if (mode === 'quiz') startQuiz();
-    else void w.animateCharacter();
     return () => {
-      void w.cancelQuiz();
+      cancelled = true;
+      void w?.cancelQuiz();
       writer.current = null;
       el.innerHTML = '';
     };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getItem, getUnit, items, lessons } from '../content';
+import { getItem, getLesson, getUnit, items, itemsUpTo, lessons, units } from '../content';
 import { strings } from '../i18n/ui';
-import { buildLesson, buildReview, buildUnitTest, isGraded, pickOptions, UNIT_TEST_WORDS } from './exercises';
+import { buildLesson, buildReview, buildUnitTest, isGraded, pickOptions, UNIT_TEST_WORDS, type Step } from './exercises';
 import { lineText, resolveLine, sentenceTokenPinyin } from './reading';
 import { checkPinyin, stripTones, syllables, toneOf, withTone } from './pinyin';
 import { matchesSpeech, numberToHanzi } from './speechMatch';
@@ -109,6 +109,24 @@ describe('exercise generator', () => {
           expect(toneOf(step.item.pinyin)).not.toBe(5);
         }
         if (step.kind === 'match') expect(step.items.length).toBeGreaterThanOrEqual(4);
+        if (step.kind === 'dialogue') {
+          const { item, lines, gap, options } = step;
+          expect(lines[gap].item).toBe(item);
+          expect(options.length).toBe(3);
+          expect(options.filter((o) => o.id === item.id).length).toBe(1);
+          expect(new Set(options.map((o) => o.hanzi)).size).toBe(3);
+          const known = new Set(itemsUpTo(lesson.id).map((i) => i.id));
+          for (const line of lines) expect(known.has(line.item.id), line.item.id).toBe(true);
+        }
+      }
+
+      // At most one dialogue, right after the sentence building and writing.
+      const dialogues = steps.filter((s) => s.kind === 'dialogue');
+      expect(dialogues.length).toBe(lesson.dialogues?.length ? 1 : 0);
+      if (dialogues.length === 1) {
+        const at = steps.indexOf(dialogues[0]);
+        const lastProduce = Math.max(...steps.map((s, i) => (s.kind === 'build' || s.kind === 'write' ? i : -1)));
+        expect(at).toBe(lastProduce + 1);
       }
 
       expect(steps.filter((s) => s.kind === 'write').length).toBe(lesson.write?.length ?? 0);
@@ -129,6 +147,40 @@ describe('exercise generator', () => {
     for (let seed = 0; seed < 30; seed++) {
       const options = pickOptions(he, items, [], 'listen-hanzi', seeded(seed));
       expect(options).not.toContain(she);
+    }
+  });
+
+  it('leaves a lesson without dialogues exactly as it was', () => {
+    // Everything but the key, which comes from a global counter.
+    const shape = (steps: Step[]) => steps.map((s) => JSON.stringify({ ...s, key: undefined }));
+    const lesson = getLesson('l-countries');
+    const dialogue = {
+      lines: [
+        { speaker: 'a' as const, item: 's-ni-shi-meiguo-ren-ma' },
+        { speaker: 'b' as const, item: 's-wo-shi-xibanya-ren', gap: { wrong: ['s-ta-ye-shi-zhongguo-ren', 'xiexie'] as [string, string] } },
+      ],
+    };
+    for (const seed of [1, 7, 42]) {
+      const opts = (s: number) => ({ speaking: true, writing: true, rng: seeded(s) });
+      const without = buildLesson({ ...lesson, dialogues: undefined }, opts(seed));
+      const withOne = buildLesson({ ...lesson, dialogues: [dialogue] }, opts(seed));
+      expect(without.some((s) => s.kind === 'dialogue')).toBe(false);
+      expect(shape(withOne.filter((s) => s.kind !== 'dialogue'))).toEqual(shape(without));
+      const step = withOne.find((s) => s.kind === 'dialogue');
+      expect(step?.kind === 'dialogue' && step.item.id).toBe('s-wo-shi-xibanya-ren');
+      expect(step?.kind === 'dialogue' && step.gap).toBe(1);
+    }
+  });
+
+  it('keeps dialogues out of reviews and unit tests', () => {
+    const cards = items.map((i) => newCard(i.id, 0));
+    for (let seed = 0; seed < 5; seed++) {
+      const review = buildReview(cards, items, { speaking: true, writing: true, rng: seeded(seed) });
+      expect(review.some((s) => s.kind === 'dialogue')).toBe(false);
+    }
+    for (const unit of units.filter((u) => !u.comingSoon && u.lessons.length > 0)) {
+      const test = buildUnitTest(unit, { speaking: true, writing: true, rng: seeded(9) });
+      expect(test.some((s) => s.kind === 'dialogue')).toBe(false);
     }
   });
 

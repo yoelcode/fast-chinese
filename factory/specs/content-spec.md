@@ -61,6 +61,29 @@ One or two short sentences. Never an etymology lecture, and never a folk etymolo
 
 The curriculum architect supplies the word list. If you think a word is missing or premature, say so in the work order result rather than changing the list.
 
+## Lesson dialogues
+
+A lesson may carry `dialogues`: a two- or three-line exchange in which the learner picks the missing reply. The lines play one at a time as chat bubbles, each spoken aloud; after the answer the whole exchange plays again. A session plays one dialogue, placed after sentence building; if you write several, one is picked at random each time.
+
+```ts
+dialogues: [
+  {
+    lines: [
+      { speaker: 'a', item: 's-ni-xianzai-mang-ma' },
+      { speaker: 'b', item: 's-jintian-wo-hen-mang', gap: { wrong: ['s-wo-wanshang-bu-he-cha', 's-jiaozi-hen-haochi'] } },
+    ],
+  },
+],
+```
+
+- Lines are **items, not new text**: the review scheduler, the audio and the pinyin all come from the item. If the exchange needs a sentence that does not exist, add it to the lesson as an item first (and have it reviewed).
+- **[test]** Two or three lines, both speakers (`'a'` left, `'b'` right) take part.
+- **[test]** Every line is an item taught in this lesson or earlier. Fixed expressions like 你好 count.
+- **[test]** Exactly one line has `gap`, it is not the first line, and its item is taught in this lesson.
+- **[test]** `gap.wrong` names two wrong replies, already taught, not said elsewhere in the dialogue, and not the same characters or meaning as the right one.
+- Wrong replies are written by you, not drawn at random, because only a person can tell that a reply does not fit. The test is the reading one: could a careful listener defend another option? An indirect answer can be the right one ("I'm Spanish" to "Are you American?"), but no wrong option may also be a natural reply.
+- A real exchange, not two textbook sentences side by side. The linguist reviewer checks that a native speaker would say this reply to this line.
+
 ## Graded readings
 
 Short dialogues or stories in `src/content/readings.ts` that let the learner read and hear known words in context. Reading lots of text you almost fully understand is one of the fastest ways to grow vocabulary.

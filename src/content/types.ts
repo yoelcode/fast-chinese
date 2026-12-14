@@ -74,6 +74,26 @@ export interface Lesson {
   toneDrills?: number;
   /** History card unlocked on first completion. */
   unlocks: string;
+  /** Short exchanges where the learner picks the missing reply. One is played per session. */
+  dialogues?: Dialogue[];
+}
+
+/** One turn of a lesson dialogue. */
+export interface DialogueLine {
+  /** Who speaks: 'a' is shown on the left, 'b' on the right. */
+  speaker: 'a' | 'b';
+  /** Item id of what is said: a sentence or fixed expression taught in this lesson or earlier. */
+  item: string;
+  /**
+   * Marks the line the learner completes, with the two wrong replies offered
+   * beside it (item ids). Exactly one line per dialogue has it.
+   */
+  gap?: { wrong: [string, string] };
+}
+
+/** Two or three turns between two people; meaning comes from the exchange. */
+export interface Dialogue {
+  lines: DialogueLine[];
 }
 
 export interface Unit {
@@ -102,7 +122,10 @@ export type HistoryArt =
   | 'money'
   | 'zodiac'
   | 'clock'
-  | 'mooncake';
+  | 'mooncake'
+  | 'caravan'
+  | 'compass'
+  | 'canal';
 
 export interface HistoryCard {
   id: string;

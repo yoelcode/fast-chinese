@@ -460,9 +460,9 @@ export const lessons: Lesson[] = [
 /** Units on the roadmap (factory/roadmap.md). Shown as "coming soon". */
 export const upcoming: Unit[] = [
   {
-    id: 'u7',
-    title: { es: 'Moverse', en: 'Getting around' },
-    subtitle: { es: 'Direcciones, transporte y lugares', en: 'Directions, transport and places' },
+    id: 'u8',
+    title: { es: 'Familia y gente', en: 'Family and people' },
+    subtitle: { es: 'Tu familia, describir a alguien, la edad', en: 'Your family, describing people, age' },
     lessons: [],
     comingSoon: true,
   },

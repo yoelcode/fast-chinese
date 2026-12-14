@@ -2,9 +2,10 @@
  * Turns lesson data into a playable sequence of steps.
  * Authors only list items; this file decides how they are taught and drilled:
  * teach in pairs → immediate recall → mixed practice (interleaving) →
- * sentence building → writing → speaking.
+ * sentence building → writing → a dialogue → speaking.
  */
 import { getItem, getLesson, hanziChars, itemsUpTo, lessonItems, type Item, type Lesson, type Tip, type Unit } from '../content';
+import type { Dialogue } from '../content/types';
 import { syllables, toneOf } from './pinyin';
 import type { Card } from './srs';
 
@@ -15,6 +16,12 @@ import type { Card } from './srs';
  * listen-hanzi  audio only → pick the hanzi
  */
 export type ChooseMode = 'read' | 'recall' | 'listen' | 'listen-hanzi';
+
+/** A dialogue turn with its item resolved. */
+export interface DialogueTurn {
+  speaker: 'a' | 'b';
+  item: Item;
+}
 
 export type Step = { key: string } & (
   | { kind: 'tip'; tip: Tip }
@@ -28,6 +35,11 @@ export type Step = { key: string } & (
   /** Type the pinyin of a word you see and hear. */
   | { kind: 'type'; item: Item }
   | { kind: 'match'; items: Item[] }
+  /**
+   * Lines play one by one; at `gap` the learner picks the reply among `options`.
+   * `item` is the right reply, so the review scheduler and feedback treat it like any answer.
+   */
+  | { kind: 'dialogue'; item: Item; lines: DialogueTurn[]; gap: number; options: Item[]; hint: boolean }
 );
 
 export type StepKind = Step['kind'];
@@ -192,6 +204,9 @@ export function buildLesson(lesson: Lesson, opts: BuildOptions): Step[] {
     ? (lesson.write ?? []).map((ch) => writeStep(ch, pool)).filter((s): s is Step => s !== null)
     : [];
   steps.push(...interleave(builds, writes));
+  // The dialogue goes here, but is drawn last so that a lesson without one
+  // consumes the same random numbers and comes out exactly as before.
+  const dialogueAt = steps.length;
 
   // Typing the pinyin: active production of the sound, longer words first.
   const typeTargets = shuffle(words, rng)
@@ -223,7 +238,33 @@ export function buildLesson(lesson: Lesson, opts: BuildOptions): Step[] {
     for (const item of speakTargets) steps.push({ key: key('speak'), kind: 'speak', item });
   }
 
+  const dialogues = lesson.dialogues ?? [];
+  if (dialogues.length > 0) {
+    // At most one per session: several authored dialogues give variety on replays.
+    steps.splice(dialogueAt, 0, dialogueStep(dialogues[Math.floor(rng() * dialogues.length)], rng));
+  }
+
   return steps;
+}
+
+/**
+ * Resolves an authored dialogue. Wrong replies are chosen by the author, not
+ * drawn at random: only a person can judge that a reply does not fit the exchange.
+ */
+export function dialogueStep(dialogue: Dialogue, rng: Rng = Math.random): Step {
+  const gap = dialogue.lines.findIndex((l) => l.gap);
+  const line = dialogue.lines[gap];
+  const item = getItem(line.item);
+  return {
+    key: key('dialogue'),
+    kind: 'dialogue',
+    item,
+    lines: dialogue.lines.map((l) => ({ speaker: l.speaker, item: getItem(l.item) })),
+    gap,
+    options: shuffle([item, ...line.gap!.wrong.map(getItem)], rng),
+    // Dialogues only appear in lessons, where the reply is new: pinyin stays on.
+    hint: true,
+  };
 }
 
 export const REVIEW_SIZE = 12;

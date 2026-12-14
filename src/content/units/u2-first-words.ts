@@ -183,6 +183,14 @@ export const items: Item[] = [
     tokens: ['我们', '很', '好'],
     meaning: { es: 'Estamos muy bien.', en: 'We are very well.' },
   },
+  {
+    id: 's-wo-hen-hao',
+    hanzi: '我很好。',
+    pinyin: 'wǒ hěn hǎo',
+    kind: 'sentence',
+    tokens: ['我', '很', '好'],
+    meaning: { es: 'Estoy bien.', en: "I'm fine." },
+  },
 
   // ── l-countries ──────────────────────────────────────────
   {
@@ -337,10 +345,20 @@ export const lessons: Lesson[] = [
       's-ta-shi-wo-baba',
       's-ta-shi-wo-mama',
       's-women-hen-hao',
+      's-wo-hen-hao',
     ],
     write: ['我', '他'],
     toneDrills: 2,
     unlocks: 'h-qin',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 'nihao' },
+          { speaker: 'b', item: 's-ni-hao-ma' },
+          { speaker: 'a', item: 's-wo-hen-hao', gap: { wrong: ['s-ta-shi-wo-baba', 's-ta-shi-wo-mama'] } },
+        ],
+      },
+    ],
   },
   {
     id: 'l-countries',
@@ -370,6 +388,14 @@ export const lessons: Lesson[] = [
     ],
     write: ['人', '中'],
     unlocks: 'h-silk',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-ni-shi-meiguo-ren-ma' },
+          { speaker: 'b', item: 's-wo-shi-xibanya-ren', gap: { wrong: ['s-ta-ye-shi-zhongguo-ren', 's-wo-bu-shi-zhongguo-ren'] } },
+        ],
+      },
+    ],
   },
 ];
 

@@ -5,6 +5,7 @@ import * as u3 from './units/u3-numbers-characters';
 import * as u4 from './units/u4-survival';
 import * as u5 from './units/u5-food';
 import * as u6 from './units/u6-time';
+import * as u7 from './units/u7-around';
 import { history } from './history';
 import { readings as firstReadings } from './readings';
 
@@ -25,7 +26,7 @@ export type {
 } from './types';
 
 /** Register a new unit here. Order is the order learners see. */
-const modules = [u1, u2, u3, u4, u5, u6];
+const modules = [u1, u2, u3, u4, u5, u6, u7];
 
 export const units: Unit[] = [...modules.map((m) => m.unit), ...u4.upcoming];
 export const lessons: Lesson[] = modules.flatMap((m) => m.lessons);

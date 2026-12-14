@@ -14,6 +14,7 @@
 | **Chunks** | High-frequency expressions are learned whole (你好, 多少钱), not assembled from grammar. | Items of several characters; content spec |
 | **Comprehensible sentences** | Every sentence is built only from words already taught, so it is always understandable. | Enforced by `content.test.ts` |
 | **Generation** | Building a sentence yourself, even imperfectly, beats being shown it. | `BuildStep` |
+| **Meaning from context** | A phrase heard as the reply in a real exchange is tied to *when* it is said, not just to its translation. The bridge from knowing words to following a conversation. It also applies **Chunks** and **Active recall**: the learner retrieves the whole reply after hearing the exchange so far. | `DialogueStep`, `dialogues` on a lesson; one per lesson session, never in reviews or unit tests |
 | **Shadowing** | Saying the word aloud right after hearing it fixes pronunciation and tone. | `SpeakStep`, audio after every answer |
 | **Motor memory** | Writing a character in stroke order makes its shape stick. | `WriteStep`, `StrokeBox` |
 | **Components over strokes** | Characters are combinations of a few hundred recurring parts. Teach the parts and their stories. | Lesson `l-pictures`, item notes, pictograph art |

@@ -2,9 +2,9 @@
 
 Owned by `curriculum-architect` (curriculum) and the product owner (product). Update it when a work order closes.
 
-## Where we are: v0.2
+## Where we are: v0.3
 
-Six units, 17 lessons, 112 words and expressions, 51 sentences, 124 characters, 17 history cards, 12 graded readings. Nine exercise types (typed pinyin is the newest), spaced-repetition review, a skip-ahead test per unit, a tone trainer with microphone pitch tracking, a searchable phrasebook with a full-screen card to show a waiter, streak, daily goal, Spanish and English interface, installable PWA.
+Seven units, 20 lessons, 136 words and expressions, 64 sentences, 151 characters, 20 history cards, 15 graded readings. Ten exercise types (the newest: typed pinyin and mini dialogues), spaced-repetition review, a skip-ahead test per unit, a tone trainer with microphone pitch tracking, a searchable phrasebook with a full-screen card to show a waiter, streak, daily goal, Spanish and English interface, installable PWA.
 
 ## Curriculum
 
@@ -18,7 +18,7 @@ The goal of the first course is survival conversation: roughly the 300 most usef
 | 4 | Survival | Shopping · **Asking for help** · **Yes, no, maybe** | 要 这个 那个 多少钱 有 没有 · 请 帮 懂 会 说 · 对 可以 行 | shipped |
 | 5 | Eating and drinking | Food · Ordering · Paying | 饭 面条 菜 肉 好吃 · 来 一个 两 杯 碗 · 块 一共 买单 太…了 微信 | shipped |
 | 6 | Time | Today and tomorrow · Clock · Days and dates | 今天 明天 昨天 现在 · 点 分 半 几 差 · 星期 号 年 生日 (了 for completed actions moves to a later unit) | shipped |
-| 7 | Getting around | Where · Directions · Transport | 在 哪儿 这儿 那儿 · 左 右 前 · 车 地铁 机场 · 怎么 | planned |
+| 7 | Getting around | Where · Directions · Transport | 在 哪儿 这儿 那儿 · 左 右 前 后 往 走 · 车 坐 地铁 出租车 机场 · 怎么 | shipped |
 | 8 | Family and people | Family · Describing · Age | 家 儿子 女儿 朋友 · 大 小 高 · 几岁 · 的 (possession) | planned |
 | 9 | Daily life | Verbs of the day · Likes · Can and want | 看 听 说 买 做 工作 学习 · 喜欢 · 想 会 能 | planned |
 | 10 | Talking | Questions · Opinions · On the phone | 什么 谁 为什么 怎么样 · 觉得 因为 所以 · 喂 | planned |
@@ -36,7 +36,7 @@ History cards still to write (one per new lesson), in rough order: the Great Can
 | Native speech adapter | Web Speech is missing in iOS and Android webviews | `frontend-engineer` (WO-004) |
 | Recorded or neural audio per item | Text-to-speech quality varies by device; some devices have no Chinese voice | `frontend-engineer` + content |
 | Phrasebook and "show it" (shipped) | Search the whole course; show a phrase full screen to a local | `frontend-engineer` |
-| Dialogue exercise | Short two-person exchanges: the next step in listening | `frontend-engineer` (WO-005) |
+| Dialogue exercise (shipped: 4 lessons) | Short two-person exchanges, pick the missing reply. Add one to every lesson that has a natural exchange | `lesson-author` + `linguist-reviewer` |
 | Graded readings (shipped: one per lesson) | Stories and dialogues with only known words, tap for meaning, audio per line, comprehension questions. One per new lesson from now on | `lesson-author` + `linguist-reviewer` |
 | Tone trainer with your voice (shipped: single syllables) | Draws the learner's pitch over the model. Next: the 20 two-syllable tone pairs | `frontend-engineer` |
 | FSRS scheduler | More efficient than the SM-2 variant; fewer reviews for the same retention | `frontend-engineer` |

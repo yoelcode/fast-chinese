@@ -132,6 +132,21 @@ try {
           seen.add('type-feedback');
           await shot(`${label}-type-feedback`);
         }
+      } else if (kind === 'dialogue') {
+        // Lines are spoken one by one; the replies appear at the gap.
+        await page.waitForSelector('.dialogue-options .option:not(:disabled)', { timeout: 20000 });
+        if (!seen.has('dialogue-gap')) {
+          seen.add('dialogue-gap');
+          await shot(`${label}-dialogue-gap`);
+        }
+        const options = await page.$$('.dialogue-options .option:not(:disabled)');
+        await options[Math.floor(Math.random() * options.length)].click();
+        await sleep(150);
+        check(await has('.bubble-gap:not(.is-blank)'), 'dialogue gap not filled after answering');
+        if (!seen.has('dialogue-feedback')) {
+          seen.add('dialogue-feedback');
+          await shot(`${label}-dialogue-feedback`);
+        }
       } else if (kind === 'speak') {
         await click('.footer-row .btn-ghost');
       } else if (kind === 'match') {
@@ -167,27 +182,28 @@ try {
 
   // The reward opens the unlocked history card
   await click('.unlock-card');
-  check(await has('.story'), 'history card did not open');
+  check(await page.waitForSelector('.story', { timeout: 5000 }).then(Boolean, () => false), 'history card did not open');
   await shot('history-card');
   await click('.sheet .btn-primary');
   await shot('history');
 
-  // Second lesson covers building, writing and speaking
+  // Second lesson covers building, writing and speaking; the fourth, a dialogue
   await click('.tab:nth-child(1)');
   check((await page.$$('.lesson.is-done')).length === 1, 'lesson 1 not marked done');
   await shot('home-after');
-  for (const lessonLabel of ['lesson2', 'lesson3']) {
+  for (const lessonLabel of ['lesson2', 'lesson3', 'lesson4']) {
     await click('.lesson.is-current');
     await click('.sheet .btn-primary');
     const seen = await play(lessonLabel);
     if (lessonLabel === 'lesson2') check(seen.has('build') && seen.has('speak'), 'lesson 2 lacks build/speak steps');
     if (lessonLabel === 'lesson3') check(seen.has('write'), 'lesson 3 lacks a write step');
+    if (lessonLabel === 'lesson4') check(seen.has('dialogue'), 'lesson 4 lacks a dialogue step');
     await click('.complete .step-footer .btn-primary');
   }
 
   // Graded reading unlocked by lesson 3: text, translation, word sheet, questions, reward
   await click('.lesson-reading:not(.is-locked)');
-  check(await has('.reader-line'), 'reading did not open');
+  check(await page.waitForSelector('.reader-line', { timeout: 5000 }).then(Boolean, () => false), 'reading did not open');
   await shot('reading');
   await click('.reader-tools .chip:nth-child(2)');
   check(await has('.reader-translation'), 'translation toggle did nothing');
@@ -233,7 +249,7 @@ try {
 
   // Practice tools: the tone trainer, then the phrasebook search and its show-it card
   await click('.tool-card');
-  check(await has('.contour-chart'), 'tone trainer did not open');
+  check(await page.waitForSelector('.contour-chart', { timeout: 5000 }).then(Boolean, () => false), 'tone trainer did not open');
   await shot('trainer');
   await click('.session-head .icon-btn');
   await page.type('.search', lang === 'en' ? 'hello' : 'hola');

@@ -196,6 +196,48 @@ export const history: HistoryCard[] = [
     keyword: { hanzi: '丝绸之路', pinyin: 'sī chóu zhī lù', meaning: { es: 'Ruta de la Seda', en: 'Silk Road' } },
   },
   {
+    id: 'h-compass',
+    art: 'compass',
+    era: { es: 'De los Han a los Song · siglos I–XII', en: 'Han to Song dynasties · 1st–12th centuries' },
+    title: { es: 'Una aguja que señala el sur', en: 'A needle that points south' },
+    body: [
+      {
+        es: 'En chino, la brújula es 指南针: «aguja que señala el sur». Ya en el siglo I, un libro Han hablaba de un «cucharón que señala el sur». La famosa cuchara de imán sobre un tablero es una reconstrucción del siglo XX: no se ha hallado ninguna original y aún se discute cómo funcionaba.',
+        en: 'In Chinese, a compass is 指南针: "the needle that points south". In the 1st century, a Han book already spoke of a "south-pointing ladle". The famous lodestone spoon on a board is a 20th-century reconstruction: no original has been found, and how it worked is still debated.',
+      },
+      {
+        es: 'Las pruebas firmes llegan con los Song. Hacia 1088, Shen Kuo describió una aguja frotada con imán que señalaba el sur, aunque algo desviada hacia el este. Y un libro de principios del siglo XII cuenta que los marinos la consultaban cuando el cielo estaba oscuro.',
+        en: 'The firm evidence comes from the Song. Around 1088, Shen Kuo described a needle rubbed with lodestone that pointed south, though slightly east of due south. And a book from the early 12th century says sailors checked it when the sky was dark.',
+      },
+      {
+        es: 'En Pekín, donde las calles forman una cuadrícula, mucha gente no indica el camino con izquierda y derecha, sino con los puntos cardinales: 往北走, «ve hacia el norte».',
+        en: 'In Beijing, where the streets form a grid, many people give directions not with left and right but with compass points: 往北走, "head north".',
+      },
+    ],
+    keyword: { hanzi: '指南针', pinyin: 'zhǐ nán zhēn', meaning: { es: 'brújula (literalmente, «aguja que señala el sur»)', en: 'compass (literally "south-pointing needle")' } },
+  },
+  {
+    id: 'h-grand-canal',
+    art: 'canal',
+    era: { es: 'Dinastía Sui · desde 605', en: 'Sui dynasty · from 605' },
+    title: { es: 'Un río hecho a mano', en: 'A river made by hand' },
+    body: [
+      {
+        es: 'Los grandes ríos de China corren de oeste a este. Pero el arroz abundaba en el sur, en el valle del Yangtsé, y la corte y los ejércitos estaban en el norte. Hacía falta un camino de agua de sur a norte.',
+        en: 'China\'s great rivers run from west to east. But rice was plentiful in the south, in the Yangtze valley, while the court and the armies were in the north. A waterway running south to north was needed.',
+      },
+      {
+        es: 'Ya había canales más antiguos (el primer tramo, de hacia el 486 a. C.), pero a partir del año 605 la dinastía Sui los unió en una gran red. Siglos después, los Yuan la llevaron hasta su capital, la actual Pekín.',
+        en: 'Older canals already existed (the first stretch dates from about 486 BCE), but from 605 the Sui dynasty joined them into one great network. Centuries later, the Yuan extended it to their capital, today\'s Beijing.',
+      },
+      {
+        es: 'Hoy, por el tramo sur del Gran Canal siguen pasando barcazas de carga, y desde 2014 es Patrimonio de la Humanidad. En chino, un canal es 运河: 运, «transportar», y 河, «río». Como 火车, «vehículo de fuego», el nombre se explica solo.',
+        en: 'Today cargo barges still use the southern part of the Grand Canal, and since 2014 it has been a World Heritage Site. In Chinese, a canal is 运河: 运, "to transport", and 河, "river". Like 火车, "fire vehicle", the name explains itself.',
+      },
+    ],
+    keyword: { hanzi: '运河', pinyin: 'yùn hé', meaning: { es: 'canal (literalmente, «río para transportar»)', en: 'canal (literally "transport river")' } },
+  },
+  {
     id: 'h-tang',
     art: 'tang',
     era: { es: 'Dinastía Tang · 618–907', en: 'Tang dynasty · 618–907' },
@@ -316,6 +358,27 @@ export const history: HistoryCard[] = [
       },
     ],
     keyword: { hanzi: '月饼', pinyin: 'yuè bǐng', meaning: { es: 'pastel de luna', en: 'mooncake' } },
+  },
+  {
+    id: 'h-marco-polo',
+    art: 'caravan',
+    era: { es: 'Dinastía Yuan · hacia 1275–1291', en: 'Yuan dynasty · c. 1275–1291' },
+    title: { es: 'Un veneciano en la corte del Kan', en: 'A Venetian at the Khan\'s court' },
+    body: [
+      {
+        es: 'Según su libro, el veneciano Marco Polo llegó a la corte de Kublai Kan hacia 1275 y pasó unos 17 años al servicio de los Yuan, la dinastía mongola. Su capital, Cambaluc, estaba donde hoy está Pekín: en chino, 北京, «la capital del norte», un nombre que llegó después, con los Ming.',
+        en: 'According to his book, the Venetian Marco Polo reached the court of Kublai Khan around 1275 and spent about 17 years serving the Yuan, the Mongol dynasty. Their capital, Khanbaliq, stood where Beijing is today: in Chinese 北京, "the northern capital", a name that came later, under the Ming.',
+      },
+      {
+        es: 'Preso en Génova hacia 1298, dictó sus recuerdos a otro preso, Rustichello. El libro hablaba de maravillas como papel moneda hecho con corteza de morera, o unas «piedras negras» que ardían como leña: el carbón.',
+        en: 'As a prisoner in Genoa around 1298, he dictated his memories to a fellow prisoner, Rustichello. The book told of marvels such as money printed on paper made from mulberry bark, and "black stones" that burned like logs: coal.',
+      },
+      {
+        es: 'Algunos historiadores dudan de que llegara a China: no menciona la Gran Muralla ni el té, y su nombre no aparece en ningún documento chino conocido. Pero la mayoría de los especialistas cree que sí llegó, porque describe con exactitud cosas como la producción de sal y el papel moneda de los Yuan. El debate sigue.',
+        en: 'Some historians doubt he ever reached China: he does not mention the Great Wall or tea, and his name has not been found in any Chinese record. But most specialists think he did, because he describes things like Yuan salt-making and paper money accurately. The debate goes on.',
+      },
+    ],
+    keyword: { hanzi: '北京', pinyin: 'Běi jīng', meaning: { es: 'Pekín (literalmente, «capital del norte»)', en: 'Beijing (literally "northern capital")' } },
   },
   {
     id: 'h-ming',
