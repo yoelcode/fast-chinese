@@ -27,6 +27,23 @@ export function resolveLine(line: ReadingLine): ReadingToken[] {
   return out;
 }
 
+/**
+ * Each token of a sentence with its pinyin as spoken in that sentence, sliced
+ * from the sentence's own pinyin, so tone changes written there (来一碗 yì,
+ * 不是 bú) carry over to the token.
+ */
+export function sentenceTokenPinyin(item: Item): Map<string, string> {
+  const out = new Map<string, string>();
+  const syls = syllables(item.pinyin);
+  let at = 0;
+  for (const token of item.tokens ?? []) {
+    const n = [...token].length;
+    if (!out.has(token)) out.set(token, syls.slice(at, at + n).join(' '));
+    at += n;
+  }
+  return out;
+}
+
 /** The line as plain Chinese text, for speech. */
 export function lineText(line: ReadingLine): string {
   return line.tokens.join('');

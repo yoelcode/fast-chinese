@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { pinyinFor } from '../../content';
+import { sentenceTokenPinyin } from '../../engine/reading';
 import { useT } from '../../i18n/ui';
 import { usePlay } from '../../ui/audio';
 import { Word } from '../../ui/Word';
@@ -9,6 +10,8 @@ export function BuildStep({ step, locked, onAnswer }: StepProps<'build'>) {
   const { t, l } = useT();
   const play = usePlay();
   const { item, tiles } = step;
+  // Tones as spoken in this sentence (一碗 yì wǎn); distractors use the dictionary reading.
+  const spoken = useMemo(() => sentenceTokenPinyin(item), [item]);
   /** Indexes into `tiles`, in the order the learner placed them. */
   const [placed, setPlaced] = useState<number[]>([]);
 
@@ -26,7 +29,7 @@ export function BuildStep({ step, locked, onAnswer }: StepProps<'build'>) {
     onAnswer(built === (item.tokens ?? []).join('') ? 'correct' : 'wrong');
   };
 
-  const tile = (i: number) => <Word hanzi={tiles[i]} pinyin={pinyinFor(tiles[i])} size="sm" />;
+  const tile = (i: number) => <Word hanzi={tiles[i]} pinyin={spoken.get(tiles[i]) ?? pinyinFor(tiles[i])} size="sm" />;
 
   return (
     <>

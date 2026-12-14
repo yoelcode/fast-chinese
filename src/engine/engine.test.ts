@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getItem, getUnit, items, lessons } from '../content';
 import { strings } from '../i18n/ui';
 import { buildLesson, buildReview, buildUnitTest, isGraded, pickOptions, UNIT_TEST_WORDS } from './exercises';
-import { lineText, resolveLine } from './reading';
+import { lineText, resolveLine, sentenceTokenPinyin } from './reading';
 import { checkPinyin, stripTones, syllables, toneOf, withTone } from './pinyin';
 import { matchesSpeech, numberToHanzi } from './speechMatch';
 import { DAY, dueCards, newCard, review, strength } from './srs';
@@ -187,6 +187,12 @@ describe('reading lines', () => {
     const line = { tokens: ['那个', '九十九', '。'], translation: { es: '', en: '' } };
     expect(resolveLine(line)[1].item?.id).toBe('s-99');
     expect(lineText(line)).toBe('那个九十九。');
+  });
+
+  it('gives sentence tokens the tones they take in that sentence', () => {
+    const spoken = sentenceTokenPinyin(getItem('s-lai-yi-wan-miantiao'));
+    expect(spoken.get('一')).toBe('yì');
+    expect(spoken.get('面条')).toBe('miàn tiáo');
   });
 });
 
