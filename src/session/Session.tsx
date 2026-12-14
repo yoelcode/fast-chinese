@@ -3,7 +3,7 @@ import { getLesson, itemsUpTo, lessonOrder, type Item } from '../content';
 import { buildLesson, buildReview, isGraded, shuffle, type Step } from '../engine/exercises';
 import { toneOf } from '../engine/pinyin';
 import { sfx } from '../engine/sfx';
-import { stopSpeaking } from '../engine/speech';
+import { onSpeechProblem, stopSpeaking } from '../engine/speech';
 import { dueCards } from '../engine/srs';
 import { useT } from '../i18n/ui';
 import {
@@ -11,6 +11,7 @@ import {
   completeReview,
   getState,
   type LessonOutcome,
+  type ReadingOutcome,
   type ReviewOutcome,
 } from '../state/store';
 import { AudioButton, usePlay } from '../ui/audio';
@@ -32,7 +33,8 @@ export type SessionSource = { type: 'lesson'; lessonId: string } | { type: 'revi
 
 export type SessionOutcome =
   | { type: 'lesson'; lessonId: string; accuracy: number; outcome: LessonOutcome }
-  | { type: 'review'; accuracy: number; outcome: ReviewOutcome };
+  | { type: 'review'; accuracy: number; outcome: ReviewOutcome }
+  | { type: 'reading'; readingId: string; accuracy: number; outcome: ReadingOutcome };
 
 interface SessionProps {
   source: SessionSource;
@@ -80,6 +82,9 @@ export function Session({ source, onExit }: SessionProps) {
   const progress = total === 0 ? 1 : (index + (feedback ? 1 : 0)) / total;
 
   useEffect(() => () => stopSpeaking(), []);
+
+  const [soundProblem, setSoundProblem] = useState<null | 'short' | 'open' | 'dismissed'>(null);
+  useEffect(() => onSpeechProblem(() => setSoundProblem((s) => s ?? 'short')), []);
 
   const finish = () => {
     const tries = [...firstTry.current.values()];
@@ -188,6 +193,17 @@ export function Session({ source, onExit }: SessionProps) {
           <div className="progress-fill" style={{ width: `${Math.max(4, progress * 100)}%` }} />
         </div>
       </header>
+
+      {(soundProblem === 'short' || soundProblem === 'open') && (
+        <button
+          type="button"
+          className="sound-problem"
+          aria-expanded={soundProblem === 'open'}
+          onClick={() => setSoundProblem(soundProblem === 'short' ? 'open' : 'dismissed')}
+        >
+          {soundProblem === 'short' ? t('audioProblem') : t('audioHowTo')}
+        </button>
+      )}
 
       <main className="session-main" key={step.key}>
         {step.kind === 'tip' && <TipStep step={step} locked={locked} onAnswer={handleAnswer} />}

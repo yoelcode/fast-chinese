@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { hanziChars, history, items, lessonOrder, lessons, units } from './index';
+import { hanziChars, history, isPunctuation, itemForToken, items, itemsUpTo, lessonOrder, lessons, readings, units } from './index';
 import type { L10n } from './types';
 import { syllables, toneOf } from '../engine/pinyin';
 
@@ -146,6 +146,50 @@ describe('history', () => {
       expect(filled(card.keyword.meaning)).toBe(true);
       expect(syllables(card.keyword.pinyin).length).toBe(hanziChars(card.keyword.hanzi).length);
       expect(lessons.filter((l) => l.unlocks === card.id).length).toBe(1);
+    }
+  });
+});
+
+describe('readings', () => {
+  it('have unique ids and unlock after an existing lesson', () => {
+    const ids = readings.map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const r of readings) expect(lessonOrder).toContain(r.after);
+  });
+
+  it.each(readings.map((r) => [r.id, r] as const))('%s only uses words already taught', (_id, reading) => {
+    expect(filled(reading.title)).toBe(true);
+    expect(filled(reading.intro)).toBe(true);
+    expect(reading.lines.length).toBeGreaterThanOrEqual(3);
+    const known = new Set(itemsUpTo(reading.after).map((i) => i.id));
+    for (const line of reading.lines) {
+      expect(filled(line.translation)).toBe(true);
+      if (line.speaker) expect(filled(line.speaker)).toBe(true);
+      const words = line.tokens.filter((t) => !isPunctuation(t));
+      expect(words.length, line.tokens.join('')).toBeGreaterThan(0);
+      for (const token of line.tokens) {
+        // Anything that is not punctuation must be Chinese characters.
+        expect(isPunctuation(token) || hanziChars(token).join('') === token, `token "${token}"`).toBe(true);
+      }
+      for (const word of words) {
+        const item = itemForToken(word);
+        expect(item, `${reading.id}: "${word}" is not a taught word`).toBeDefined();
+        expect(known.has(item!.id), `${reading.id}: "${word}" is taught after ${reading.after}`).toBe(true);
+      }
+    }
+  });
+
+  it.each(readings.map((r) => [r.id, r] as const))('%s has fair comprehension questions', (_id, reading) => {
+    expect(reading.questions.length).toBeGreaterThanOrEqual(2);
+    expect(reading.questions.length).toBeLessThanOrEqual(3);
+    for (const q of reading.questions) {
+      expect(filled(q.question)).toBe(true);
+      expect(q.options.length).toBe(3);
+      for (const o of q.options) expect(filled(o)).toBe(true);
+      expect(new Set(q.options.map((o) => o.es)).size).toBe(3);
+      expect(new Set(q.options.map((o) => o.en)).size).toBe(3);
+      expect(q.answer).toBeGreaterThanOrEqual(0);
+      expect(q.answer).toBeLessThan(q.options.length);
     }
   });
 });

@@ -1,21 +1,24 @@
 /**
  * Audio in and out. Everything goes through this file so that the native
  * builds (Capacitor) can swap the Web Speech API for native plugins without
- * touching the screens. See docs/STORE_RELEASE.md.
+ * touching the screens. See docs/store-release.md.
  */
 
 const synth: SpeechSynthesis | undefined = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
 
 let voice: SpeechSynthesisVoice | null = null;
 
+const isChineseMainland = (v: SpeechSynthesisVoice) =>
+  /^(zh|cmn)([-_](CN|Hans))?/i.test(v.lang) && !/HK|TW|yue/i.test(v.lang);
+
 function pickVoice(): void {
   if (!synth) return;
-  const all = synth.getVoices();
-  const zh = all.filter((v) => /^zh([-_](CN|Hans))?/i.test(v.lang) && !/HK|TW|yue/i.test(v.lang));
-  // Prefer mainland Mandarin; among those prefer natural/online voices.
+  const zh = synth.getVoices().filter(isChineseMainland);
+  // Prefer mainland Mandarin; among those prefer installed voices, then natural ones.
   voice =
-    zh.find((v) => /zh[-_]CN/i.test(v.lang) && /natural|xiaoxiao|google/i.test(v.name)) ??
-    zh.find((v) => /zh[-_]CN/i.test(v.lang)) ??
+    zh.find((v) => /CN/i.test(v.lang) && v.localService && /natural|xiaoxiao|google|tingting/i.test(v.name)) ??
+    zh.find((v) => /CN/i.test(v.lang) && v.localService) ??
+    zh.find((v) => /CN/i.test(v.lang)) ??
     zh[0] ??
     null;
 }
@@ -24,10 +27,13 @@ const voiceListeners = new Set<() => void>();
 
 if (synth) {
   pickVoice();
-  synth.addEventListener?.('voiceschanged', () => {
+  const onChange = () => {
     pickVoice();
     voiceListeners.forEach((l) => l());
-  });
+  };
+  // Older Android WebViews only support the property, not addEventListener.
+  if (synth.addEventListener) synth.addEventListener('voiceschanged', onChange);
+  else synth.onvoiceschanged = onChange;
 }
 
 /** Voices load asynchronously in most browsers; subscribe to know when they arrive. */
@@ -36,15 +42,22 @@ export function onVoicesChanged(listener: () => void): () => void {
   return () => voiceListeners.delete(listener);
 }
 
+const isIOS =
+  typeof navigator !== 'undefined' &&
+  (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
 /**
  * iOS only lets a page speak after speech was started from a tap. Call this in
  * the click handler that opens a session so the automatic audio that follows works.
+ * Only done on iOS: on Android a silent blank utterance can leave the speech
+ * queue stuck, which silences everything that follows.
  */
 export function primeSpeech(): void {
-  if (!synth || synth.speaking) return;
-  const u = new SpeechSynthesisUtterance(' ');
+  if (!synth || !isIOS || synth.speaking || synth.pending) return;
+  const u = new SpeechSynthesisUtterance('\u3002'); // "。": a pause, not a sound
   u.volume = 0;
   u.lang = 'zh-CN';
+  keep(u);
   synth.speak(u);
 }
 
@@ -57,24 +70,139 @@ export function hasChineseVoice(): boolean {
   return !!voice;
 }
 
-/** Says Chinese text aloud. Resolves when finished (or immediately if unsupported). */
-export function speak(text: string, rate = 0.85): Promise<void> {
+/** What happened the last time the app tried to speak. Shown in Profile → audio test. */
+export type SpeakOutcome = 'ok' | 'unsupported' | 'no-start' | `error:${string}`;
+
+let lastOutcome: SpeakOutcome | null = null;
+
+/**
+ * Chrome garbage-collects an utterance that nothing references, and then its
+ * events never fire. Keep the ones in flight alive.
+ */
+const inFlight = new Set<SpeechSynthesisUtterance>();
+function keep(u: SpeechSynthesisUtterance): void {
+  inFlight.add(u);
+  const drop = () => inFlight.delete(u);
+  u.addEventListener('end', drop);
+  u.addEventListener('error', drop);
+  window.setTimeout(drop, 20_000);
+}
+
+/** Time to wait for the engine to start talking before we assume it is stuck. */
+const START_TIMEOUT_MS = 2500;
+
+let generation = 0;
+
+function attempt(text: string, rate: number, withVoice: boolean, gen: number): Promise<SpeakOutcome> {
   return new Promise((resolve) => {
-    if (!synth) return resolve();
-    if (!voice) pickVoice();
-    synth.cancel();
+    if (!synth) return resolve('unsupported');
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN';
-    if (voice) u.voice = voice;
+    u.lang = voice?.lang.replace('_', '-') ?? 'zh-CN';
     u.rate = rate;
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
-    synth.speak(u);
+    u.volume = 1;
+    if (withVoice && voice) {
+      try {
+        u.voice = voice;
+      } catch {
+        return resolve('error:voice-rejected');
+      }
+    }
+    let started = false;
+    let done = false;
+    const finish = (o: SpeakOutcome) => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(watchdog);
+      resolve(o);
+    };
+    u.onstart = () => {
+      started = true;
+    };
+    u.onend = () => finish('ok');
+    // 'interrupted' and 'canceled' mean we stopped it ourselves on purpose.
+    u.onerror = (e) => finish(e.error === 'interrupted' || e.error === 'canceled' ? 'ok' : `error:${e.error}`);
+    // Some engines (seen on Android) swallow an utterance without any event.
+    const watchdog = window.setTimeout(() => {
+      if (!started) finish(gen === generation ? 'no-start' : 'ok');
+    }, START_TIMEOUT_MS);
+    keep(u);
+    try {
+      synth.resume(); // Chrome can be left paused after the tab was in the background.
+      synth.speak(u);
+    } catch {
+      finish('error:speak-threw');
+    }
   });
 }
 
+/**
+ * Says Chinese text aloud. Resolves when finished, failed or unsupported, with
+ * what happened. Never rejects.
+ */
+export async function speakChecked(text: string, rate = 0.85): Promise<SpeakOutcome> {
+  if (!synth) return (lastOutcome = 'unsupported');
+  if (!voice) pickVoice();
+  const gen = ++generation;
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+    // Chrome (desktop and Android) drops a speak() issued right after cancel().
+    await new Promise((r) => window.setTimeout(r, 80));
+    if (gen !== generation) return 'ok'; // a newer call took over
+  }
+  let outcome = await attempt(text, rate, true, gen);
+  if (outcome !== 'ok' && gen === generation) {
+    // Retry once letting the system pick the voice for zh-CN, after clearing the queue.
+    synth.cancel();
+    await new Promise((r) => window.setTimeout(r, 80));
+    if (gen !== generation) return 'ok';
+    outcome = await attempt(text, rate, false, gen);
+  }
+  if (gen === generation) {
+    lastOutcome = outcome;
+    // 'not-allowed' is an automatic play the browser blocked before any tap; the button still works.
+    if (outcome !== 'ok' && outcome !== 'error:not-allowed') problemListeners.forEach((l) => l(outcome));
+  }
+  return outcome;
+}
+
+/** Says Chinese text aloud. Resolves when finished (or immediately if unsupported). */
+export function speak(text: string, rate = 0.85): Promise<void> {
+  return speakChecked(text, rate).then(() => undefined);
+}
+
 export function stopSpeaking(): void {
+  generation++;
   synth?.cancel();
+}
+
+const problemListeners = new Set<(o: SpeakOutcome) => void>();
+
+/** Notifies when speech failed, so the interface can explain what to check. */
+export function onSpeechProblem(listener: (o: SpeakOutcome) => void): () => void {
+  problemListeners.add(listener);
+  return () => problemListeners.delete(listener);
+}
+
+export interface SpeechInfo {
+  supported: boolean;
+  voices: number;
+  chineseVoices: string[];
+  chosen: string | null;
+  lastOutcome: SpeakOutcome | null;
+}
+
+/** A snapshot for the audio test in Profile. */
+export function speechInfo(): SpeechInfo {
+  if (!synth) return { supported: false, voices: 0, chineseVoices: [], chosen: null, lastOutcome };
+  if (!voice) pickVoice();
+  const all = synth.getVoices();
+  return {
+    supported: true,
+    voices: all.length,
+    chineseVoices: all.filter(isChineseMainland).map((v) => `${v.name} (${v.lang}${v.localService ? '' : ', online'})`),
+    chosen: voice ? voice.name : null,
+    lastOutcome,
+  };
 }
 
 // ── Speech recognition ──────────────────────────────────────

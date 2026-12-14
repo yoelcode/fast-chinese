@@ -115,3 +115,10 @@ export const IconEye = (p: IconProps) => (
     <circle cx="12" cy="12" r="2.800" />
   </Svg>
 );
+
+export const IconBook = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 6.500C10.300 5.200 7.600 4.600 4 4.800v13c3.600-.2 6.300.4 8 1.700 1.700-1.300 4.400-1.900 8-1.700v-13c-3.600-.2-6.300.4-8 1.700Z" />
+    <path d="M12 6.500v13" />
+  </Svg>
+);

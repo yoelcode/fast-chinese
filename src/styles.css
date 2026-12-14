@@ -741,6 +741,25 @@ button:disabled {
   padding: 10px 18px 6px 8px;
 }
 
+.sound-problem {
+  margin: 2px 18px 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.audio-report {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
 .session-main {
   flex: 1;
   display: flex;
@@ -1362,3 +1381,41 @@ button:disabled {
   body { background: var(--surface-2); }
   #root { background: var(--bg); box-shadow: 0 0 0 1px var(--line); }
 }
+
+/* Graded readings */
+.lesson-reading .lesson-node { border-style: dashed; color: var(--ink-2); }
+.lesson-reading.is-done .lesson-node { border-style: solid; }
+
+.reader-head-title { flex: 1; font-weight: 700; font-size: 17px; text-align: center; padding-right: 44px; }
+.reader-body { align-items: stretch; gap: 16px; }
+.reader-intro { color: var(--ink-2); font-size: 16px; text-wrap: pretty; }
+
+.reader-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip.is-on { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+
+.reader-lines { display: flex; flex-direction: column; gap: 10px; }
+.reader-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.reader-line.is-speaking { border-color: var(--accent); background: var(--accent-soft); }
+.reader-speaker { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.reader-line-row { display: flex; align-items: center; gap: 8px; }
+.reader-text { flex: 1; display: flex; flex-wrap: wrap; align-items: flex-end; row-gap: 6px; }
+.reader-word { border-radius: 8px; padding: 2px 3px; }
+.reader-word:active { background: var(--surface-2); }
+.reader-word .word, .reader-punct .word { justify-content: flex-start; }
+.reader-punct { padding: 2px 0; }
+.reader-translation { font-size: 14.500px; color: var(--ink-2); padding-left: 3px; }
+
+.reader-quiz { align-items: stretch; }
+.reader-quiz .chip { align-self: center; }
+
+.reader-word-sheet { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0; text-align: center; }
+.reader-word-meaning { font-size: 20px; font-weight: 650; }

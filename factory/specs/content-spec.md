@@ -61,6 +61,18 @@ One or two short sentences. Never an etymology lecture, and never a folk etymolo
 
 The curriculum architect supplies the word list. If you think a word is missing or premature, say so in the work order result rather than changing the list.
 
+## Graded readings
+
+Short dialogues or stories in `src/content/readings.ts` that let the learner read and hear known words in context. Reading lots of text you almost fully understand is one of the fastest ways to grow vocabulary.
+
+- One reading per lesson at most, unlocked by `after`. Aim for 5 to 9 lines.
+- Write tokens space-separated. Every word token must be the characters of an item taught up to `after`; the gate enforces it. Pinyin and the meaning shown on tap come from that item, so no pinyin is written here. The engine adds 不 → bú before a fourth tone; avoid 一 until its tone changes are handled.
+- A real situation, not a word list: someone wants something, asks, gets an answer. A small surprise or a twist helps memory.
+- `intro` gives the situation in one sentence. Stage directions go in brackets in the translation, before the line.
+- Two or three questions with three options each. Exactly one answer must follow from the text alone; the test is "could a careful reader defend another option?".
+- English uses American spelling, like the rest of the course.
+- The linguist reviewer checks readings like any other Chinese.
+
 ## Self-check before handing to review
 
 - [ ] `npm test` passes

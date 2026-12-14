@@ -16,18 +16,20 @@ export function Complete({ result, onDone }: CompleteProps) {
   const { outcome } = result;
   const percent = Math.round(result.accuracy * 100);
   const card = result.type === 'lesson' && result.outcome.unlockedHistory ? getHistory(result.outcome.unlockedHistory) : undefined;
-  const stars = result.type === 'lesson' ? result.outcome.stars : 0;
+  const stars = result.type === 'review' ? 0 : result.outcome.stars;
+  const seal = { lesson: '好', review: '记', reading: '读' }[result.type];
+  const title = { lesson: t('lessonComplete'), review: t('reviewComplete'), reading: t('readingComplete') }[result.type];
 
   return (
     <div className="session complete">
       <Confetti />
       <div className="step-body complete-body">
         <div className="seal" aria-hidden="true" lang="zh-Hans">
-          {result.type === 'lesson' ? '好' : '记'}
+          {seal}
         </div>
-        <h1 className="complete-title">{result.type === 'lesson' ? t('lessonComplete') : t('reviewComplete')}</h1>
+        <h1 className="complete-title">{title}</h1>
 
-        {result.type === 'lesson' && (
+        {result.type !== 'review' && (
           <div className="stars stars-lg" aria-label={`${stars} / 3`}>
             {[1, 2, 3].map((n) => (
               <span key={n} className={`star ${n <= stars ? 'star-on' : ''}`} style={{ animationDelay: `${0.25 + n * 0.14}s` }}>
@@ -42,14 +44,23 @@ export function Complete({ result, onDone }: CompleteProps) {
             <span className="stat-value">+{outcome.xp}</span>
             <span className="stat-label">XP</span>
           </div>
-          <div className="stat">
-            <span className="stat-value">{percent}%</span>
-            <span className="stat-label">{t('accuracy')}</span>
-          </div>
+          {result.type !== 'reading' && (
+            <div className="stat">
+              <span className="stat-value">{percent}%</span>
+              <span className="stat-label">{t('accuracy')}</span>
+            </div>
+          )}
           {result.type === 'lesson' ? (
             <div className="stat">
               <span className="stat-value">{result.outcome.newWords}</span>
               <span className="stat-label">{t('newWords')}</span>
+            </div>
+          ) : result.type === 'reading' ? (
+            <div className="stat">
+              <span className="stat-value">
+                {result.outcome.correct}/{result.outcome.questions}
+              </span>
+              <span className="stat-label">{t('answersRight')}</span>
             </div>
           ) : (
             <div className="stat">

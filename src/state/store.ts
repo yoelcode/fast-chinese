@@ -30,6 +30,8 @@ export interface State {
   settings: Settings;
   xp: number;
   lessons: Record<string, LessonProgress>;
+  /** Graded readings finished, keyed by Reading.id. Same shape as lessons. */
+  readings: Record<string, LessonProgress>;
   cards: Record<string, Card>;
   history: string[];
   streak: { count: number; best: number; lastDay: string | null };
@@ -64,6 +66,7 @@ export function initialState(): State {
     },
     xp: 0,
     lessons: {},
+    readings: {},
     cards: {},
     history: [],
     streak: { count: 0, best: 0, lastDay: null },
@@ -130,6 +133,11 @@ export function isLessonUnlocked(s: State, lessonId: string): boolean {
   const idx = lessonOrder.indexOf(lessonId);
   if (idx <= 0) return true;
   return !!s.lessons[lessonOrder[idx - 1]];
+}
+
+/** A reading opens once the lesson it follows has been completed. */
+export function isReadingUnlocked(s: State, afterLessonId: string): boolean {
+  return s.settings.unlockAll || !!s.lessons[afterLessonId];
 }
 
 /** The next lesson the learner should take, or null when all are done. */
@@ -250,6 +258,49 @@ export function completeReview(results: { id: string; correct: boolean }[], now:
     xp,
     reviewed: results.length,
     remembered,
+    streak,
+    streakGrew: streak > streakBefore,
+    goalReached: !goalBefore && todayXp(next, now) >= next.settings.dailyGoal,
+  };
+}
+
+export interface ReadingOutcome {
+  xp: number;
+  stars: number;
+  firstTime: boolean;
+  correct: number;
+  questions: number;
+  streak: number;
+  streakGrew: boolean;
+  goalReached: boolean;
+}
+
+export function completeReading(readingId: string, correct: number, questions: number, now: number = Date.now()): ReadingOutcome {
+  const prev = state.readings[readingId];
+  const firstTime = !prev;
+  const stars = starsFor(questions === 0 ? 1 : correct / questions);
+  const xp = firstTime ? 10 + stars * 2 : 3 + stars;
+  const streakBefore = currentStreak(state, now);
+  const goalBefore = todayXp(state, now) >= state.settings.dailyGoal;
+  const next = withXp(
+    {
+      ...state,
+      readings: {
+        ...state.readings,
+        [readingId]: { stars: Math.max(stars, prev?.stars ?? 0), times: (prev?.times ?? 0) + 1, lastAt: now },
+      },
+    },
+    xp,
+    now,
+  );
+  set(next);
+  const streak = currentStreak(next, now);
+  return {
+    xp,
+    stars,
+    firstTime,
+    correct,
+    questions,
     streak,
     streakGrew: streak > streakBefore,
     goalReached: !goalBefore && todayXp(next, now) >= next.settings.dailyGoal,

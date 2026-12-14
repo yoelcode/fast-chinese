@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getItem, items, lessons } from '../content';
 import { strings } from '../i18n/ui';
 import { buildLesson, buildReview, isGraded, pickOptions } from './exercises';
+import { lineText, resolveLine } from './reading';
 import { stripTones, syllables, toneOf, withTone } from './pinyin';
 import { matchesSpeech, numberToHanzi } from './speechMatch';
 import { DAY, dueCards, newCard, review, strength } from './srs';
@@ -167,5 +168,24 @@ describe('interface strings', () => {
       const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
       expect(holes(text.es), key).toBe(holes(text.en));
     }
+  });
+});
+
+describe('reading lines', () => {
+  it('take pinyin from taught items and apply the 不 tone change', () => {
+    const tokens = resolveLine({ tokens: ['我', '不', '是', '美国', '人', '。'], translation: { es: '', en: '' } });
+    expect(tokens.map((t) => t.pinyin)).toEqual(['wǒ', 'bú', 'shì', 'Měi guó', 'rén', null]);
+    expect(tokens[5].item).toBeNull();
+  });
+
+  it('keeps 不 as bù before other tones', () => {
+    const tokens = resolveLine({ tokens: ['不', '喝', '茶'], translation: { es: '', en: '' } });
+    expect(tokens[0].pinyin).toBe('bù');
+  });
+
+  it('resolves numbers to their items and joins text for speech', () => {
+    const line = { tokens: ['那个', '九十九', '。'], translation: { es: '', en: '' } };
+    expect(resolveLine(line)[1].item?.id).toBe('s-99');
+    expect(lineText(line)).toBe('那个九十九。');
   });
 });

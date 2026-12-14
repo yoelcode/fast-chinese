@@ -175,6 +175,27 @@ try {
     await click('.complete .step-footer .btn-primary');
   }
 
+  // Graded reading unlocked by lesson 3: text, translation, word sheet, questions, reward
+  await click('.lesson-reading:not(.is-locked)');
+  check(await has('.reader-line'), 'reading did not open');
+  await shot('reading');
+  await click('.reader-tools .chip:nth-child(2)');
+  check(await has('.reader-translation'), 'translation toggle did nothing');
+  await click('.reader-word');
+  check(await has('.reader-word-sheet'), 'word sheet did not open');
+  await shot('reading-word');
+  await click('.sheet .btn-ghost');
+  await click('.reader .step-footer .btn-primary');
+  for (let i = 0; i < 5 && (await has('.reader-quiz')); i++) {
+    await click('.reader-quiz .option');
+    if (i === 0) await shot('reading-question');
+    await click('.feedback .btn-primary');
+  }
+  check(await has('.complete'), 'reading did not reach the reward screen');
+  await shot('reading-complete');
+  await click('.complete .step-footer .btn-primary');
+  check(await has('.lesson-reading.is-done'), 'reading not marked done');
+
   // Review: make every card due, then run a session
   await page.evaluate(() => {
     const key = 'fast-chinese.progress.v1';

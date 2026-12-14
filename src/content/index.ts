@@ -1,11 +1,26 @@
-import type { HistoryCard, Item, Lesson, Unit } from './types';
+import type { HistoryCard, Item, Lesson, Reading, Unit } from './types';
 import * as u1 from './units/u1-sounds';
 import * as u2 from './units/u2-first-words';
 import * as u3 from './units/u3-numbers-characters';
 import * as u4 from './units/u4-survival';
 import { history } from './history';
+import { readings } from './readings';
 
-export type { HistoryCard, Item, Lang, L10n, Lesson, Tip, Unit, PictoKey, TipArt, HistoryArt } from './types';
+export type {
+  HistoryCard,
+  Item,
+  Lang,
+  L10n,
+  Lesson,
+  Tip,
+  Unit,
+  PictoKey,
+  TipArt,
+  HistoryArt,
+  Reading,
+  ReadingLine,
+  ReadingQuestion,
+} from './types';
 
 /** Register a new unit here. Order is the order learners see. */
 const modules = [u1, u2, u3, u4];
@@ -13,11 +28,12 @@ const modules = [u1, u2, u3, u4];
 export const units: Unit[] = [...modules.map((m) => m.unit), ...u4.upcoming];
 export const lessons: Lesson[] = modules.flatMap((m) => m.lessons);
 export const items: Item[] = modules.flatMap((m) => m.items);
-export { history };
+export { history, readings };
 
 const itemIndex = new Map(items.map((i) => [i.id, i]));
 const lessonIndex = new Map(lessons.map((l) => [l.id, l]));
 const historyIndex = new Map(history.map((h) => [h.id, h]));
+const readingIndex = new Map(readings.map((r) => [r.id, r]));
 
 export function getItem(id: string): Item {
   const item = itemIndex.get(id);
@@ -78,4 +94,36 @@ export function pinyinFor(hanzi: string): string {
     .map((ch) => charReadings.get(ch) ?? '')
     .join(' ')
     .trim();
+}
+
+// ── Readings ────────────────────────────────────────────────
+
+export function getReading(id: string): Reading {
+  const reading = readingIndex.get(id);
+  if (!reading) throw new Error(`Unknown reading: ${id}`);
+  return reading;
+}
+
+/** Readings that unlock when the given lesson is completed, in course order. */
+export function readingsAfter(lessonId: string): Reading[] {
+  return readings.filter((r) => r.after === lessonId);
+}
+
+/** Chinese punctuation allowed as a reading token. */
+export function isPunctuation(token: string): boolean {
+  return /^[。，！？、：；…—]+$/u.test(token);
+}
+
+const tokenIndex = new Map<string, Item>();
+for (const item of items.filter((i) => i.kind === 'word')) {
+  if (!tokenIndex.has(item.hanzi)) tokenIndex.set(item.hanzi, item);
+}
+for (const item of items.filter((i) => i.kind === 'sentence')) {
+  const bare = hanziChars(item.hanzi).join('');
+  if (!tokenIndex.has(bare)) tokenIndex.set(bare, item);
+}
+
+/** The taught item a reading token stands for: a word, or a number like 三十五. */
+export function itemForToken(token: string): Item | undefined {
+  return tokenIndex.get(token);
 }

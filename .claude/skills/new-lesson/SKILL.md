@@ -18,6 +18,7 @@ Input: the lesson theme, and optionally its unit and position. If no theme is gi
 3. **Author and history card, in parallel.**
    - `lesson-author`: carry out the order.
    - `history-writer`: write the card the lesson unlocks, with sources, in `src/content/history.ts`.
+   - Then, once the lesson items exist, `lesson-author` writes a graded reading for the lesson in `src/content/readings.ts` (rules in `factory/specs/content-spec.md`, "Graded readings"). The reviewer in step 4 checks it with the lesson.
    These touch different files, so they can run at the same time. If the card needs a new drawing, dispatch `illustrator` afterwards.
 
 4. **Language gate** (agent: `linguist-reviewer`, started fresh). Give it the changed files and the spec only, not the author's explanations. It appends its report to the order.

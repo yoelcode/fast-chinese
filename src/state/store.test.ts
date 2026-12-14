@@ -3,12 +3,14 @@ import { lessonOrder } from '../content';
 import { DAY } from '../engine/srs';
 import {
   completeLesson,
+  completeReading,
   completeReview,
   currentStreak,
   exportProgress,
   getState,
   importProgress,
   isLessonUnlocked,
+  isReadingUnlocked,
   nextLessonId,
   resetProgress,
   starsFor,
@@ -106,5 +108,19 @@ describe('progress', () => {
     expect(getState().xp).toBe(25);
     expect(importProgress('not json')).toBe(false);
     expect(importProgress('{"version":2}')).toBe(false);
+  });
+
+  it('unlocks a reading after its lesson and rewards it once fully', () => {
+    const [first] = lessonOrder;
+    expect(isReadingUnlocked(getState(), first)).toBe(false);
+    completeLesson(first, 1, DAY_1);
+    expect(isReadingUnlocked(getState(), first)).toBe(true);
+
+    const a = completeReading('r-test', 2, 2, DAY_1);
+    expect(a).toMatchObject({ firstTime: true, stars: 3, xp: 16 });
+    const b = completeReading('r-test', 1, 2, DAY_1);
+    expect(b).toMatchObject({ firstTime: false, stars: 1, xp: 4 });
+    // Best stars are kept.
+    expect(getState().readings['r-test']).toMatchObject({ stars: 3, times: 2 });
   });
 });

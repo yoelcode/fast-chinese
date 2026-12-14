@@ -4,7 +4,7 @@ Owned by `curriculum-architect` (curriculum) and the product owner (product). Up
 
 ## Where we are: v0.1
 
-Four units, nine lessons, 56 words and expressions, 19 sentences, 63 characters, nine history cards. Eight exercise types, spaced-repetition review, streak, daily goal, Spanish and English interface, installable PWA.
+Four units, nine lessons, 56 words and expressions, 19 sentences, 63 characters, nine history cards, four graded readings. Eight exercise types, spaced-repetition review, streak, daily goal, Spanish and English interface, installable PWA.
 
 ## Curriculum
 
@@ -36,6 +36,8 @@ History cards still to write (one per new lesson), in rough order: the Great Can
 | Native speech adapter | Web Speech is missing in iOS and Android webviews | `frontend-engineer` (WO-004) |
 | Recorded or neural audio per item | Text-to-speech quality varies by device; some devices have no Chinese voice | `frontend-engineer` + content |
 | Dialogue exercise | Short two-person exchanges: the next step in listening | `frontend-engineer` (WO-005) |
+| Graded readings (shipped: 4) | Stories and dialogues with only known words, tap for meaning, audio per line, comprehension questions. One per new lesson from now on | `lesson-author` + `linguist-reviewer` |
+| Tone trainer with your voice | Draws the learner's pitch over the model and drills the 20 tone pairs, the hardest part for Spanish speakers | `frontend-engineer` |
 | FSRS scheduler | More efficient than the SM-2 variant; fewer reviews for the same retention | `frontend-engineer` |
 | Typing pinyin answers | Production without multiple choice | `frontend-engineer` |
 | Placement test | Let non-beginners skip ahead | `curriculum-architect` + engineer |

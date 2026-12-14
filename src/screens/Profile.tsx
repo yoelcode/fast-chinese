@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { lessonOrder, type Lang } from '../content';
-import { canRecognize, hasChineseVoice, onVoicesChanged } from '../engine/speech';
+import { canRecognize, hasChineseVoice, onVoicesChanged, speakChecked, speechInfo, type SpeakOutcome } from '../engine/speech';
 import { useT } from '../i18n/ui';
 import {
   currentStreak,
@@ -57,7 +57,16 @@ export function Profile() {
   const [message, setMessage] = useState<string | null>(null);
   const [voice, setVoice] = useState(hasChineseVoice);
 
+  const [test, setTest] = useState<SpeakOutcome | 'running' | null>(null);
+
   useEffect(() => onVoicesChanged(() => setVoice(hasChineseVoice())), []);
+
+  const runAudioTest = async () => {
+    setTest('running');
+    setTest(await speakChecked('你好', settings.slowAudio ? 0.6 : 0.85));
+    setVoice(hasChineseVoice());
+  };
+  const info = speechInfo();
 
   const { level, into, span } = levelOf(state.xp);
   const set = (patch: Partial<Settings>) => updateSettings(patch);
@@ -143,6 +152,19 @@ export function Profile() {
         <Toggle label={t('setSlow')} checked={settings.slowAudio} onChange={(slowAudio) => set({ slowAudio })} />
       </section>
       {!voice && <p className="note">{t('voiceMissing')}</p>}
+
+      <section className="card rows" id="audio-test">
+        <button type="button" className="row row-btn" onClick={() => void runAudioTest()} disabled={test === 'running'}>
+          {t('audioTest')}
+        </button>
+      </section>
+      {test && (
+        <div className="note audio-report" role="status">
+          <p>{test === 'running' ? t('audioTesting') : test === 'ok' ? t('audioOk') : t('audioFailed', { code: test })}</p>
+          <p>{info.chosen ? t('audioVoice', { name: info.chosen }) : t('audioNoVoice', { n: info.voices })}</p>
+          {test !== 'running' && (test !== 'ok' || !info.chosen) && <p>{t('audioHowTo')}</p>}
+        </div>
+      )}
       {settings.speaking && !canRecognize() && <p className="note">{t('micInfo')}</p>}
 
       <h2 className="section-title">{t('data')}</h2>

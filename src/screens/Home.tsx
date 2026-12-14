@@ -1,16 +1,29 @@
 import { useState } from 'react';
-import { getLesson, lessonItems, units, type Lesson } from '../content';
+import { getLesson, lessonItems, readingsAfter, units, type Lesson } from '../content';
 import { primeSpeech } from '../engine/speech';
 import { dueCards } from '../engine/srs';
 import { useT } from '../i18n/ui';
-import { currentStreak, isLessonUnlocked, nextLessonId, todayXp, useStore } from '../state/store';
-import { IconCheck, IconFlame, IconLock, IconReview, IconStar } from '../ui/icons';
+import { currentStreak, isLessonUnlocked, isReadingUnlocked, nextLessonId, todayXp, useStore } from '../state/store';
+import { IconBook, IconCheck, IconFlame, IconLock, IconReview, IconStar } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Word, Zh } from '../ui/Word';
 
 interface HomeProps {
   onStartLesson: (lessonId: string) => void;
   onStartReview: () => void;
+  onStartReading: (readingId: string) => void;
+}
+
+function Stars({ n }: { n: number }) {
+  return (
+    <span className="stars" aria-label={`${n} / 3`}>
+      {[1, 2, 3].map((k) => (
+        <span key={k} className={`star ${k <= n ? 'star-on' : ''}`}>
+          <IconStar size={14} filled={k <= n} />
+        </span>
+      ))}
+    </span>
+  );
 }
 
 function GoalRing({ value, goal }: { value: number; goal: number }) {
@@ -32,7 +45,7 @@ function GoalRing({ value, goal }: { value: number; goal: number }) {
   );
 }
 
-export function Home({ onStartLesson, onStartReview }: HomeProps) {
+export function Home({ onStartLesson, onStartReview, onStartReading }: HomeProps) {
   const { t, l } = useT();
   const state = useStore();
   const [open, setOpen] = useState<Lesson | null>(null);
@@ -43,6 +56,16 @@ export function Home({ onStartLesson, onStartReview }: HomeProps) {
   const goal = state.settings.dailyGoal;
   const due = dueCards(state.cards, Date.now()).length;
   const nextId = nextLessonId(state);
+
+  const pickReading = (id: string, after: string) => {
+    if (isReadingUnlocked(state, after)) {
+      primeSpeech();
+      onStartReading(id);
+    } else {
+      setLockedHint(id);
+      window.setTimeout(() => setLockedHint((h) => (h === id ? null : h)), 2200);
+    }
+  };
 
   const pick = (lesson: Lesson) => {
     if (isLessonUnlocked(state, lesson.id)) {
@@ -114,7 +137,35 @@ export function Home({ onStartLesson, onStartReview }: HomeProps) {
                 const done = state.lessons[id];
                 const unlocked = isLessonUnlocked(state, id);
                 const current = id === nextId && unlocked;
-                return (
+                const readingNodes = readingsAfter(id).map((r) => {
+                  const rDone = state.readings[r.id];
+                  const rOpen = isReadingUnlocked(state, id);
+                  return (
+                    <li key={r.id} className="path-item">
+                      <button
+                        type="button"
+                        className={`lesson lesson-reading ${rDone ? 'is-done' : ''} ${rOpen ? '' : 'is-locked'}`}
+                        onClick={() => pickReading(r.id, id)}
+                        aria-disabled={!rOpen}
+                      >
+                        <span className="lesson-node">
+                          {rOpen ? <IconBook size={22} /> : <IconLock size={20} />}
+                          {rDone && (
+                            <span className="lesson-tick">
+                              <IconCheck size={12} />
+                            </span>
+                          )}
+                        </span>
+                        <span className="lesson-text">
+                          <span className="lesson-title">{l(r.title)}</span>
+                          <span className="lesson-sub">{lockedHint === r.id ? t('locked') : t('readingSub', { n: r.questions.length })}</span>
+                        </span>
+                        {rDone && <Stars n={rDone.stars} />}
+                      </button>
+                    </li>
+                  );
+                });
+                return [
                   <li key={id} className="path-item">
                     <button
                       type="button"
@@ -134,20 +185,11 @@ export function Home({ onStartLesson, onStartReview }: HomeProps) {
                         <span className="lesson-title">{l(lesson.title)}</span>
                         <span className="lesson-sub">{lockedHint === id ? t('locked') : l(lesson.subtitle)}</span>
                       </span>
-                      {done ? (
-                        <span className="stars" aria-label={`${done.stars} / 3`}>
-                          {[1, 2, 3].map((n) => (
-                            <span key={n} className={`star ${n <= done.stars ? 'star-on' : ''}`}>
-                              <IconStar size={14} filled={n <= done.stars} />
-                            </span>
-                          ))}
-                        </span>
-                      ) : current ? (
-                        <span className="lesson-go">{t('start')}</span>
-                      ) : null}
+                      {done ? <Stars n={done.stars} /> : current ? <span className="lesson-go">{t('start')}</span> : null}
                     </button>
-                  </li>
-                );
+                  </li>,
+                  ...readingNodes,
+                ];
               })}
             </ol>
           )}

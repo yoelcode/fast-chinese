@@ -129,6 +129,21 @@ export const strings = {
   close: { es: 'Cerrar', en: 'Close' },
   chaptersCount: { es: '{n} de {total} capítulos', en: '{n} of {total} chapters' },
 
+  // Readings
+  reading: { es: 'Lectura', en: 'Reading' },
+  readingSub: { es: 'Lectura · {n} preguntas', en: 'Reading · {n} questions' },
+  readingTapHint: { es: 'Toca una palabra para ver qué significa.', en: 'Tap a word to see what it means.' },
+  readingPinyin: { es: 'Pinyin', en: 'Pinyin' },
+  readingTranslation: { es: 'Traducción', en: 'Translation' },
+  listenAll: { es: 'Escuchar todo', en: 'Listen to it all' },
+  stopListening: { es: 'Parar', en: 'Stop' },
+  listenLine: { es: 'Escuchar la frase', en: 'Listen to the sentence' },
+  checkUnderstanding: { es: 'Comprobar si lo has entendido', en: 'Check what you understood' },
+  questionOf: { es: 'Pregunta {n} de {total}', en: 'Question {n} of {total}' },
+  readingComplete: { es: 'Lectura completada', en: 'Reading complete' },
+  answersRight: { es: 'Aciertos', en: 'Correct' },
+  readAgain: { es: 'Volver al texto', en: 'Back to the text' },
+
   // Profile
   level: { es: 'Nivel {n}', en: 'Level {n}' },
   xpTotal: { es: '{n} XP', en: '{n} XP' },
@@ -146,6 +161,26 @@ export const strings = {
   voiceMissing: {
     es: 'Este dispositivo no tiene voz en chino instalada. Añádela en los ajustes de idioma del sistema para oír el audio.',
     en: 'This device has no Chinese voice installed. Add one in your system language settings to hear the audio.',
+  },
+  audioTest: { es: 'Probar audio', en: 'Test audio' },
+  audioTesting: { es: 'Reproduciendo 你好…', en: 'Playing 你好…' },
+  audioOk: {
+    es: 'El navegador dice que ha sonado. Si no lo has oído, sube el volumen multimedia y, en iPhone, quita el modo silencio.',
+    en: 'The browser reports it played. If you heard nothing, turn up the media volume and, on iPhone, turn off silent mode.',
+  },
+  audioFailed: {
+    es: 'No se ha podido reproducir ({code}). Instala o descarga la voz en chino del sistema y vuelve a probar.',
+    en: 'It could not play ({code}). Install or download the system Chinese voice and try again.',
+  },
+  audioVoice: { es: 'Voz: {name}', en: 'Voice: {name}' },
+  audioNoVoice: { es: 'Voz: ninguna en chino (hay {n} voces en total)', en: 'Voice: no Chinese one ({n} voices in total)' },
+  audioHowTo: {
+    es: 'Android: Ajustes → Sistema → Idioma → Salida de texto a voz → Motor de Google → Instalar datos de voz → Chino (Mandarín, China). iPhone: Ajustes → Accesibilidad → Contenido leído → Voces → Chino (China continental). La ruta exacta cambia según la marca del móvil.',
+    en: 'Android: Settings → System → Language → Text-to-speech output → Google engine → Install voice data → Chinese (Mandarin, China). iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese (China mainland). The exact path varies by phone brand.',
+  },
+  audioProblem: {
+    es: 'El audio no ha sonado. Pulsa para ver cómo arreglarlo.',
+    en: 'The audio did not play. Tap to see how to fix it.',
   },
   micInfo: {
     es: 'El reconocimiento de voz no está disponible en este navegador: los ejercicios de hablar serán de escuchar y repetir.',

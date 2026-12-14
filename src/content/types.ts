@@ -100,3 +100,36 @@ export interface HistoryCard {
   /** A word worth keeping from this story. */
   keyword: { hanzi: string; pinyin: string; meaning: L10n };
 }
+
+/** One line of a graded reading: a sentence of narration or a turn in a dialogue. */
+export interface ReadingLine {
+  /** Who speaks, for dialogues. Omit for narration. */
+  speaker?: L10n;
+  /**
+   * Words and punctuation in order. Every word must be the characters of an item
+   * taught up to the reading's lesson: pinyin and meanings come from that item.
+   */
+  tokens: string[];
+  translation: L10n;
+}
+
+export interface ReadingQuestion {
+  question: L10n;
+  /** Three answers in the learner's language; shuffled on screen. */
+  options: L10n[];
+  /** Index of the right answer in `options`. */
+  answer: number;
+}
+
+/** A short story or dialogue that only uses words the learner already knows. */
+export interface Reading {
+  /** Stable unique id. Never rename: progress is stored against it. */
+  id: string;
+  /** Unlocked when this lesson is completed; only words taught up to it may appear. */
+  after: string;
+  title: L10n;
+  /** One sentence of context shown before the text. */
+  intro: L10n;
+  lines: ReadingLine[];
+  questions: ReadingQuestion[];
+}
