@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | review |
+| **Status** | done |
 | **Owner** | `history-writer` |
 | **May edit** | `src/content/history.ts`, this file |
 | **Gates** | G1, G3 |

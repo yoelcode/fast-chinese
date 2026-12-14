@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | review |
+| **Status** | done |
 | **Owner** | `lesson-author` |
 | **May edit** | `src/content/units/u4-survival.ts` (after WO-001, same agent) |
 | **Gates** | G1, G2 (`linguist-reviewer`, separate run), G4 |

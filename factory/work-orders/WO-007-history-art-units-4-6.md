@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | review |
+| **Status** | done |
 | **Owner** | `illustrator` |
 | **May edit** | `src/art/HistoryArt.tsx` |
 | **Gates** | G4, G5 |

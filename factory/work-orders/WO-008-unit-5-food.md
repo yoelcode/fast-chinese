@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | review |
+| **Status** | done |
 | **Owner** | `lesson-author` |
 | **May edit** | `src/content/units/u5-food.ts` only (already registered; remove `comingSoon` and fill `lessons` when done) |
 | **Gates** | G1, G2 (`linguist-reviewer`, separate run), G4 |

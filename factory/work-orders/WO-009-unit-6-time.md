@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | review |
+| **Status** | done |
 | **Owner** | `lesson-author` |
 | **May edit** | `src/content/units/u6-time.ts` only (already registered; remove `comingSoon` and fill `lessons` when done) |
 | **Gates** | G1, G2 (`linguist-reviewer`, separate run), G4 |
@@ -172,3 +172,47 @@ Scope checked: 31 items (19 words + 12 sentences), 19 word notes, 3 tips with 8 
 ### Verdict
 
 **Pass with fixes.** The hanzi, pinyin, tones and sentence grammar are all correct. Before shipping, fix findings 1, 2 and 4, and do the listening check in finding 3 (with the `speak` work order if any target voice says chā). Suggestions 5–12 are optional. I will re-check only the changed items.
+
+## Re-check
+
+`linguist-reviewer`, 2026-12-14. I re-checked only the items changed after the reviews in WO-006, WO-008, WO-009 and WO-010, reading the current files (the changes are now in commit 5cda09d). `npx vitest run src/content` passes (212 tests). Sources: Wiktionary 岔 (Mandarin chà only, plus erhua chàr), CC-CEDICT 岔 cha4, and the Spanish day-name etymologies (sábado from Hebrew *shabbat*, domingo from Latin *dies Dominicus*).
+
+### 1. `u6-time.ts`
+
+- **r-busy** (美国 lines 6–7, Q1 and Q3 options, line 3 `你 今天 晚上 忙 吗 ？`): OK. 美国 is taught in u2 (`meiguo`). Q2 «esta noche» / "this evening" now matches line 3.
+- **r-no-watch line 3** (`两点 ？ 好 。 …`): OK.
+- **xingqi**: **fix, certain.** The Spanish says «los siete astros que dan nombre a los días en español», but only five Spanish days come from heavenly bodies. Sábado comes from *shabbat* and domingo from *dies Dominicus*. This wording was mine (WO-009 finding 2), so the error is mine. The English is fine: Sunday, Monday and Saturday are planetary names, and Tuesday to Friday are the Germanic equivalents of Mars, Mercury, Jupiter and Venus. Replace es with: `星 es «estrella». Para recordarlo, piensa en los astros que dan nombre a cinco días de la semana: lunes (Luna), martes (Marte), miércoles (Mercurio)…`
+- **ban**: OK.
+- **nian**: OK.
+- **ji**: OK. Optional: the Spanish now says the hour twice («como la hora» … «Para la hora y la fecha»). You could cut the first one: `Pregunta por números pequeños: 几点？ = ¿qué hora? …`
+- **zuotian** (en "dzwoh"): OK.
+- **cha-short `say: '岔'`**: OK, and a sound choice. 岔 has a single Mandarin reading, chà (Wiktionary, CC-CEDICT), so it is an exact homophone of 差 chà with no second reading for the engine to choose. It is also common enough (岔路, 打岔) that every zh-CN voice has it in its lexicon. `spokenForm()` in `src/content/index.ts` matches only the exact string `差`, so these all say 岔 when the word plays alone: the teaching card, listen options, tone drills and a tapped reading token. Sentences (`差五分八点`, r-no-watch) still send the real text, where chà comes from context. Engine note, not blocking: `sayIndex` is keyed by hanzi, not by item id. If a future item ever uses 差 with another reading (chā, as in 差别, if taught alone), the two will collide. Add a test or a comment when that happens. A listening check on the target voices before release is still worthwhile, but the risk is now low.
+
+### 2. `u4-survival.ts`
+
+- **xing** note: OK. 行 itself still has no `say`. If the WO-010 finding 5 listening check finds a voice that says háng, `say: '形'` (xíng, single reading) is the matching fix.
+- **meiwenti** note: OK.
+- **l-help tip** (会, «como con casi todos los verbos (有 es la excepción)» / "as with almost every verb (有 is the exception)"): OK, and accurate at this level.
+- **l-yes-no tips** («no tiene una palabra única para «sí»»; the "English uses 'know' for…" body): OK.
+
+### 3. `u2-first-words.ts`
+
+- **meiguanxi** en "it's OK, never mind": OK. It no longer overlaps with 没问题 "no problem", and it is distinct from 行 "OK, that works".
+
+### 4. `history.ts`
+
+- **h-paper-money**: 交子 (jiāozi) in both languages: OK. Paragraph 3: OK.
+- **h-su-song**: paragraph 2 («desmontó la torre» / "dismantled the tower"): OK. 12 meters: OK. Paragraph 3 («las tres» … 三点 o 三点钟): OK.
+- **h-pinyin**: paragraph 3 es (Pekín/RAE) and en (English-language newspapers): OK. "first grade": OK. Keyword en "joining sounds": OK.
+- **h-zodiac**: paragraph 3 (你属什么？ … 我属马) in both languages: OK. "January 1": OK.
+- **h-chopsticks**: 箸 (zhù) «se pronuncia igual que 住», and «el radical del bambú (⺮)»: OK. ⺮ is the correct form (U+2EAE, CJK Radicals Supplement). Two optional points. First, the English still says "sounds like 住" and "the bamboo sign was added on top". For parity, use "which is pronounced exactly like 住" and "the bamboo radical (⺮) was added on top". Second, «la misma zona de los huesos oraculares» would read better as «la misma zona que los huesos oraculares».
+- **h-noodles**: "an unusual find", meters: OK.
+- **h-moon-festival**: es «La luna llena más famosa es la del 15 del octavo mes»: OK. Optional: the English still says "The most famous night is the 15th…". For parity, use "The most famous full moon is on the 15th of the eighth month".
+- **h-han**: paragraph 2 word order: OK.
+- **h-silk**: "traveled": OK.
+
+### Count and verdict
+
+Re-checked 13 changed items and 10 history cards: 8 items in u6 (r-busy, r-no-watch, the 5 notes and the `say` override), 4 in u4, 1 in u2, and every changed string in the 10 history cards (15 strings). There are no character, pinyin or tone errors in any of them. One fix is required: the **xingqi** Spanish note. Three suggestions are optional (ji wording, plus en parity in h-chopsticks and h-moon-festival). I could not listen to TTS output from here.
+
+**Verdict: changes required** (xingqi es only). Once that one line is fixed, the unit passes, and I will re-check only that line.

@@ -234,7 +234,7 @@ export const items: Item[] = [
     kind: 'word',
     meaning: { es: 'semana', en: 'week' },
     note: {
-      es: '星 es «estrella». Para recordarlo, piensa en los siete astros que dan nombre a los días en español: lunes (Luna), martes (Marte)…',
+      es: '星 es «estrella». Para recordarlo, piensa en los astros que dan nombre a cinco días de la semana: lunes (Luna), martes (Marte), miércoles (Mercurio)…',
       en: '星 means "star". To remember it, think of the seven heavenly bodies behind the English day names: Sunday (Sun), Monday (Moon)…',
     },
   },

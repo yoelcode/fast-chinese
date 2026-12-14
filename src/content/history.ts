@@ -55,12 +55,12 @@ export const history: HistoryCard[] = [
     title: { es: 'Palillos «rápidos»', en: '"Quick" sticks' },
     body: [
       {
-        es: 'Los palillos más antiguos que se conocen son de bronce y tienen unos 3.000 años. Aparecieron en tumbas Shang cerca de Anyang, la misma zona de los huesos oraculares. Se cree que al principio servían sobre todo para cocinar.',
+        es: 'Los palillos más antiguos que se conocen son de bronce y tienen unos 3.000 años. Aparecieron en tumbas Shang cerca de Anyang, la misma zona que los huesos oraculares. Se cree que al principio servían sobre todo para cocinar.',
         en: 'The oldest chopsticks we know of are bronze and about 3,000 years old. They were found in Shang tombs near Anyang, the same area as the oracle bones. They are thought to have been used mostly for cooking at first.',
       },
       {
         es: 'Antes se llamaban 箸 (zhù), que se pronuncia igual que 住, «parar». Según un autor del siglo XV, los barqueros evitaban esa palabra de mal agüero y decían 快, «rápido». Después se le añadió encima el radical del bambú (⺮): 筷.',
-        en: 'They used to be called 箸 (zhù), which sounds like 住, "to stop". According to a 15th-century writer, boatmen avoided that unlucky word and said 快, "quick". Later the bamboo sign was added on top: 筷.',
+        en: 'They used to be called 箸 (zhù), which is pronounced exactly like 住, "to stop". According to a 15th-century writer, boatmen avoided that unlucky word and said 快, "quick". Later the bamboo radical (⺮) was added on top: 筷.',
       },
       {
         es: 'Un consejo para la mesa: no claves los palillos de pie en el arroz. Recuerda al incienso que se ofrece a los difuntos. Déjalos apoyados sobre el cuenco o en la mesa.',
@@ -308,7 +308,7 @@ export const history: HistoryCard[] = [
       },
       {
         es: 'La luna llena más famosa es la del 15 del octavo mes: la Fiesta del Medio Otoño (中秋节). Las familias se reúnen a mirar la luna. Ya era una gran fiesta con los Song; los pasteles de luna se sumaron más tarde.',
-        en: 'The most famous night is the 15th of the eighth month: the Mid-Autumn Festival (中秋节). Families get together to look at the moon. It was already a big festival under the Song; mooncakes joined it later.',
+        en: 'The most famous full moon is the 15th of the eighth month: the Mid-Autumn Festival (中秋节). Families get together to look at the moon. It was already a big festival under the Song; mooncakes joined it later.',
       },
       {
         es: 'Como sigue a la luna, en nuestro calendario cambia de día cada año: cae entre septiembre y principios de octubre.',

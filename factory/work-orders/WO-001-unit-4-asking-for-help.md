@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | review |
+| **Status** | done |
 | **Owner** | `lesson-author` |
 | **Depends on** | nothing |
 | **May edit** | `src/content/units/u4-survival.ts` |
