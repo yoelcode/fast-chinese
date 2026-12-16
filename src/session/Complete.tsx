@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { HistoryArt } from '../art/HistoryArt';
 import { getHistory } from '../content';
+import { formatPercent } from '../engine/essentials';
 import { UNIT_TEST_PASS } from '../engine/exercises';
 import { useT } from '../i18n/ui';
 import { Confetti } from '../ui/Confetti';
@@ -11,6 +13,46 @@ interface CompleteProps {
   onDone: (historyId?: string) => void;
 }
 
+/** Counts from `from` to `to` once, easing out; jumps straight there when motion is reduced. */
+function useCountUp(from: number, to: number, ms = 1100, delay = 450): number {
+  const [value, setValue] = useState(from);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setValue(to);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now() + delay;
+    const tick = (now: number) => {
+      const p = Math.min(1, Math.max(0, (now - start) / ms));
+      setValue(from + (to - from) * (1 - (1 - p) ** 3));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [from, to, ms, delay]);
+  return value;
+}
+
+/** «Cobertura 38 % → 41 %»: the share of speech the learner now knows, counting up. */
+function CoverageGain({ before, after }: { before: number; after: number }) {
+  const { t, lang } = useT();
+  const shown = useCountUp(before, after);
+  return (
+    <p className="coverage-gain">
+      <span className="eyebrow">{t('coverage')}</span>
+      <span className="sr-only">
+        {formatPercent(before, lang)} → {formatPercent(after, lang)}
+      </span>
+      <span className="coverage-gain-nums" aria-hidden="true">
+        <span className="coverage-gain-from">{formatPercent(before, lang)}</span>
+        <span className="coverage-gain-arrow">→</span>
+        <strong>{formatPercent(shown, lang)}</strong>
+      </span>
+    </p>
+  );
+}
+
 /** The reward screen: seal stamp, stars, numbers, streak and the unlocked history card. */
 export function Complete({ result, onDone }: CompleteProps) {
   const { t, l } = useT();
@@ -20,9 +62,11 @@ export function Complete({ result, onDone }: CompleteProps) {
     result.type === 'lesson' ? result.outcome.unlockedHistory : result.type === 'test' ? result.outcome.unlockedHistory[0] : null;
   const card = unlockedId ? getHistory(unlockedId) : undefined;
   const failedTest = result.type === 'test' && !result.outcome.passed;
-  const stars = result.type === 'lesson' || result.type === 'reading' ? result.outcome.stars : 0;
-  const seal = { lesson: '好', review: '记', reading: '读', test: failedTest ? '练' : '过' }[result.type];
+  const stars = result.type === 'lesson' || result.type === 'reading' || result.type === 'essentials' ? result.outcome.stars : 0;
+  const newWords = result.type === 'lesson' || result.type === 'essentials' ? result.outcome.newWords : 0;
+  const seal = { lesson: '好', review: '记', reading: '读', test: failedTest ? '练' : '过', essentials: '词' }[result.type];
   const title = {
+    essentials: t('essentialsComplete'),
     lesson: t('lessonComplete'),
     review: t('reviewComplete'),
     reading: t('readingComplete'),
@@ -37,6 +81,8 @@ export function Complete({ result, onDone }: CompleteProps) {
           {seal}
         </div>
         <h1 className="complete-title">{title}</h1>
+
+        {result.type === 'essentials' && result.coverage && <CoverageGain {...result.coverage} />}
 
         {stars > 0 && (
           <div className="stars stars-lg" aria-label={`${stars} / 3`}>
@@ -59,9 +105,9 @@ export function Complete({ result, onDone }: CompleteProps) {
               <span className="stat-label">{t('accuracy')}</span>
             </div>
           )}
-          {result.type === 'lesson' ? (
+          {result.type === 'lesson' || result.type === 'essentials' ? (
             <div className="stat">
-              <span className="stat-value">{result.outcome.newWords}</span>
+              <span className="stat-value">{newWords}</span>
               <span className="stat-label">{t('newWords')}</span>
             </div>
           ) : result.type === 'test' ? (
@@ -93,7 +139,7 @@ export function Complete({ result, onDone }: CompleteProps) {
           </p>
         )}
 
-        {result.type === 'lesson' && result.outcome.newWords > 0 && <p className="hint">{t('reviewTomorrow')}</p>}
+        {newWords > 0 && <p className="hint">{t('reviewTomorrow')}</p>}
         {failedTest && <p className="hint">{t('testFailedHint', { n: Math.round(UNIT_TEST_PASS * 100) })}</p>}
 
         {card && (

@@ -1267,7 +1267,10 @@ button:disabled {
 .level-head { display: flex; align-items: baseline; justify-content: space-between; }
 .level-name { font-size: 22px; font-weight: 750; }
 
-.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+/* Five stats: three over two, so labels such as «Mejor racha» keep room on a phone. */
+.stat-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.stat-grid .stat { grid-column: span 2; }
+.stat-grid .stat:nth-last-child(-n + 2) { grid-column: span 3; }
 .stat-grid .stat { padding: 12px 4px; box-shadow: none; }
 .stat-grid .stat-value { font-size: 20px; }
 
@@ -1602,3 +1605,74 @@ button:disabled {
 .char-cell.char-s3 { background: var(--line-strong); color: var(--ink); }
 .char-cell.char-s4 { background: var(--ink); color: var(--on-ink); }
 .knows-tip { padding: 14px 16px; font-size: 15px; color: var(--ink-2); text-wrap: pretty; }
+
+/* Essentials (Practice card, screen, completion) */
+.essentials-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px 16px;
+  text-align: left;
+  color: var(--ink);
+}
+.essentials-card-head { display: flex; align-items: center; gap: 12px; }
+.essentials-card-head > svg { color: var(--muted); flex: none; }
+.essentials-card-num { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.essentials-card .progress,
+.coverage-bar { display: block; align-self: stretch; }
+.essentials-card .progress-fill { display: block; }
+
+.essentials .reader-head-title { padding-right: 0; }
+.essentials-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 18px calc(28px + var(--safe-b));
+  animation: rise 0.28s ease both;
+}
+.coverage-hero .review-count { white-space: nowrap; }
+.coverage-lead { color: var(--ink-2); font-weight: 600; text-wrap: balance; max-width: 32ch; }
+.coverage-bar { margin: 6px 0 10px; }
+.coverage-hero .btn-ghost { margin-top: -2px; }
+
+.tier-row { text-align: left; }
+.tier-row.is-active { background: var(--surface-2); }
+.tier-text { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tier-row.is-active .tier-text > :first-child { font-weight: 750; }
+.tier-count { font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.word-tiles { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; }
+.word-tile {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--font-zh);
+  font-size: 21px;
+  line-height: 1;
+}
+.word-tile.is-known { border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink); }
+
+.essential-example {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.essential-example-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.essential-example-row .word { justify-content: flex-start; }
+.essential-example-meaning { color: var(--ink-2); font-size: 15px; }
+
+.coverage-gain { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: rise 0.4s 0.2s ease both; }
+.coverage-gain-nums { display: inline-flex; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+.coverage-gain-from { font-size: 22px; font-weight: 700; color: var(--muted); }
+.coverage-gain-arrow { font-size: 22px; color: var(--muted); }
+.coverage-gain-nums strong { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }

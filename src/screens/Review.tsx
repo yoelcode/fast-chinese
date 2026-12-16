@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { findItem, getItem, getLesson, lessonOrder, type Item } from '../content';
+import { essentialItems, findItem, getItem, getLesson, lessonOrder, type Item } from '../content';
+import { coverage, formatPercent, knownWords } from '../engine/essentials';
 import { stripTones } from '../engine/pinyin';
 import { primeSpeech } from '../engine/speech';
 import { DAY, dueCards, strength, type Card } from '../engine/srs';
 import { useT, type Translator } from '../i18n/ui';
 import { useStore } from '../state/store';
 import { AudioButton, usePlay } from '../ui/audio';
+import { useEssentials } from '../ui/essentials';
+import { useFrequency } from '../ui/frequency';
 import { IconChevron, IconEye, IconMic } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Word } from '../ui/Word';
@@ -39,7 +42,7 @@ function matches(item: Item, query: string): boolean {
   );
 }
 
-/** Every item in course order, for the "whole course" phrasebook view. */
+/** Every item in course order, for the "everything" phrasebook view. The Essentials' own items follow once loaded. */
 const courseItems: Item[] = lessonOrder.flatMap((id) => getLesson(id).items.map(getItem));
 
 /** Full-screen card to show a word or sentence to someone, for example a waiter. */
@@ -65,12 +68,48 @@ function ShowCard({ item, onClose }: { item: Item; onClose: () => void }) {
 interface ReviewProps {
   onStartReview: () => void;
   onOpenTrainer: () => void;
+  onOpenEssentials: () => void;
 }
 
-export function Review({ onStartReview, onOpenTrainer }: ReviewProps) {
+/** The way into the Essentials: how much of spoken Chinese the learner's words already cover. */
+function EssentialsCard({ onOpen }: { onOpen: () => void }) {
+  const { t, lang } = useT();
+  const { cards } = useStore();
+  const freq = useFrequency();
+  const ready = useEssentials() === 'ready';
+  // `ready` is a dependency on purpose: Essentials cards only resolve once their content has loaded.
+  const known = useMemo(() => knownWords(cards), [cards, ready]);
+  // Until the frequency table and the Essentials words arrive (a moment after start-up) the number is a dash.
+  const share = freq && ready ? coverage(known, freq) : null;
+  return (
+    <button type="button" className="card essentials-card" onClick={onOpen}>
+      <span className="essentials-card-head">
+        <span className="tool-text">
+          <strong>{t('essentials')}</strong>
+          <span className="today-sub">{t('essentialsSub')}</span>
+        </span>
+        <span className="essentials-card-num">{share === null ? '–' : formatPercent(share, lang)}</span>
+        <IconChevron size={18} />
+      </span>
+      <span
+        className="progress progress-thin"
+        role="progressbar"
+        aria-label={t('coverage')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={share === null ? undefined : Math.round(share * 100)}
+      >
+        <span className="progress-fill" style={{ width: `${(share ?? 0) * 100}%` }} />
+      </span>
+    </button>
+  );
+}
+
+export function Review({ onStartReview, onOpenTrainer, onOpenEssentials }: ReviewProps) {
   const { t, l } = useT();
   const state = useStore();
   const play = usePlay();
+  const essentialsStatus = useEssentials();
   const [query, setQuery] = useState('');
   // New learners see the whole course: it is already a usable phrasebook.
   const [scope, setScope] = useState<'mine' | 'all'>(() => (Object.keys(state.cards).length === 0 ? 'all' : 'mine'));
@@ -82,18 +121,21 @@ export function Review({ onStartReview, onOpenTrainer }: ReviewProps) {
   const upcoming = cards.filter((c) => c.due > now).sort((a, b) => a.due - b.due);
 
   const list = useMemo(() => {
+    // Cards whose item has not loaded yet (an Essentials word, at start-up) are skipped until it has.
     const source =
       scope === 'all'
-        ? courseItems
+        ? [...courseItems, ...essentialItems]
         : [...cards].sort((a, b) => a.due - b.due).flatMap((c) => findItem(c.id) ?? []);
     return source.filter((item) => matches(item, query));
-  }, [scope, cards, query]);
+  }, [scope, cards, query, essentialsStatus]);
 
   return (
     <div className="screen">
       <header className="top">
         <h1 className="page-title">{t('reviewTitle')}</h1>
       </header>
+
+      <EssentialsCard onOpen={onOpenEssentials} />
 
       <section className="card review-hero">
         {due.length > 0 ? (

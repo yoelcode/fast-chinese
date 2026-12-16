@@ -267,6 +267,49 @@ export function completeReview(results: { id: string; correct: boolean }[], now:
   };
 }
 
+export interface EssentialsOutcome {
+  xp: number;
+  stars: number;
+  /** At least one of the words was new to the learner. */
+  firstTime: boolean;
+  newWords: number;
+  streak: number;
+  streakGrew: boolean;
+  goalReached: boolean;
+}
+
+/**
+ * Result of an Essentials session. Words and example sentences without a card
+ * get one and join the normal review; existing cards are never reset.
+ */
+export function completeEssentials(wordIds: string[], exampleIds: string[], accuracy: number, now: number = Date.now()): EssentialsOutcome {
+  const cards = { ...state.cards };
+  let newWords = 0;
+  for (const id of wordIds) {
+    if (cards[id]) continue;
+    cards[id] = newCard(id, now);
+    newWords++;
+  }
+  for (const id of exampleIds) cards[id] ??= newCard(id, now);
+  const firstTime = newWords > 0;
+  const stars = starsFor(accuracy);
+  const xp = firstTime ? 10 + stars * 5 : 5 + stars * 2;
+  const streakBefore = currentStreak(state, now);
+  const goalBefore = todayXp(state, now) >= state.settings.dailyGoal;
+  const next = withXp({ ...state, cards }, xp, now);
+  set(next);
+  const streak = currentStreak(next, now);
+  return {
+    xp,
+    stars,
+    firstTime,
+    newWords,
+    streak,
+    streakGrew: streak > streakBefore,
+    goalReached: !goalBefore && todayXp(next, now) >= next.settings.dailyGoal,
+  };
+}
+
 export interface ReadingOutcome {
   xp: number;
   stars: number;

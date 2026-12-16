@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { lessonOrder } from '../content';
+import { essentials, lessonOrder, loadEssentials } from '../content';
 import { DAY } from '../engine/srs';
 import {
+  completeEssentials,
   completeLesson,
   completeReading,
   completeUnitTest,
@@ -18,6 +19,8 @@ import {
   todayXp,
   updateSettings,
 } from './store';
+
+await loadEssentials();
 
 const DAY_1 = new Date(2026, 0, 10, 12).getTime();
 
@@ -138,5 +141,30 @@ describe('progress', () => {
     expect(passed.unlockedHistory).toHaveLength(3);
     // The next unit's first lesson is now open.
     expect(isLessonUnlocked(getState(), 'l-shopping')).toBe(true);
+  });
+
+  it('creates cards for new Essentials words and sentences, keeps existing ones and awards XP', () => {
+    const [a, b] = essentials;
+    // The learner already knows b's word from somewhere, and has reviewed it.
+    completeEssentials([b.word], [], 1, DAY_1);
+    const reviewed = completeReview([{ id: b.word, correct: true }], DAY_1 + DAY);
+    expect(reviewed.remembered).toBe(1);
+    const before = getState().cards[b.word];
+
+    const xpBefore = getState().xp;
+    const out = completeEssentials([a.word, b.word], [a.example, b.example], 0.95, DAY_1 + 2 * DAY);
+    const { cards } = getState();
+    expect(cards[a.word]).toBeDefined();
+    expect(cards[a.example]).toBeDefined();
+    expect(cards[b.example]).toBeDefined();
+    expect(cards[b.word]).toEqual(before);
+    expect(out).toMatchObject({ firstTime: true, stars: 3, xp: 25, newWords: 1 });
+    expect(getState().xp).toBe(xpBefore + 25);
+    expect(out.streak).toBeGreaterThanOrEqual(1);
+
+    // Nothing new: the smaller replay reward, and no card is touched.
+    const again = completeEssentials([a.word], [a.example], 0.5, DAY_1 + 2 * DAY);
+    expect(again).toMatchObject({ firstTime: false, newWords: 0, xp: 7 });
+    expect(getState().cards[a.word]).toEqual(cards[a.word]);
   });
 });

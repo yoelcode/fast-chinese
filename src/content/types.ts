@@ -170,3 +170,15 @@ export interface Reading {
   lines: ReadingLine[];
   questions: ReadingQuestion[];
 }
+
+/**
+ * One entry of the Essentials list: the most frequent words of spoken Mandarin,
+ * practised in a mode of their own, outside the lesson path. The list is in
+ * frequency order; a word's rank comes from src/content/frequency.ts.
+ */
+export interface Essential {
+  /** Item id of the word: a course item, or a word defined in src/content/essentials/. */
+  word: string;
+  /** Item id of a short sentence that shows the word in everyday use. */
+  example: string;
+}

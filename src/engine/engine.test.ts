@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { getItem, getLesson, getUnit, items, itemsUpTo, lessons, units } from '../content';
+import { essentialItems, getItem, getLesson, getUnit, items, itemsUpTo, lessons, loadEssentials, units } from '../content';
 import { strings } from '../i18n/ui';
-import { buildLesson, buildReview, buildUnitTest, isGraded, pickOptions, UNIT_TEST_WORDS, type Step } from './exercises';
+import { essentialEntries, isBareParticle, LEARN_BATCH, spokenText } from './essentials';
+import { buildEssentials, buildLesson, buildReview, buildUnitTest, isGraded, pickOptions, UNIT_TEST_WORDS, type Step } from './exercises';
 import { lineText, resolveLine, sentenceTokenPinyin } from './reading';
-import { checkPinyin, stripTones, syllables, toneOf, withTone } from './pinyin';
+import { checkPinyin, isNeutralSyllable, stripTones, syllables, toneOf, withTone } from './pinyin';
 import { matchesSpeech, numberToHanzi } from './speechMatch';
 import { DAY, dueCards, newCard, review, strength } from './srs';
+
+await loadEssentials();
 
 /** Deterministic random numbers so failures are reproducible. */
 function seeded(seed: number): () => number {
@@ -26,12 +29,64 @@ describe('pinyin', () => {
   it('strips and restores tone marks', () => {
     expect(stripTones('Xī bān yá')).toBe('xi ban ya');
     expect(syllables(' nǐ  hǎo ')).toEqual(['nǐ', 'hǎo']);
-    for (const item of items) {
+    for (const item of [...items, ...essentialItems]) {
       for (const syl of syllables(item.pinyin)) {
         const tone = toneOf(syl);
         expect(withTone(stripTones(syl), tone)).toBe(syl.toLowerCase());
       }
     }
+  });
+
+  it('reads syllabic n (嗯 ǹg) with its tone', () => {
+    expect(['ńg', 'ňg', 'ǹg', 'ng'].map(toneOf)).toEqual([2, 3, 4, 5]);
+    expect(stripTones('ǹg')).toBe('ng');
+    expect(withTone('ng', 4)).toBe('ǹg');
+    expect(checkPinyin('ng4', 'ǹg')).toBe('exact');
+    expect(checkPinyin('ng', 'ǹg')).toBe('toneless');
+    expect(checkPinyin('ng2', 'ǹg')).toBe('tones-wrong');
+  });
+
+  it('knows a lone neutral-tone syllable', () => {
+    expect(['ma', 'le', 'de'].every(isNeutralSyllable)).toBe(true);
+    expect(['mǎ', 'ǹg', 'nǐ hǎo', 'xiè xie'].some(isNeutralSyllable)).toBe(false);
+  });
+});
+
+describe('bare particles', () => {
+  const all = [...items, ...essentialItems];
+  const listening = (steps: Step[]) =>
+    steps.filter((s) => s.kind === 'choose' && (s.mode === 'listen' || s.mode === 'listen-hanzi')).map((s) => ('item' in s ? s.item : null)!);
+
+  it('are spoken through their Essentials example sentence, never alone', () => {
+    const entries = essentialEntries();
+    const particles = entries.filter((e) => isBareParticle(e.word));
+    expect(particles.length).toBeGreaterThan(0);
+    for (const { word, example } of particles) {
+      expect(spokenText(word.hanzi), word.id).toBe(word.say ? word.hanzi : example.hanzi);
+    }
+    for (const { word, example } of entries.filter((e) => !isBareParticle(e.word))) {
+      expect(spokenText(word.hanzi), word.id).toBe(word.hanzi);
+      expect(spokenText(example.hanzi)).toBe(example.hanzi);
+    }
+  });
+
+  it('are never a listening target in lessons, reviews, unit tests or the Essentials', () => {
+    const opts = (seed: number) => ({ speaking: true, writing: true, rng: seeded(seed) });
+    const heard: Step[] = [];
+    for (const seed of [1, 7, 42]) {
+      for (const lesson of lessons) heard.push(...buildLesson(lesson, opts(seed)));
+      const cards = all.map((i) => ({ ...newCard(i.id, 0), reps: seed % 3 }));
+      for (let i = 0; i < cards.length; i += 12) heard.push(...buildReview(cards.slice(i, i + 12), all, opts(seed)));
+      for (const unit of units.filter((u) => !u.comingSoon && u.lessons.length > 0)) heard.push(...buildUnitTest(unit, opts(seed)));
+      const entries = essentialEntries();
+      for (let i = 0; i < entries.length; i += LEARN_BATCH) {
+        heard.push(...buildEssentials(entries.slice(i, i + LEARN_BATCH).map((e) => e.word.id), {}, opts(seed)));
+      }
+    }
+    const offenders = listening(heard).filter(isBareParticle).map((i) => i.id);
+    expect(offenders).toEqual([]);
+    // The rule is not vacuous: particles are asked about, just not by ear.
+    expect(heard.some((s) => s.kind === 'choose' && isBareParticle(s.item))).toBe(true);
   });
 });
 
@@ -190,6 +245,85 @@ describe('exercise generator', () => {
     const steps = buildReview(cards, learned, { speaking: true, writing: true, rng: seeded(5) });
     expect(steps.length).toBe(12);
     expect(steps.every(isGraded)).toBe(true);
+  });
+});
+
+describe('essentials sessions', () => {
+  const entries = essentialEntries();
+  const batches: string[][] = [];
+  for (let i = 0; i < entries.length; i += LEARN_BATCH) batches.push(entries.slice(i, i + LEARN_BATCH).map((e) => e.word.id));
+  const courseCards = Object.fromEntries(items.map((i) => [i.id, newCard(i.id, 0)]));
+
+  it.each(batches.map((b) => [b.join(' '), b] as const))('%s: taught before practised, with fair options', (_name, words) => {
+    for (const [cards, seed] of [
+      [{}, 1],
+      [{}, 42],
+      [courseCards, 7],
+    ] as const) {
+      const steps = buildEssentials(words, cards, { speaking: true, writing: true, rng: seeded(seed) });
+      expect(new Set(steps.map((s) => s.key)).size).toBe(steps.length);
+      expect(steps.every((s) => ['teach', 'choose', 'build', 'match'].includes(s.kind))).toBe(true);
+
+      // Nothing new is asked before it is taught; known sentences are not taught again.
+      const taught = new Set<string>();
+      for (const step of steps) {
+        if (step.kind === 'teach') {
+          if (step.item.kind === 'sentence') expect(cards[step.item.id as keyof typeof cards], `${step.item.id} taught again`).toBeUndefined();
+          taught.add(step.item.id);
+        }
+        const asked = step.kind === 'match' ? step.items : isGraded(step) && 'item' in step ? [step.item] : [];
+        for (const item of asked) {
+          if (!(item.id in cards)) expect(taught.has(item.id), `${item.id} practised before taught`).toBe(true);
+        }
+      }
+      for (const id of words) expect(taught.has(id), `${id} taught`).toBe(true);
+
+      const graded = steps.filter(isGraded);
+      expect(graded.length).toBeLessThanOrEqual(14);
+      expect(graded.length).toBeGreaterThanOrEqual(words.length);
+      const examples = new Set(entries.filter((e) => words.includes(e.word.id)).map((e) => e.example.id));
+      expect(new Set(steps.flatMap((s) => (s.kind === 'build' ? [s.item.id] : [])))).toEqual(examples);
+
+      for (const step of steps) {
+        if (step.kind === 'choose') {
+          const { item, options, mode } = step;
+          expect(words).toContain(item.id);
+          expect(options.length).toBe(4);
+          expect(options.filter((o) => o.id === item.id).length).toBe(1);
+          expect(options.every((o) => o.kind === 'word')).toBe(true);
+          // Never another item with the same hanzi, never one with the same meaning.
+          expect(new Set(options.map((o) => o.hanzi)).size).toBe(options.length);
+          expect(new Set(options.map((o) => o.meaning.es)).size).toBe(options.length);
+          expect(new Set(options.map((o) => o.meaning.en)).size).toBe(options.length);
+          if (mode === 'listen' || mode === 'listen-hanzi') {
+            expect(new Set(options.map((o) => o.pinyin.toLowerCase())).size).toBe(options.length);
+          }
+        }
+        if (step.kind === 'build') {
+          for (const token of step.item.tokens!) expect(step.tiles).toContain(token);
+          expect(step.tiles.length).toBeGreaterThan(step.item.tokens!.length);
+        }
+        if (step.kind === 'match') {
+          expect(step.items.length).toBeGreaterThanOrEqual(4);
+          expect(new Set(step.items.map((i) => i.meaning.es)).size).toBe(step.items.length);
+        }
+      }
+      // The three choose modes all appear in a full batch.
+      if (words.length === LEARN_BATCH) {
+        const modes = new Set(steps.flatMap((s) => (s.kind === 'choose' ? [s.mode] : [])));
+        for (const mode of ['read', 'recall', 'listen'] as const) expect(modes.has(mode), mode).toBe(true);
+      }
+    }
+  });
+
+  it('skips the sentence teach when the sentence is already known', () => {
+    const { word, example } = entries[0];
+    const teaches = (cards: Record<string, ReturnType<typeof newCard>>) =>
+      buildEssentials([word.id], cards, { speaking: false, writing: false, rng: seeded(3) })
+        .filter((s) => s.kind === 'teach')
+        .map((s) => s.kind === 'teach' && s.item.id);
+    expect(teaches({})).toEqual([word.id, example.id]);
+    expect(teaches({ [example.id]: newCard(example.id, 0) })).toEqual([word.id]);
   });
 });
 

@@ -5,20 +5,40 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { hanziChars, history, isPunctuation, itemForToken, items, itemsUpTo, lessonOrder, lessons, readings, units } from './index';
+import {
+  essentialItems,
+  essentials,
+  findItem,
+  hanziChars,
+  history,
+  isPunctuation,
+  itemForToken,
+  items,
+  itemsUpTo,
+  lessonOrder,
+  lessons,
+  loadEssentials,
+  readings,
+  units,
+} from './index';
+import { FREQUENCY_WORDS } from './frequency';
 import type { L10n } from './types';
 import { syllables, toneOf } from '../engine/pinyin';
 
+// The Essentials load lazily in the app; the gate checks them like any other content.
+await loadEssentials();
+
 const filled = (text: L10n) => text.es.trim().length > 0 && text.en.trim().length > 0;
-const PINYIN_SYLLABLE = /^[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+$/;
+/** Letters with tone marks, plus syllabic n with its marks (嗯 ǹg). */
+const PINYIN_SYLLABLE = /^[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüńňǹ]+$/;
 
 describe('items', () => {
   it('have unique ids', () => {
-    const ids = items.map((i) => i.id);
+    const ids = [...items, ...essentialItems].map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it.each(items.map((i) => [i.id, i] as const))('%s is well formed', (_id, item) => {
+  it.each([...items, ...essentialItems].map((i) => [i.id, i] as const))('%s is well formed', (_id, item) => {
     expect(filled(item.meaning)).toBe(true);
     if (item.note) expect(filled(item.note)).toBe(true);
 
@@ -236,6 +256,53 @@ describe('readings', () => {
       expect(new Set(q.options.map((o) => o.en)).size).toBe(3);
       expect(q.answer).toBeGreaterThanOrEqual(0);
       expect(q.answer).toBeLessThan(q.options.length);
+    }
+  });
+});
+
+describe('essentials', () => {
+  const ranks = new Map(FREQUENCY_WORDS.split(' ').map((w, i) => [w, i + 1]));
+  const courseWords = new Set(items.filter((i) => i.kind === 'word').map((i) => i.hanzi));
+  const essentialWords = new Set(essentials.map((e) => findItem(e.word)?.hanzi));
+
+  it('are frequent words, in frequency order, each listed once', () => {
+    let last = 0;
+    const seen = new Set<string>();
+    for (const e of essentials) {
+      const word = findItem(e.word);
+      expect(word, `${e.word} exists`).toBeDefined();
+      expect(word!.kind, `${e.word} is a word`).toBe('word');
+      const rank = ranks.get(word!.hanzi);
+      expect(rank, `${word!.hanzi} is in the frequency list`).toBeDefined();
+      expect(rank!, `${word!.hanzi} comes after the previous entry`).toBeGreaterThan(last);
+      last = rank!;
+      expect(seen.has(word!.hanzi), `${word!.hanzi} listed once`).toBe(false);
+      seen.add(word!.hanzi);
+    }
+  });
+
+  it.runIf(essentials.length > 0).each(essentials.map((e) => [e.word, e] as const))(
+    '%s has an example sentence that uses it',
+    (_id, e) => {
+      const word = findItem(e.word)!;
+      const example = findItem(e.example);
+      expect(example, `${e.example} exists`).toBeDefined();
+      expect(example!.kind).toBe('sentence');
+      expect(example!.tokens).toContain(word.hanzi);
+      // Examples stay within everyday words: the course, the Essentials or the frequency list.
+      for (const token of example!.tokens!) {
+        const known = courseWords.has(token) || essentialWords.has(token) || ranks.has(token);
+        expect(known, `${e.example} uses ${token}`).toBe(true);
+      }
+    },
+  );
+
+  it('define only items they use, none of them taught by a lesson', () => {
+    const used = new Set(essentials.flatMap((e) => [e.word, e.example]));
+    const taught = new Set(lessons.flatMap((l) => l.items));
+    for (const item of essentialItems) {
+      expect(used.has(item.id), `${item.id} is used by an entry`).toBe(true);
+      expect(taught.has(item.id), `${item.id} is not a lesson item`).toBe(false);
     }
   });
 });

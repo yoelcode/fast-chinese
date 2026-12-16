@@ -1,4 +1,4 @@
-import type { HistoryCard, Item, Lesson, Reading, Unit } from './types';
+import type { Essential, HistoryCard, Item, Lesson, Reading, Unit } from './types';
 import * as u1 from './units/u1-sounds';
 import * as u2 from './units/u2-first-words';
 import * as u3 from './units/u3-numbers-characters';
@@ -23,6 +23,7 @@ export type {
   Reading,
   ReadingLine,
   ReadingQuestion,
+  Essential,
 } from './types';
 
 /** Register a new unit here. Order is the order learners see. */
@@ -143,4 +144,83 @@ export function spokenForm(text: string): string {
 /** The taught item a reading token stands for: a word, or a number like 三十五. */
 export function itemForToken(token: string): Item | undefined {
   return tokenIndex.get(token);
+}
+
+// ── Essentials ──────────────────────────────────────────────
+// The Essentials are several hundred items, too heavy for the start-up chunk.
+// They load on their own right after start; until then `getItem` and
+// `findItem` do not know their ids, so code that meets a learner's card for
+// one either waits (`essentialsReady`) or skips ids that do not resolve.
+
+/** The Essentials list: the most frequent words of spoken Mandarin, in frequency order. Empty until loaded. */
+export const essentials: Essential[] = [];
+/** Words and example sentences defined for the Essentials and taught by no lesson. Empty until loaded. */
+export const essentialItems: Item[] = [];
+
+interface EssentialsModule {
+  essentials: Essential[];
+  items: Item[];
+}
+
+let essentialsState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+let essentialsLoad: Promise<void> | null = null;
+const essentialsListeners = new Set<() => void>();
+
+function registerEssentials(modules: EssentialsModule[]): void {
+  if (essentialsState === 'ready') return;
+  for (const m of modules) {
+    essentials.push(...m.essentials);
+    essentialItems.push(...m.items);
+  }
+  for (const item of essentialItems) {
+    itemIndex.set(item.id, item);
+    if (item.kind === 'word' && !wordReadings.has(item.hanzi)) wordReadings.set(item.hanzi, item.pinyin);
+    if (item.say && !sayIndex.has(item.hanzi)) sayIndex.set(item.hanzi, item.say);
+  }
+  essentialsState = 'ready';
+}
+
+function setEssentialsState(next: typeof essentialsState): void {
+  essentialsState = next;
+  essentialsListeners.forEach((l) => l());
+}
+
+/** Fetches the Essentials files (in frequency order) and registers their items. Safe to call any number of times. */
+export function loadEssentials(): Promise<void> {
+  if (essentialsState === 'ready') return Promise.resolve();
+  essentialsLoad ??= (() => {
+    setEssentialsState('loading');
+    return Promise.all([
+      import('./essentials/e1-ranks-1-100'),
+      import('./essentials/e2-ranks-101-250'),
+      import('./essentials/e3-ranks-251-plus'),
+    ]).then(
+      (modules) => {
+        registerEssentials(modules);
+        setEssentialsState('ready');
+      },
+      (err: unknown) => {
+        essentialsLoad = null; // offline before the files were cached: a later call retries
+        setEssentialsState('failed');
+        throw err;
+      },
+    );
+  })();
+  return essentialsLoad;
+}
+
+/** True once the Essentials items resolve through `getItem`. */
+export function essentialsReady(): boolean {
+  return essentialsState === 'ready';
+}
+
+/** 'loading' until the Essentials have arrived; 'failed' if they could not be fetched. */
+export function essentialsStatus(): 'idle' | 'loading' | 'ready' | 'failed' {
+  return essentialsState;
+}
+
+/** Calls back whenever the loading state changes. Returns the unsubscribe function. */
+export function onEssentialsChange(cb: () => void): () => void {
+  essentialsListeners.add(cb);
+  return () => essentialsListeners.delete(cb);
 }

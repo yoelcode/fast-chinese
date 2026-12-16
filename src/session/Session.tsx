@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getLesson, getUnit, itemsUpTo, lessonOrder, type Item } from '../content';
-import { buildLesson, buildReview, buildUnitTest, isGraded, shuffle, UNIT_TEST_PASS, type Step } from '../engine/exercises';
+import { coverage, essentialEntries, exampleFor, frequencyIfLoaded, knownWords, practiceCards } from '../engine/essentials';
+import { buildEssentials, buildLesson, buildReview, buildUnitTest, isGraded, shuffle, UNIT_TEST_PASS, type Step } from '../engine/exercises';
 import { toneOf } from '../engine/pinyin';
 import { sfx } from '../engine/sfx';
 import { onSpeechProblem, stopSpeaking } from '../engine/speech';
 import { dueCards } from '../engine/srs';
 import { useT } from '../i18n/ui';
 import {
+  completeEssentials,
   completeLesson,
   completeReview,
   completeUnitTest,
   getState,
+  type EssentialsOutcome,
   type LessonOutcome,
   type ReadingOutcome,
   type UnitTestOutcome,
@@ -33,13 +36,22 @@ import { ToneStep } from './steps/ToneStep';
 import { WriteStep } from './steps/WriteStep';
 import type { AnswerExtra, Result } from './types';
 
-export type SessionSource = { type: 'lesson'; lessonId: string } | { type: 'review' } | { type: 'test'; unitId: string };
+export type SessionSource =
+  | { type: 'lesson'; lessonId: string }
+  | { type: 'review' }
+  | { type: 'test'; unitId: string }
+  /** Learn these Essentials words (item ids). */
+  | { type: 'essentials'; words: string[] }
+  /** Review the known Essentials words and their sentences. */
+  | { type: 'essentials-review' };
 
 export type SessionOutcome =
   | { type: 'lesson'; lessonId: string; accuracy: number; outcome: LessonOutcome }
   | { type: 'review'; accuracy: number; outcome: ReviewOutcome }
   | { type: 'reading'; readingId: string; accuracy: number; outcome: ReadingOutcome }
-  | { type: 'test'; unitId: string; accuracy: number; outcome: UnitTestOutcome };
+  | { type: 'test'; unitId: string; accuracy: number; outcome: UnitTestOutcome }
+  /** `coverage` is null only if the frequency table never loaded. */
+  | { type: 'essentials'; accuracy: number; outcome: EssentialsOutcome; coverage: { before: number; after: number } | null };
 
 interface SessionProps {
   source: SessionSource;
@@ -57,11 +69,24 @@ function learnedItems(): Item[] {
   return last ? itemsUpTo(last).filter((i) => s.cards[i.id]) : [];
 }
 
+/** Course items learned plus the Essentials words and sentences with a card: the pool for wrong options. */
+function learnedWithEssentials(): Item[] {
+  const { cards } = getState();
+  const out = new Map(learnedItems().map((i) => [i.id, i]));
+  for (const { word, example } of essentialEntries()) {
+    if (cards[word.id]) out.set(word.id, word);
+    if (cards[example.id]) out.set(example.id, example);
+  }
+  return [...out.values()];
+}
+
 function buildQueue(source: SessionSource): Step[] {
   const { settings, cards } = getState();
   const opts = { speaking: settings.speaking, writing: settings.writing };
   if (source.type === 'lesson') return buildLesson(getLesson(source.lessonId), opts);
   if (source.type === 'test') return buildUnitTest(getUnit(source.unitId), opts);
+  if (source.type === 'essentials') return buildEssentials(source.words, cards, opts);
+  if (source.type === 'essentials-review') return buildReview(practiceCards(essentialEntries(), cards), learnedWithEssentials(), opts);
   return buildReview(dueCards(cards, Date.now()), learnedItems(), opts);
 }
 
@@ -101,6 +126,14 @@ export function Session({ source, onExit }: SessionProps) {
     } else if (source.type === 'test') {
       const unit = getUnit(source.unitId);
       setFinished({ type: 'test', unitId: unit.id, accuracy, outcome: completeUnitTest(unit.lessons, accuracy, UNIT_TEST_PASS) });
+    } else if (source.type === 'essentials') {
+      // The Essentials screen loaded the table before the session started.
+      const freq = frequencyIfLoaded();
+      const share = () => (freq ? coverage(knownWords(getState().cards), freq) : 0);
+      const before = share();
+      const examples = source.words.flatMap((id) => exampleFor(id) ?? []);
+      const outcome = completeEssentials(source.words, examples, accuracy);
+      setFinished({ type: 'essentials', accuracy, outcome, coverage: freq ? { before, after: share() } : null });
     } else {
       const results = [...itemResult.current].map(([id, correct]) => ({ id, correct }));
       setFinished({ type: 'review', accuracy, outcome: completeReview(results) });
@@ -185,7 +218,13 @@ export function Session({ source, onExit }: SessionProps) {
   const locked = feedback !== null;
   const item = stepItem(step);
   const title =
-    source.type === 'lesson' ? l(getLesson(source.lessonId).title) : source.type === 'test' ? l(getUnit(source.unitId).title) : t('reviewTitle');
+    source.type === 'lesson'
+      ? l(getLesson(source.lessonId).title)
+      : source.type === 'test'
+        ? l(getUnit(source.unitId).title)
+        : source.type === 'review'
+          ? t('reviewTitle')
+          : t('essentials');
 
   return (
     <div className="session">

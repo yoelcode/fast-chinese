@@ -177,7 +177,7 @@ export const items: Item[] = [
     hanzi: '后',
     pinyin: 'hòu',
     kind: 'word',
-    meaning: { es: 'detrás', en: 'behind, back' },
+    meaning: { es: 'detrás; después', en: 'behind; after' },
     note: {
       es: 'Detrás, y también «después». Es la pareja de 前: 前 delante, 后 detrás. h = jota suave: «jou», cayendo.',
       en: 'Behind, and also "after". It pairs with 前: 前 in front, 后 behind. Sounds like "hoe!", said sharply.',
@@ -210,7 +210,7 @@ export const items: Item[] = [
     hanzi: '一直',
     pinyin: 'yì zhí',
     kind: 'word',
-    meaning: { es: 'todo recto', en: 'straight ahead' },
+    meaning: { es: 'todo recto; todo el rato', en: 'straight on; all along' },
     note: {
       es: '一 (uno) + 直 (recto): sin desviarte. 一 se dice yì porque le sigue un segundo tono. Ojo: también significa «todo el rato»: 我一直很忙.',
       en: '一 (one) + 直 (straight): without turning off. 一 is said yì because a second tone follows. It also means "all along": 我一直很忙.',

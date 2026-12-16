@@ -4,8 +4,9 @@
  * teach in pairs → immediate recall → mixed practice (interleaving) →
  * sentence building → writing → a dialogue → speaking.
  */
-import { getItem, getLesson, hanziChars, itemsUpTo, lessonItems, type Item, type Lesson, type Tip, type Unit } from '../content';
+import { essentialItems, getItem, getLesson, hanziChars, items, itemsUpTo, lessonItems, type Item, type Lesson, type Tip, type Unit } from '../content';
 import type { Dialogue } from '../content/types';
+import { exampleFor, isBareParticle } from './essentials';
 import { syllables, toneOf } from './pinyin';
 import type { Card } from './srs';
 
@@ -71,6 +72,15 @@ const key = (prefix: string) => `${prefix}-${++counter}`;
 
 function isListenMode(mode: ChooseMode): boolean {
   return mode === 'listen' || mode === 'listen-hanzi';
+}
+
+/**
+ * The mode to ask `item` in. A bare particle (吗, 了) is never a listening
+ * target, since voices misread it alone: it is read or recalled instead.
+ */
+export function modeFor(item: Item, mode: ChooseMode): ChooseMode {
+  if (!isListenMode(mode) || !isBareParticle(item)) return mode;
+  return mode === 'listen' ? 'read' : 'recall';
 }
 
 /** True when `other` would be an unfair wrong option for `target`. */
@@ -160,7 +170,7 @@ export function buildLesson(lesson: Lesson, opts: BuildOptions): Step[] {
     const pair = words.slice(i, i + 2);
     for (const item of pair) steps.push({ key: key('teach'), kind: 'teach', item });
     const target = pair[0];
-    const mode: ChooseMode = (i / 2) % 2 === 0 ? 'read' : 'listen';
+    const mode = modeFor(target, (i / 2) % 2 === 0 ? 'read' : 'listen');
     steps.push({
       key: key('choose'),
       kind: 'choose',
@@ -173,7 +183,7 @@ export function buildLesson(lesson: Lesson, opts: BuildOptions): Step[] {
 
   // 2 · Mixed practice: every word once, in a rotating mode, plus tone drills.
   const drills: Step[] = shuffle(words, rng).map((item, i) => {
-    const mode = PRACTICE_MODES[i % PRACTICE_MODES.length];
+    const mode = modeFor(item, PRACTICE_MODES[i % PRACTICE_MODES.length]);
     // Reading practice hides the pinyin so the eye learns the character itself.
     return { key: key('choose'), kind: 'choose', item, mode, hint: mode !== 'read', options: pickOptions(item, words, earlier, mode, rng) };
   });
@@ -267,6 +277,66 @@ export function dialogueStep(dialogue: Dialogue, rng: Rng = Math.random): Step {
   };
 }
 
+const ESSENTIAL_MODES: ChooseMode[] = ['recall', 'listen', 'read'];
+
+/**
+ * An Essentials session over a few frequent words (item ids, in list order).
+ * Each word is taught together with its example sentence: a function word
+ * like 了 or 的 only makes sense in use. Then the lesson pattern: teach two,
+ * ask one; every word once more in a rotating mode; build each example.
+ * Sentences the learner already has a card for are not taught again.
+ */
+export function buildEssentials(wordIds: string[], cards: Record<string, Card>, opts: BuildOptions): Step[] {
+  const rng = opts.rng ?? Math.random;
+  const words = wordIds.map(getItem);
+  const examples: Item[] = [];
+  for (const word of words) {
+    const id = exampleFor(word.id);
+    if (id && !examples.some((e) => e.id === id)) examples.push(getItem(id));
+  }
+  // Wrong options come from every word in the course and the Essentials.
+  const others = [...items, ...essentialItems].filter((i) => i.kind === 'word' && !words.includes(i));
+  const steps: Step[] = [];
+
+  // 1 · Teach two words, each with its sentence, then ask for the first.
+  const taught = new Set<string>();
+  for (let i = 0; i < words.length; i += 2) {
+    const pair = words.slice(i, i + 2);
+    for (const word of pair) {
+      steps.push({ key: key('teach'), kind: 'teach', item: word });
+      const id = exampleFor(word.id);
+      if (id && !cards[id] && !taught.has(id)) {
+        taught.add(id);
+        steps.push({ key: key('teach'), kind: 'teach', item: getItem(id) });
+      }
+    }
+    const target = pair[0];
+    const mode = modeFor(target, (i / 2) % 2 === 0 ? 'read' : 'listen');
+    steps.push({ key: key('choose'), kind: 'choose', item: target, mode, hint: true, options: pickOptions(target, words, others, mode, rng) });
+  }
+
+  // 2 · Every word once more in a rotating mode, interleaved with building the sentences.
+  const drills: Step[] = shuffle(words, rng).map((item, i) => {
+    const mode = modeFor(item, ESSENTIAL_MODES[i % ESSENTIAL_MODES.length]);
+    return { key: key('choose'), kind: 'choose', item, mode, hint: mode !== 'read', options: pickOptions(item, words, others, mode, rng) };
+  });
+  // Decoy tiles come from words the learner knows, or from any word for a beginner.
+  const known = others.filter((i) => cards[i.id]);
+  const decoys = [...words, ...examples, ...(known.length >= 6 ? known : others)];
+  const builds: Step[] = examples
+    .filter((e) => e.tokens)
+    .map((item) => ({ key: key('build'), kind: 'build', item, tiles: buildTiles(item, decoys, rng) }));
+  const practice = interleave(drills, builds);
+
+  // Matching needs every meaning to point at one word only.
+  const distinct = (lang: 'es' | 'en') => new Set(words.map((w) => w.meaning[lang])).size === words.length;
+  if (words.length >= 4 && distinct('es') && distinct('en')) {
+    practice.splice(Math.ceil(practice.length / 2), 0, { key: key('match'), kind: 'match', items: shuffle(words, rng).slice(0, 5) });
+  }
+  steps.push(...practice);
+  return steps;
+}
+
 export const REVIEW_SIZE = 12;
 
 /** A review session over due cards. Weak cards come first. */
@@ -303,7 +373,7 @@ export function buildReview(cards: Card[], learned: Item[], opts: BuildOptions):
       return;
     }
     // Young cards get recognition, mature cards get the harder recall.
-    const mode: ChooseMode = card.reps <= 1 ? (i % 2 === 0 ? 'read' : 'listen') : i % 2 === 0 ? 'recall' : 'listen-hanzi';
+    const mode = modeFor(item, card.reps <= 1 ? (i % 2 === 0 ? 'read' : 'listen') : i % 2 === 0 ? 'recall' : 'listen-hanzi');
     steps.push({ key: key('choose'), kind: 'choose', item, mode, hint: card.reps <= 1, options: pickOptions(item, near, learned, mode, rng) });
   });
 
@@ -328,7 +398,7 @@ export function buildUnitTest(unit: Unit, opts: BuildOptions): Step[] {
   const steps: Step[] = shuffle(words, rng)
     .slice(0, UNIT_TEST_WORDS)
     .map((item, i) => {
-      const mode = modes[i % modes.length];
+      const mode = modeFor(item, modes[i % modes.length]);
       return { key: key('choose'), kind: 'choose', item, mode, hint: false, options: pickOptions(item, words, earlier, mode, rng) };
     });
   const pool = itemsUpTo(last);

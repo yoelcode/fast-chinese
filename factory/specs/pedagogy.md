@@ -4,7 +4,7 @@
 
 | Method | What it means | Where it lives |
 | --- | --- | --- |
-| **Frequency first** | Teach the words that cover the most real speech first. A few hundred words cover most everyday conversation. | `factory/roadmap.md` orders the vocabulary; the architect justifies every word |
+| **Frequency first** | Teach the words that cover the most real speech first. A few hundred words cover most everyday conversation. | `factory/roadmap.md` orders the vocabulary; the architect justifies every word. The **Essentials** mode applies it literally: SUBTLEX-CH rank order, five words a session, each taught with an example sentence (`buildEssentials` in `src/engine/exercises.ts`), and a coverage number, the share of speech the learner's words make up (`src/engine/essentials.ts`), as the visible win |
 | **Spaced repetition** | Review each word just before it would be forgotten; each success pushes the next review further out. The largest single gain for vocabulary. | `src/engine/srs.ts`, Review tab |
 | **Active recall** | Retrieving an answer strengthens memory far more than re-reading it. Every item is tested minutes after it is taught. | `buildLesson` in `src/engine/exercises.ts`: teach two, ask one |
 | **Interleaving** | Mixing exercise types and old with new material beats practising one thing in a block. | Practice phase rotates modes; wrong options are drawn from earlier lessons |

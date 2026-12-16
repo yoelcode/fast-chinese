@@ -122,3 +122,11 @@ export const IconBook = (p: IconProps) => (
     <path d="M12 6.500v13" />
   </Svg>
 );
+
+export const IconInfo = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 11v5.5" />
+    <path d="M12 7.6v.1" />
+  </Svg>
+);

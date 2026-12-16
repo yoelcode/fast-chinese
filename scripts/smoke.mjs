@@ -259,6 +259,42 @@ try {
   check(await has('.show-card'), 'show-it card did not open');
   await shot('show-it');
   await click('.show-card');
+
+  // Essentials: the coverage card, the screen and its sheets, a learning session with its coverage gain, then practice
+  check(
+    await page.waitForFunction(() => /\d/.test(document.querySelector('.essentials-card-num')?.textContent ?? ''), { timeout: 5000 }).then(Boolean, () => false),
+    'essentials card shows no coverage',
+  );
+  await click('.essentials-card');
+  check(await page.waitForSelector('.coverage-hero', { timeout: 5000 }).then(Boolean, () => false), 'essentials screen did not open');
+  check(await has('.coverage-bar[role="progressbar"][aria-valuenow]'), 'coverage bar has no progressbar value');
+  await shot('essentials');
+  await click('.essentials .session-head .icon-btn:last-child');
+  check(await has('.sheet'), 'coverage info sheet did not open');
+  await shot('essentials-info');
+  await click('.sheet .btn-primary');
+  await click('.word-tile:not(.is-known)');
+  check(await has('.essential-example'), 'essentials word sheet has no example');
+  await shot('essentials-word');
+  await click('.sheet .btn-ghost');
+  await click('.coverage-hero .btn-primary');
+  const essentialSteps = await play('essentials');
+  for (const kind of ['teach', 'choose', 'build']) check(essentialSteps.has(kind), `essentials session has no ${kind} step`);
+  check(await has('.coverage-gain'), 'essentials Complete screen has no coverage gain');
+  await sleep(1400); // let the count-up finish
+  await shot('essentials-complete');
+  await click('.complete .step-footer .btn-primary');
+  check(await page.waitForSelector('.coverage-hero', { timeout: 5000 }).then(Boolean, () => false), 'did not return to the essentials screen');
+  await shot('essentials-after');
+  if (await has('.coverage-hero .btn-ghost')) {
+    await click('.coverage-hero .btn-ghost');
+    await play('essentials-review');
+    await click('.complete .step-footer .btn-primary');
+  } else {
+    check(false, '"Practise the essentials" is missing');
+  }
+  await click('.essentials .session-head .icon-btn:first-child');
+
   await click('.tab:nth-child(4)');
   await shot('profile');
 

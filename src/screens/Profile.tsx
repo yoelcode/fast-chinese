@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findItem, hanziChars, lessonOrder, type Lang } from '../content';
+import { coverage, formatPercent, knownWords } from '../engine/essentials';
 import { strength } from '../engine/srs';
 import { canRecognize, hasChineseVoice, onVoicesChanged, speakChecked, speechInfo, type SpeakOutcome } from '../engine/speech';
 import { useT } from '../i18n/ui';
@@ -13,6 +14,8 @@ import {
   useStore,
   type Settings,
 } from '../state/store';
+import { useEssentials } from '../ui/essentials';
+import { useFrequency } from '../ui/frequency';
 import { Sheet } from '../ui/Sheet';
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
@@ -50,9 +53,13 @@ function Segmented<T extends string | number>({
 }
 
 export function Profile() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const state = useStore();
   const { settings } = state;
+  const freq = useFrequency();
+  const ready = useEssentials() === 'ready';
+  // `ready` is a dependency on purpose: Essentials cards only resolve once their content has loaded.
+  const knownHanzi = useMemo(() => knownWords(state.cards), [state.cards, ready]);
   const file = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -131,6 +138,10 @@ export function Profile() {
             {lessonsDone}/{lessonOrder.length}
           </span>
           <span className="stat-label">{t('statLessons')}</span>
+        </div>
+        <div className="card stat">
+          <span className="stat-value">{freq && ready ? formatPercent(coverage(knownHanzi, freq), lang) : '–'}</span>
+          <span className="stat-label">{t('coverage')}</span>
         </div>
       </section>
 

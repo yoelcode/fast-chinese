@@ -2,9 +2,9 @@
 
 Owned by `curriculum-architect` (curriculum) and the product owner (product). Update it when a work order closes.
 
-## Where we are: v0.3
+## Where we are: v0.4
 
-Seven units, 20 lessons, 136 words and expressions, 64 sentences, 151 characters, 20 history cards, 15 graded readings. Ten exercise types (the newest: typed pinyin and mini dialogues), spaced-repetition review, a skip-ahead test per unit, a tone trainer with microphone pitch tracking, a searchable phrasebook with a full-screen card to show a waiter, streak, daily goal, Spanish and English interface, installable PWA.
+Seven units, 20 lessons, 136 words and expressions, 64 sentences, 151 characters, 20 history cards, 15 graded readings. Essentials mode: the 383 most frequent useful words of spoken Mandarin (71% of speech in SUBTLEX-CH), each with an example sentence, outside the lesson path, with a coverage meter. Ten exercise types (the newest: typed pinyin and mini dialogues), spaced-repetition review, a skip-ahead test per unit, a tone trainer with microphone pitch tracking, a searchable phrasebook with a full-screen card to show a waiter, streak, daily goal, Spanish and English interface, installable PWA.
 
 ## Curriculum
 
@@ -35,6 +35,7 @@ History cards still to write (one per new lesson), in rough order: the Great Can
 | Capacitor shell for iOS and Android | The owner wants store releases | `release-engineer` (WO-003) |
 | Native speech adapter | Web Speech is missing in iOS and Android webviews | `frontend-engineer` (WO-004) |
 | Recorded or neural audio per item | Text-to-speech quality varies by device; some devices have no Chinese voice | `frontend-engineer` + content |
+| Essentials mode (shipped, WO-014, WO-015) | The Pareto principle for vocabulary. In SUBTLEX-CH (spoken Mandarin from subtitles), the top 100 words make up 56% of speech, the top 300 make up 70% and the top 1000 make up 81.5%. A separate mode teaches them in frequency order, with one example sentence each and a coverage meter. Later: extend the list to 500 and then 1000 words, and use the gaps to choose words for units 8–10 | `lesson-author` + `linguist-reviewer` + `frontend-engineer` |
 | Phrasebook and "show it" (shipped) | Search the whole course; show a phrase full screen to a local | `frontend-engineer` |
 | Dialogue exercise (shipped: 4 lessons) | Short two-person exchanges, pick the missing reply. Add one to every lesson that has a natural exchange | `lesson-author` + `linguist-reviewer` |
 | Graded readings (shipped: one per lesson) | Stories and dialogues with only known words, tap for meaning, audio per line, comprehension questions. One per new lesson from now on | `lesson-author` + `linguist-reviewer` |

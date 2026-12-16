@@ -9,6 +9,8 @@ const TONE_MARKS: Record<string, [base: string, tone: Tone]> = {
   ō: ['o', 1], ó: ['o', 2], ǒ: ['o', 3], ò: ['o', 4],
   ū: ['u', 1], ú: ['u', 2], ǔ: ['u', 3], ù: ['u', 4],
   ǖ: ['ü', 1], ǘ: ['ü', 2], ǚ: ['ü', 3], ǜ: ['ü', 4],
+  // Syllabic n, as in 嗯 ǹg. There is no precomposed n with a macron.
+  ń: ['n', 2], ň: ['n', 3], ǹ: ['n', 4],
 };
 
 /** Tone of a single syllable (5 = neutral). */
@@ -32,6 +34,16 @@ export function stripTones(pinyin: string): string {
 /** "nǐ hǎo" → ["nǐ", "hǎo"]. */
 export function syllables(pinyin: string): string[] {
   return pinyin.trim().split(/\s+/).filter(Boolean);
+}
+
+/**
+ * One neutral-tone syllable: 吗 ma, 了 le, 的 de. Speech voices read such a
+ * character alone in a citation tone (地 as dì, 着 as zháo), so it is never
+ * spoken or listened for on its own.
+ */
+export function isNeutralSyllable(pinyin: string): boolean {
+  const s = syllables(pinyin);
+  return s.length === 1 && toneOf(s[0]) === 5;
 }
 
 const VOWEL_ORDER = ['a', 'o', 'e'];
@@ -65,7 +77,11 @@ export function withTone(bare: string, tone: Tone): string {
       }
     }
   }
-  if (target === -1) return s;
+  if (target === -1) {
+    // Syllabic n (ǹg): the n carries the mark.
+    const n = ['', 'ń', 'ň', 'ǹ'][tone - 1];
+    return s.startsWith('n') && n ? n + s.slice(1) : s;
+  }
   return s.slice(0, target) + MARKED[s[target]][tone - 1] + s.slice(target + 1);
 }
 

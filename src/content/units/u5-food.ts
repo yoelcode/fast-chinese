@@ -339,10 +339,10 @@ export const items: Item[] = [
     hanzi: '了',
     pinyin: 'le',
     kind: 'word',
-    meaning: { es: '(partícula de 太…了)', en: '(particle in 太…了)' },
+    meaning: { es: '(partícula: 太…了; cambio, algo hecho)', en: '(particle: 太…了; change, done)' },
     note: {
-      es: 'De momento solo vive en el marco 太…了. Tiene más usos, que llegarán más adelante. Sin tono: corto y ligero.',
-      en: 'For now it only lives in the frame 太…了. It has other uses, which come later. Toneless: short and light.',
+      es: 'En el curso lo ves primero en el marco 太…了: 太贵了 = «¡es carísimo!», 太好了 = «¡genial!». Más en general marca un cambio o algo ya hecho: 我知道了 = «vale, entendido»; 我已经吃了 = «ya he comido». Sin tono: corto y ligero.',
+      en: 'In the course you first meet it in the frame 太…了: 太贵了 = "way too expensive!", 太好了 = "great!". More generally it marks a change or something done: 我知道了 = "got it"; 我已经吃了 = "I\'ve already eaten". Toneless: short and light.',
     },
   },
   {

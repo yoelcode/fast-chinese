@@ -172,11 +172,53 @@ export const strings = {
   },
   lessonsSkipped: { es: 'Lecciones superadas', en: 'Lessons passed' },
 
+  // Essentials
+  essentials: { es: 'Esenciales', en: 'Essentials' },
+  essentialsSub: { es: 'Las palabras más usadas del chino hablado', en: 'The most used words in spoken Chinese' },
+  coverage: { es: 'Cobertura', en: 'Coverage' },
+  coverageLead: {
+    es: 'de lo que se dice en chino son palabras que ya conoces',
+    en: 'of spoken Chinese is words you already know',
+  },
+  coverageAbout: { es: '¿Qué mide esta cifra?', en: 'What does this number measure?' },
+  coverageInfoWords: {
+    es: 'Cuenta palabras, no comprensión: de cada 100 palabras que se dicen en chino, cuántas has aprendido ya.',
+    en: 'It counts words, not understanding: out of every 100 words said in Chinese, how many you have already learned.',
+  },
+  coverageInfoGoal: {
+    es: 'Para seguir una conversación hace falta conocer alrededor del 95 % de sus palabras. Las 100 más usadas ya son más de la mitad de todo lo que se dice.',
+    en: 'Following a conversation takes knowing about 95% of its words. The 100 most used already make up over half of everything said.',
+  },
+  coverageInfoSource: {
+    es: 'Datos: SUBTLEX-CH (Cai y Brysbaert, 2010), 33,5 millones de palabras de subtítulos de cine y televisión; datos de libre acceso de la Universidad de Gante.',
+    en: 'Data: SUBTLEX-CH (Cai and Brysbaert, 2010), 33.5 million words of film and TV subtitles; freely available data from Ghent University.',
+  },
+  coverageInfoLeftOut: {
+    es: 'La lista deja fuera algunas palabras que casi solo se oyen en el cine y algunas groserías.',
+    en: 'The list leaves out a few words heard almost only in films, and a few rude ones.',
+  },
+  learnWords: { es: 'Aprender {n} palabras', en: 'Learn {n} words' },
+  learnWord: { es: 'Aprender 1 palabra', en: 'Learn 1 word' },
+  practiseEssentials: { es: 'Repasar las esenciales', en: 'Practise the essentials' },
+  essentialsAllKnown: {
+    es: 'Ya conoces todas las esenciales. Repásalas para que no se te olviden.',
+    en: 'You know every essential word. Practise them so they stay.',
+  },
+  byFrequency: { es: 'Por frecuencia', en: 'By frequency' },
+  tierTop: { es: 'Las {n} más usadas', en: 'The top {n}' },
+  tierAll: { es: 'Todas ({n})', en: 'All of them ({n})' },
+  tierShare: { es: '{p} del habla', en: '{p} of speech' },
+  wordKnown: { es: 'ya la conoces', en: 'known' },
+  wordUnknown: { es: 'por aprender', en: 'not learned yet' },
+  wordRank: { es: 'Puesto {rank} · {n} de cada {per} palabras', en: 'Rank {rank} · {n} in every {per} words' },
+  inASentence: { es: 'En una frase', en: 'In a sentence' },
+  essentialsComplete: { es: 'Palabras aprendidas', en: 'Words learned' },
+
   // Practice tools
-  phrasebook: { es: 'Frases del curso', en: 'Course phrasebook' },
+  phrasebook: { es: 'Frases y palabras', en: 'Words and phrases' },
   searchWords: { es: 'Buscar en chino, pinyin o español', en: 'Search in Chinese, pinyin or English' },
   scopeMine: { es: 'Mías', en: 'Mine' },
-  scopeAll: { es: 'Todo el curso', en: 'Whole course' },
+  scopeAll: { es: 'Todo', en: 'Everything' },
   phrasebookHint: {
     es: 'Toca una para oírla. «Enséñalo» la pone en grande para mostrársela a alguien, por ejemplo a un camarero.',
     en: 'Tap one to hear it. "Show it" makes it big so you can show it to someone, such as a waiter.',
