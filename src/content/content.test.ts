@@ -23,7 +23,7 @@ import {
 } from './index';
 import { FREQUENCY_WORDS } from './frequency';
 import type { L10n } from './types';
-import { syllables, toneOf } from '../engine/pinyin';
+import { pinyinFits, syllables, toneOf } from '../engine/pinyin';
 
 // The Essentials load lazily in the app; the gate checks them like any other content.
 await loadEssentials();
@@ -45,8 +45,9 @@ describe('items', () => {
     const chars = hanziChars(item.hanzi);
     const syls = syllables(item.pinyin);
     expect(chars.length).toBeGreaterThan(0);
-    // One pinyin syllable per character.
-    expect(syls.length).toBe(chars.length);
+    // One pinyin syllable per character; an erhua 儿 merges into the syllable before it (哪儿 nǎr).
+    expect(pinyinFits(item.hanzi, item.pinyin), `${item.pinyin} fits ${item.hanzi}`).toBe(true);
+    expect(syls.some((s) => /^r$/i.test(s)), 'erhua is written nǎr, not nǎ r').toBe(false);
     for (const s of syls) expect(s).toMatch(PINYIN_SYLLABLE);
 
     if (item.kind === 'sentence') {
@@ -93,7 +94,7 @@ describe('lessons', () => {
       expect(filled(tip.body)).toBe(true);
       for (const ex of tip.examples ?? []) {
         expect(filled(ex.meaning)).toBe(true);
-        expect(syllables(ex.pinyin).length).toBe(hanziChars(ex.hanzi).length);
+        expect(pinyinFits(ex.hanzi, ex.pinyin), `${ex.pinyin} fits ${ex.hanzi}`).toBe(true);
       }
     }
 
@@ -210,7 +211,7 @@ describe('history', () => {
         expect(p.en.length).toBeLessThanOrEqual(320);
       }
       expect(filled(card.keyword.meaning)).toBe(true);
-      expect(syllables(card.keyword.pinyin).length).toBe(hanziChars(card.keyword.hanzi).length);
+      expect(pinyinFits(card.keyword.hanzi, card.keyword.pinyin)).toBe(true);
       expect(lessons.filter((l) => l.unlocks === card.id).length).toBe(1);
     }
   });

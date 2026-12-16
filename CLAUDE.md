@@ -17,6 +17,8 @@ Every agent working in this repo reads this file. The detailed rules live in `fa
 | `npm run check` | All of the above in order. **This is the definition of done.** |
 | `npm run icons` | Regenerates the app icons |
 
+GitHub Actions runs `npm run check` on every push to `master` and on every pull request (`.github/workflows/check.yml`), in Spanish/light and English/dark.
+
 ## Where things live
 
 ```

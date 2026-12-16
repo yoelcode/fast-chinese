@@ -972,7 +972,7 @@ export const items: Item[] = [
   {
     id: 's-ni-dasuan-qu-nar',
     hanzi: '你打算去哪儿？',
-    pinyin: 'nǐ dǎ suàn qù nǎ r',
+    pinyin: 'nǐ dǎ suàn qù nǎr',
     kind: 'sentence',
     tokens: ['你', '打算', '去', '哪儿'],
     meaning: { es: '¿Adónde piensas ir?', en: 'Where are you planning to go?' },
@@ -1072,7 +1072,7 @@ export const items: Item[] = [
   {
     id: 's-zher-zhen-mei',
     hanzi: '这儿真美！',
-    pinyin: 'zhè r zhēn měi',
+    pinyin: 'zhèr zhēn měi',
     kind: 'sentence',
     tokens: ['这儿', '真', '美'],
     meaning: { es: '¡Qué bonito es esto!', en: "It's so beautiful here!" },
@@ -1432,7 +1432,7 @@ export const items: Item[] = [
   {
     id: 's-ni-jiu-zai-zher-dai-zhe',
     hanzi: '你就在这儿呆着。',
-    pinyin: 'nǐ jiù zài zhè r dāi zhe',
+    pinyin: 'nǐ jiù zài zhèr dāi zhe',
     kind: 'sentence',
     tokens: ['你', '就', '在', '这儿', '呆', '着'],
     meaning: { es: 'Tú quédate aquí.', en: 'You stay right here.' },

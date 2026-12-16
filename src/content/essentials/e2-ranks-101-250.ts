@@ -493,7 +493,7 @@ export const items: Item[] = [
   {
     id: 's-wo-zai-zher-deng-ni',
     hanzi: '我在这儿等你。',
-    pinyin: 'wǒ zài zhè r děng nǐ',
+    pinyin: 'wǒ zài zhèr děng nǐ',
     kind: 'sentence',
     tokens: ['我', '在', '这儿', '等', '你'],
     meaning: { es: 'Te espero aquí.', en: "I'll wait for you here." },
@@ -1144,7 +1144,7 @@ export const items: Item[] = [
   {
     id: 's-wo-zai-zher',
     hanzi: '我在这儿！',
-    pinyin: 'wǒ zài zhè r',
+    pinyin: 'wǒ zài zhèr',
     kind: 'sentence',
     tokens: ['我', '在', '这儿'],
     meaning: { es: '¡Estoy aquí!', en: "I'm over here!" },
@@ -1655,7 +1655,7 @@ export const items: Item[] = [
   {
     id: 's-ni-zhu-zai-nar',
     hanzi: '你住在哪儿？',
-    pinyin: 'nǐ zhù zài nǎ r',
+    pinyin: 'nǐ zhù zài nǎr',
     kind: 'sentence',
     tokens: ['你', '住', '在', '哪儿'],
     meaning: { es: '¿Dónde vives?', en: 'Where do you live?' },
@@ -1782,7 +1782,7 @@ export const items: Item[] = [
   {
     id: 's-fang-zher-ba',
     hanzi: '放这儿吧。',
-    pinyin: 'fàng zhè r ba',
+    pinyin: 'fàng zhèr ba',
     kind: 'sentence',
     tokens: ['放', '这儿', '吧'],
     meaning: { es: 'Déjalo aquí.', en: 'Put it here.' },
@@ -2340,7 +2340,7 @@ export const items: Item[] = [
   {
     id: 's-zai-nar-mai',
     hanzi: '在哪儿买？',
-    pinyin: 'zài nǎ r mǎi',
+    pinyin: 'zài nǎr mǎi',
     kind: 'sentence',
     tokens: ['在', '哪儿', '买'],
     meaning: { es: '¿Dónde se compra?', en: 'Where can I buy it?' },

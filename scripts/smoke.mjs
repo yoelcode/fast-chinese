@@ -45,7 +45,9 @@ mkdirSync(shots, { recursive: true });
 
 const server = await preview({ root, preview: { port: 4317, strictPort: false }, logLevel: 'silent' });
 const url = server.resolvedUrls.local[0];
-const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--mute-audio', `--lang=${lang}`] });
+// CI runners (GitHub Actions on Ubuntu) do not allow Chrome's sandbox.
+const sandbox = process.env.CI ? ['--no-sandbox'] : [];
+const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--mute-audio', `--lang=${lang}`, ...sandbox] });
 
 const problems = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -1735,7 +1735,7 @@ export const items: Item[] = [
   {
     id: 's-ditie-zhan-zai-nar',
     hanzi: '地铁站在哪儿？',
-    pinyin: 'dì tiě zhàn zài nǎ r',
+    pinyin: 'dì tiě zhàn zài nǎr',
     kind: 'sentence',
     tokens: ['地铁', '站', '在', '哪儿'],
     meaning: { es: '¿Dónde está la estación de metro?', en: 'Where is the subway station?' },
@@ -2015,7 +2015,7 @@ export const items: Item[] = [
   {
     id: 's-zher-anquan-ma',
     hanzi: '这儿安全吗？',
-    pinyin: 'zhè r ān quán ma',
+    pinyin: 'zhèr ān quán ma',
     kind: 'sentence',
     tokens: ['这儿', '安全', '吗'],
     meaning: { es: '¿Es seguro por aquí?', en: 'Is it safe here?' },
@@ -2104,7 +2104,7 @@ export const items: Item[] = [
   {
     id: 's-wo-liu-zai-zher',
     hanzi: '我留在这儿。',
-    pinyin: 'wǒ liú zài zhè r',
+    pinyin: 'wǒ liú zài zhèr',
     kind: 'sentence',
     tokens: ['我', '留', '在', '这儿'],
     meaning: { es: 'Me quedo aquí.', en: "I'll stay here." },
@@ -2224,7 +2224,7 @@ export const items: Item[] = [
   {
     id: 's-jiu-zai-zher-ting-ba',
     hanzi: '就在这儿停吧。',
-    pinyin: 'jiù zài zhè r tíng ba',
+    pinyin: 'jiù zài zhèr tíng ba',
     kind: 'sentence',
     tokens: ['就', '在', '这儿', '停', '吧'],
     meaning: { es: 'Pare aquí mismo.', en: 'Just stop here.' },
@@ -2344,7 +2344,7 @@ export const items: Item[] = [
   {
     id: 's-tamen-she-qu-nar-le',
     hanzi: '她们去哪儿了？',
-    pinyin: 'tā men qù nǎ r le',
+    pinyin: 'tā men qù nǎr le',
     kind: 'sentence',
     tokens: ['她们', '去', '哪儿', '了'],
     meaning: { es: '¿Adónde han ido ellas?', en: 'Where did they go?' },

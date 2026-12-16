@@ -36,6 +36,42 @@ export function syllables(pinyin: string): string[] {
   return pinyin.trim().split(/\s+/).filter(Boolean);
 }
 
+const isHan = (ch: string) => /\p{Script=Han}/u.test(ch);
+
+/** An erhua syllable: nǎr, zhèr, diǎnr (but not 儿 er itself). */
+export function isErhua(syllable: string): boolean {
+  return syllable.toLowerCase().endsWith('r') && stripTones(syllable) !== 'er';
+}
+
+/**
+ * The syllable of each Chinese character in `hanzi`, punctuation skipped.
+ * Pinyin has one syllable per character, except erhua: the 儿 of 哪儿 merges
+ * into the syllable before it (nǎr), so that 儿 gets an empty string.
+ */
+export function charSyllables(hanzi: string, pinyin: string): string[] {
+  const syls = syllables(pinyin);
+  const out: string[] = [];
+  let s = 0;
+  for (const ch of Array.from(hanzi).filter(isHan)) {
+    const prev = out[out.length - 1];
+    if (ch === '儿' && prev && isErhua(prev)) out.push('');
+    else out.push(syls[s++] ?? '');
+  }
+  return out;
+}
+
+/** True when the pinyin has exactly one syllable per character, counting erhua as one. */
+export function pinyinFits(hanzi: string, pinyin: string): boolean {
+  const per = charSyllables(hanzi, pinyin);
+  const used = per.filter(Boolean).length;
+  return used === syllables(pinyin).length && per.every((syl, i) => syl !== '' || (i > 0 && isErhua(per[i - 1])));
+}
+
+/** A syllable without its erhua r: nǎr → nǎ. Other syllables are returned unchanged. */
+export function withoutErhua(syllable: string): string {
+  return isErhua(syllable) ? syllable.slice(0, -1) : syllable;
+}
+
 /**
  * One neutral-tone syllable: 吗 ma, 了 le, 的 de. Speech voices read such a
  * character alone in a citation tone (地 as dì, 着 as zháo), so it is never

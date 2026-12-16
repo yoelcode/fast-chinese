@@ -7,7 +7,7 @@
 import { essentialItems, getItem, getLesson, hanziChars, items, itemsUpTo, lessonItems, type Item, type Lesson, type Tip, type Unit } from '../content';
 import type { Dialogue } from '../content/types';
 import { exampleFor, isBareParticle } from './essentials';
-import { syllables, toneOf } from './pinyin';
+import { charSyllables, syllables, toneOf, withoutErhua } from './pinyin';
 import type { Card } from './srs';
 
 /**
@@ -143,11 +143,14 @@ function buildTiles(item: Item, pool: Item[], rng: Rng): string[] {
 
 function writeStep(char: string, pool: Item[]): Step | null {
   // Find the item (and syllable) the character belongs to, shortest item first.
-  const owners = pool.filter((i) => hanziChars(i.hanzi).includes(char)).sort((a, b) => a.hanzi.length - b.hanzi.length);
+  // An erhua 儿 (哪儿 nǎr) has no syllable of its own, so such an item cannot own it.
+  const syllableOf = (i: Item) => charSyllables(i.hanzi, i.pinyin)[hanziChars(i.hanzi).indexOf(char)] ?? '';
+  const owners = pool
+    .filter((i) => hanziChars(i.hanzi).includes(char) && syllableOf(i) !== '')
+    .sort((a, b) => a.hanzi.length - b.hanzi.length);
   const owner = owners[0];
   if (!owner) return null;
-  const idx = hanziChars(owner.hanzi).indexOf(char);
-  return { key: key('write'), kind: 'write', item: owner, char, pinyin: syllables(owner.pinyin)[idx] ?? '' };
+  return { key: key('write'), kind: 'write', item: owner, char, pinyin: withoutErhua(syllableOf(owner)) };
 }
 
 /** Alternates the elements of several lists so exercise types are mixed. */

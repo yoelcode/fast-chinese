@@ -5,16 +5,17 @@
  * as the dictionary.
  */
 import { hanziChars, items } from '../content';
-import { stripTones, syllables } from './pinyin';
+import { charSyllables, stripTones, withoutErhua } from './pinyin';
 
 const readings = new Map<string, Set<string>>();
 for (const item of items) {
   const chars = hanziChars(item.hanzi);
-  const syls = syllables(item.pinyin);
+  const syls = charSyllables(item.hanzi, item.pinyin);
   chars.forEach((ch, i) => {
     if (!syls[i]) return;
     if (!readings.has(ch)) readings.set(ch, new Set());
     readings.get(ch)!.add(stripTones(syls[i]));
+    readings.get(ch)!.add(stripTones(withoutErhua(syls[i])));
   });
 }
 

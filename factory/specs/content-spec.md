@@ -29,7 +29,7 @@ A lesson is 4 to 8 new words plus 2 to 4 sentences, finishable in about five min
 
 Rules:
 
-- **[test]** One pinyin syllable per character. Write `bà ba`, not `bàba`.
+- **[test]** One pinyin syllable per character. Write `bà ba`, not `bàba`. The one exception is erhua: 儿 merges into the syllable before it, as standard pinyin writes it. Write 哪儿 `nǎr`, 一会儿 `yí huìr`, 点儿 `diǎnr`. Never write `nǎ r`. 儿 as its own syllable keeps it: 儿子 `ér zi`, 女儿 `nǚ ér`.
 - **Tone marks, never tone numbers.** Neutral tone has no mark. Proper nouns are capitalised (`Zhōng guó`).
 - **Tone changes.** Write 不 as `bú` before a fourth tone and 一 with its changed tone in sentences, because that is what the learner hears. Third-tone sandhi (你好) keeps the dictionary tones and is explained in a tip instead.
 - **Meanings are short.** One or two words, the commonest sense first. A learner sees them on a button.

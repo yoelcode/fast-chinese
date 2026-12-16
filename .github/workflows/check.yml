@@ -1,0 +1,41 @@
+name: check
+
+# The definition of done (CLAUDE.md): typecheck, unit tests with the content
+# gate, production build and the smoke test in a real browser, on every push.
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lang: es
+            scheme: light
+          - lang: en
+            scheme: dark
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+        env:
+          SMOKE_LANG: ${{ matrix.lang }}
+          SMOKE_SCHEME: ${{ matrix.scheme }}
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ matrix.lang }}-${{ matrix.scheme }}
+          path: .smoke/
+          if-no-files-found: ignore
+          retention-days: 7

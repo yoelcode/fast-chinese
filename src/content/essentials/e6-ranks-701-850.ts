@@ -101,7 +101,7 @@ export const items: Item[] = [
   {
     id: 'dianr',
     hanzi: '点儿',
-    pinyin: 'diǎn r',
+    pinyin: 'diǎnr',
     kind: 'word',
     meaning: { es: 'un poco (más)', en: 'a bit (more)' },
     note: {
@@ -112,7 +112,7 @@ export const items: Item[] = [
   {
     id: 's-ni-kuai-dianr',
     hanzi: '你快点儿！',
-    pinyin: 'nǐ kuài diǎn r',
+    pinyin: 'nǐ kuài diǎnr',
     kind: 'sentence',
     tokens: ['你', '快', '点儿'],
     meaning: { es: '¡Date prisa!', en: 'Hurry up!' },
@@ -172,7 +172,7 @@ export const items: Item[] = [
   {
     id: 's-ni-zai-nar-shang-daxue',
     hanzi: '你在哪儿上大学？',
-    pinyin: 'nǐ zài nǎ r shàng dà xué',
+    pinyin: 'nǐ zài nǎr shàng dà xué',
     kind: 'sentence',
     tokens: ['你', '在', '哪儿', '上', '大学'],
     meaning: { es: '¿En qué universidad estudias?', en: 'Where do you go to college?' },
@@ -452,7 +452,7 @@ export const items: Item[] = [
   {
     id: 's-xiao-dianr-sheng',
     hanzi: '小点儿声！',
-    pinyin: 'xiǎo diǎn r shēng',
+    pinyin: 'xiǎo diǎnr shēng',
     kind: 'sentence',
     tokens: ['小', '点儿', '声'],
     meaning: { es: '¡Baja la voz!', en: 'Keep your voice down!' },
@@ -792,7 +792,7 @@ export const items: Item[] = [
   {
     id: 's-lengjing-dianr',
     hanzi: '冷静点儿！',
-    pinyin: 'lěng jìng diǎn r',
+    pinyin: 'lěng jìng diǎnr',
     kind: 'sentence',
     tokens: ['冷静', '点儿'],
     meaning: { es: '¡Tranquilízate!', en: 'Calm down!' },
@@ -1478,7 +1478,7 @@ export const items: Item[] = [
   {
     id: 's-ni-ba-qian-cang-nar-le',
     hanzi: '你把钱藏哪儿了？',
-    pinyin: 'nǐ bǎ qián cáng nǎ r le',
+    pinyin: 'nǐ bǎ qián cáng nǎr le',
     kind: 'sentence',
     tokens: ['你', '把', '钱', '藏', '哪儿', '了'],
     meaning: { es: '¿Dónde has escondido el dinero?', en: 'Where did you hide the money?' },
@@ -2156,7 +2156,7 @@ export const items: Item[] = [
   {
     id: 's-an-yixia-zher',
     hanzi: '按一下这儿。',
-    pinyin: 'àn yí xià zhè r',
+    pinyin: 'àn yí xià zhèr',
     kind: 'sentence',
     tokens: ['按', '一下', '这儿'],
     meaning: { es: 'Pulsa aquí.', en: 'Press here.' },

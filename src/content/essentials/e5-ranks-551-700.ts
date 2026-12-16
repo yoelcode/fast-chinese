@@ -85,7 +85,7 @@ export const items: Item[] = [
   {
     id: 's-jichang-li-zher-yuan-ma',
     hanzi: '机场离这儿远吗？',
-    pinyin: 'jī chǎng lí zhè r yuǎn ma',
+    pinyin: 'jī chǎng lí zhèr yuǎn ma',
     kind: 'sentence',
     tokens: ['机场', '离', '这儿', '远', '吗'],
     meaning: { es: '¿El aeropuerto está lejos de aquí?', en: 'Is the airport far from here?' },
@@ -445,7 +445,7 @@ export const items: Item[] = [
   {
     id: 's-nan-cesuo-zai-nar',
     hanzi: '男厕所在哪儿？',
-    pinyin: 'nán cè suǒ zài nǎ r',
+    pinyin: 'nán cè suǒ zài nǎr',
     kind: 'sentence',
     tokens: ['男', '厕所', '在', '哪儿'],
     meaning: { es: '¿Dónde está el baño de hombres?', en: "Where's the men's room?" },
@@ -985,7 +985,7 @@ export const items: Item[] = [
   {
     id: 's-zuowan-ni-qu-nar-le',
     hanzi: '昨晚你去哪儿了？',
-    pinyin: 'zuó wǎn nǐ qù nǎ r le',
+    pinyin: 'zuó wǎn nǐ qù nǎr le',
     kind: 'sentence',
     tokens: ['昨晚', '你', '去', '哪儿', '了'],
     meaning: { es: '¿Adónde fuiste anoche?', en: 'Where did you go last night?' },
@@ -1005,7 +1005,7 @@ export const items: Item[] = [
   {
     id: 's-yiyuan-zai-nar',
     hanzi: '医院在哪儿？',
-    pinyin: 'yī yuàn zài nǎ r',
+    pinyin: 'yī yuàn zài nǎr',
     kind: 'sentence',
     tokens: ['医院', '在', '哪儿'],
     meaning: { es: '¿Dónde está el hospital?', en: "Where's the hospital?" },

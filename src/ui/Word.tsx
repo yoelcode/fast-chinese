@@ -1,4 +1,4 @@
-import { syllables, toneOf } from '../engine/pinyin';
+import { charSyllables, syllables, toneOf } from '../engine/pinyin';
 
 const isHan = (ch: string) => /\p{Script=Han}/u.test(ch);
 
@@ -12,7 +12,8 @@ interface WordProps {
 
 /** Chinese text with tone-coloured pinyin above each character. */
 export function Word({ hanzi, pinyin, size = 'md', bare = false }: WordProps) {
-  const syls = pinyin ? syllables(pinyin) : [];
+  // One syllable per character; the 儿 of an erhua word (哪儿 nǎr) shows none.
+  const syls = pinyin ? charSyllables(hanzi, pinyin) : [];
   let s = 0;
   return (
     <span className={`word word-${size}`} lang="zh-Hans">
@@ -22,7 +23,7 @@ export function Word({ hanzi, pinyin, size = 'md', bare = false }: WordProps) {
           <span className="word-cell" key={i}>
             {!bare && pinyin && (
               <span className={`word-py tone-${syl ? toneOf(syl) : 5}`} lang="zh-Latn">
-                {syl ?? ' '}
+                {syl || ' '}
               </span>
             )}
             <span className="word-zh">{ch}</span>

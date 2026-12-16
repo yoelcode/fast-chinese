@@ -829,7 +829,7 @@ export const items: Item[] = [
   {
     id: 's-wo-neng-zuo-zher-ma',
     hanzi: '我能坐这儿吗？',
-    pinyin: 'wǒ néng zuò zhè r ma',
+    pinyin: 'wǒ néng zuò zhèr ma',
     kind: 'sentence',
     tokens: ['我', '能', '坐', '这儿', '吗'],
     meaning: { es: '¿Puedo sentarme aquí?', en: 'Can I sit here?' },
@@ -853,7 +853,7 @@ export const items: Item[] = [
   {
     id: 's-tamen-zai-nar',
     hanzi: '他们在哪儿？',
-    pinyin: 'tā men zài nǎ r',
+    pinyin: 'tā men zài nǎr',
     kind: 'sentence',
     tokens: ['他们', '在', '哪儿'],
     meaning: { es: '¿Dónde están?', en: 'Where are they?' },
@@ -973,7 +973,7 @@ export const items: Item[] = [
   {
     id: 's-ta-zai-nar-zuozhe',
     hanzi: '他在那儿坐着。',
-    pinyin: 'tā zài nà r zuò zhe',
+    pinyin: 'tā zài nàr zuò zhe',
     kind: 'sentence',
     tokens: ['他', '在', '那儿', '坐', '着'],
     meaning: { es: 'Está sentado allí.', en: "He's sitting over there." },
@@ -1165,7 +1165,7 @@ export const items: Item[] = [
   {
     id: 's-wo-zai-zher-xia',
     hanzi: '我在这儿下。',
-    pinyin: 'wǒ zài zhè r xià',
+    pinyin: 'wǒ zài zhèr xià',
     kind: 'sentence',
     tokens: ['我', '在', '这儿', '下'],
     meaning: { es: 'Me bajo aquí.', en: "I'll get off here." },
@@ -1229,7 +1229,7 @@ export const items: Item[] = [
   {
     id: 's-ni-cong-nar-lai',
     hanzi: '你从哪儿来？',
-    pinyin: 'nǐ cóng nǎ r lái',
+    pinyin: 'nǐ cóng nǎr lái',
     kind: 'sentence',
     tokens: ['你', '从', '哪儿', '来'],
     meaning: { es: '¿De dónde eres?', en: 'Where are you from?' },

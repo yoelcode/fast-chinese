@@ -1,5 +1,5 @@
 import { itemForToken, isPunctuation, type Item, type ReadingLine } from '../content';
-import { syllables, toneOf } from './pinyin';
+import { charSyllables, syllables, toneOf } from './pinyin';
 
 export interface ReadingToken {
   text: string;
@@ -34,11 +34,12 @@ export function resolveLine(line: ReadingLine): ReadingToken[] {
  */
 export function sentenceTokenPinyin(item: Item): Map<string, string> {
   const out = new Map<string, string>();
-  const syls = syllables(item.pinyin);
+  const tokens = item.tokens ?? [];
+  const syls = charSyllables(tokens.join(''), item.pinyin);
   let at = 0;
-  for (const token of item.tokens ?? []) {
+  for (const token of tokens) {
     const n = [...token].length;
-    if (!out.has(token)) out.set(token, syls.slice(at, at + n).join(' '));
+    if (!out.has(token)) out.set(token, syls.slice(at, at + n).filter(Boolean).join(' '));
     at += n;
   }
   return out;

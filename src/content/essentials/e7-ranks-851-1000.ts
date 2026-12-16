@@ -750,7 +750,7 @@ export const items: Item[] = [
   {
     id: 'shir',
     hanzi: '事儿',
-    pinyin: 'shì r',
+    pinyin: 'shìr',
     kind: 'word',
     meaning: { es: 'asunto (con 儿, del norte)', en: 'matter (with 儿, northern)' },
     note: {
@@ -761,7 +761,7 @@ export const items: Item[] = [
   {
     id: 's-zhe-shir-bu-guai-ni',
     hanzi: '这事儿不怪你。',
-    pinyin: 'zhè shì r bú guài nǐ',
+    pinyin: 'zhè shìr bú guài nǐ',
     kind: 'sentence',
     tokens: ['这', '事儿', '不', '怪', '你'],
     meaning: { es: 'Esto no es culpa tuya.', en: 'This isn\'t your fault.' },
@@ -1221,7 +1221,7 @@ export const items: Item[] = [
   {
     id: 's-women-zai-nar-jianmian',
     hanzi: '我们在哪儿见面？',
-    pinyin: 'wǒ men zài nǎ r jiàn miàn',
+    pinyin: 'wǒ men zài nǎr jiàn miàn',
     kind: 'sentence',
     tokens: ['我们', '在', '哪儿', '见面'],
     meaning: { es: '¿Dónde quedamos?', en: 'Where shall we meet?' },
@@ -1241,7 +1241,7 @@ export const items: Item[] = [
   {
     id: 's-wo-jingchang-lai-zher',
     hanzi: '我经常来这儿。',
-    pinyin: 'wǒ jīng cháng lái zhè r',
+    pinyin: 'wǒ jīng cháng lái zhèr',
     kind: 'sentence',
     tokens: ['我', '经常', '来', '这儿'],
     meaning: { es: 'Vengo mucho por aquí.', en: 'I come here a lot.' },
@@ -1330,7 +1330,7 @@ export const items: Item[] = [
   {
     id: 'yihuir',
     hanzi: '一会儿',
-    pinyin: 'yí huì r',
+    pinyin: 'yí huìr',
     kind: 'word',
     meaning: { es: 'un rato', en: 'a little while' },
     note: {
@@ -1341,7 +1341,7 @@ export const items: Item[] = [
   {
     id: 's-wo-yihuir-jiu-lai',
     hanzi: '我一会儿就来。',
-    pinyin: 'wǒ yí huì r jiù lái',
+    pinyin: 'wǒ yí huìr jiù lái',
     kind: 'sentence',
     tokens: ['我', '一会儿', '就', '来'],
     meaning: { es: 'Enseguida voy.', en: "I'll be there in a minute." },
@@ -1802,7 +1802,7 @@ export const items: Item[] = [
   {
     id: 's-zher-shou-meiyuan-ma',
     hanzi: '这儿收美元吗？',
-    pinyin: 'zhè r shōu měi yuán ma',
+    pinyin: 'zhèr shōu měi yuán ma',
     kind: 'sentence',
     tokens: ['这儿', '收', '美元', '吗'],
     meaning: { es: '¿Aquí aceptan dólares?', en: 'Do you take dollars here?' },

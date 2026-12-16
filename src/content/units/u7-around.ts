@@ -4,9 +4,9 @@ import type { Item, L10n, Lesson, Reading, ReadingLine, Unit } from '../types';
  * Unit 7: Getting around (factory/work-orders/WO-011-unit-7-getting-around.md).
  * Lessons, in order: l-where, l-directions, l-transport.
  * Reuses only words from units 1–6 plus its own.
- * Erhua words (哪儿, 这儿, 那儿) carry one pinyin syllable per character, with 儿
- * written as a toneless "r": 'nǎ r'. Word cards show "r" above 儿; flat pinyin
- * (the Review show card) prints "nǎ r" as written.
+ * Erhua words (哪儿, 这儿, 那儿) are written as standard pinyin writes them, with
+ * 儿 merged into the syllable before it: 'nǎr'. Word cards show nǎr above 哪 and
+ * nothing above 儿 (see charSyllables in src/engine/pinyin.ts).
  */
 export const unit: Unit = {
   id: 'u7',
@@ -31,7 +31,7 @@ export const items: Item[] = [
   {
     id: 'nar-where',
     hanzi: '哪儿',
-    pinyin: 'nǎ r',
+    pinyin: 'nǎr',
     kind: 'word',
     meaning: { es: '¿dónde?', en: 'where?' },
     note: {
@@ -42,7 +42,7 @@ export const items: Item[] = [
   {
     id: 'zher',
     hanzi: '这儿',
-    pinyin: 'zhè r',
+    pinyin: 'zhèr',
     kind: 'word',
     meaning: { es: 'aquí', en: 'here' },
     note: {
@@ -53,7 +53,7 @@ export const items: Item[] = [
   {
     id: 'nar-there',
     hanzi: '那儿',
-    pinyin: 'nà r',
+    pinyin: 'nàr',
     kind: 'word',
     meaning: { es: 'allí', en: 'there' },
     note: {
@@ -108,7 +108,7 @@ export const items: Item[] = [
   {
     id: 's-cesuo-zai-nar',
     hanzi: '厕所在哪儿？',
-    pinyin: 'cè suǒ zài nǎ r',
+    pinyin: 'cè suǒ zài nǎr',
     kind: 'sentence',
     tokens: ['厕所', '在', '哪儿'],
     meaning: { es: '¿Dónde está el baño?', en: 'Where is the restroom?' },
@@ -116,7 +116,7 @@ export const items: Item[] = [
   {
     id: 's-jiudian-zai-nar',
     hanzi: '酒店在那儿。',
-    pinyin: 'jiǔ diàn zài nà r',
+    pinyin: 'jiǔ diàn zài nàr',
     kind: 'sentence',
     tokens: ['酒店', '在', '那儿'],
     meaning: { es: 'El hotel está allí.', en: 'The hotel is over there.' },
@@ -376,7 +376,7 @@ export const items: Item[] = [
   {
     id: 's-huochezhan-zai-nar',
     hanzi: '火车站在哪儿？',
-    pinyin: 'huǒ chē zhàn zài nǎ r',
+    pinyin: 'huǒ chē zhàn zài nǎr',
     kind: 'sentence',
     tokens: ['火车站', '在', '哪儿'],
     meaning: { es: '¿Dónde está la estación de tren?', en: 'Where is the train station?' },
@@ -397,8 +397,8 @@ export const lessons: Lesson[] = [
           en: 'English uses "is" both for what something is and for where it is. Chinese splits them: **是** for what it is (我是西班牙人), **在** for **where it is**: 酒店**在**那儿 = the hotel is over there.\n\nThe question keeps the word order: **哪儿** sits where the answer would go. 厕所在哪儿？ is, word for word, "restroom is-at where?".',
         },
         examples: [
-          { hanzi: '厕所在哪儿？', pinyin: 'cè suǒ zài nǎ r', meaning: { es: '¿Dónde está el baño?', en: 'Where is the restroom?' } },
-          { hanzi: '厕所在这儿。', pinyin: 'cè suǒ zài zhè r', meaning: { es: 'El baño está aquí.', en: 'The restroom is here.' } },
+          { hanzi: '厕所在哪儿？', pinyin: 'cè suǒ zài nǎr', meaning: { es: '¿Dónde está el baño?', en: 'Where is the restroom?' } },
+          { hanzi: '厕所在这儿。', pinyin: 'cè suǒ zài zhèr', meaning: { es: 'El baño está aquí.', en: 'The restroom is here.' } },
           { hanzi: '我是西班牙人。', pinyin: 'wǒ shì Xī bān yá rén', meaning: { es: 'Soy español. (ser: 是)', en: "I'm Spanish. (what: 是)" } },
         ],
       },

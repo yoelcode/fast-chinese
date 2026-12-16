@@ -4,7 +4,7 @@ import { strings } from '../i18n/ui';
 import { essentialEntries, isBareParticle, LEARN_BATCH, spokenText } from './essentials';
 import { buildEssentials, buildLesson, buildReview, buildUnitTest, isGraded, pickOptions, UNIT_TEST_WORDS, type Step } from './exercises';
 import { lineText, resolveLine, sentenceTokenPinyin } from './reading';
-import { checkPinyin, isNeutralSyllable, stripTones, syllables, toneOf, withTone } from './pinyin';
+import { charSyllables, checkPinyin, isNeutralSyllable, pinyinFits, stripTones, syllables, toneOf, withTone, withoutErhua } from './pinyin';
 import { matchesSpeech, numberToHanzi } from './speechMatch';
 import { DAY, dueCards, newCard, review, strength } from './srs';
 
@@ -417,5 +417,33 @@ describe('unit test', () => {
     }
     expect(steps.some((s) => s.kind === 'build')).toBe(true);
     expect(steps.every(isGraded)).toBe(true);
+  });
+});
+
+describe('erhua', () => {
+  it('merges 儿 into the syllable before it, one syllable per character otherwise', () => {
+    expect(charSyllables('哪儿', 'nǎr')).toEqual(['nǎr', '']);
+    expect(charSyllables('厕所在哪儿？', 'cè suǒ zài nǎr')).toEqual(['cè', 'suǒ', 'zài', 'nǎr', '']);
+    expect(charSyllables('儿子', 'ér zi')).toEqual(['ér', 'zi']);
+    expect(charSyllables('女儿', 'nǚ ér')).toEqual(['nǚ', 'ér']);
+  });
+
+  it('checks that pinyin fits its characters', () => {
+    expect(pinyinFits('一会儿', 'yí huìr')).toBe(true);
+    expect(pinyinFits('儿子', 'ér zi')).toBe(true);
+    expect(pinyinFits('哪儿', 'nǎ')).toBe(false);
+    expect(pinyinFits('你好', 'nǐ hǎo ma')).toBe(false);
+  });
+
+  it('gives the bare syllable without its r', () => {
+    expect(withoutErhua('nǎr')).toBe('nǎ');
+    expect(withoutErhua('èr')).toBe('èr');
+    expect(toneOf('zhèr')).toBe(4);
+  });
+
+  it('slices erhua tokens out of a sentence and hears 哪儿 as 哪儿', () => {
+    const sentence = items.find((i) => i.kind === 'sentence' && i.tokens?.includes('哪儿'))!;
+    expect(sentenceTokenPinyin(sentence).get('哪儿')).toBe('nǎr');
+    expect(matchesSpeech(sentence.hanzi, [sentence.hanzi.replace(/[。？！，]/g, '')])).toBe(true);
   });
 });

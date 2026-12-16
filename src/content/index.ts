@@ -8,6 +8,7 @@ import * as u6 from './units/u6-time';
 import * as u7 from './units/u7-around';
 import { history } from './history';
 import { readings as firstReadings } from './readings';
+import { charSyllables, withoutErhua } from '../engine/pinyin';
 
 export type {
   HistoryCard,
@@ -86,9 +87,10 @@ export function hanziChars(text: string): string[] {
 
 const charReadings = new Map<string, string>();
 for (const item of items) {
-  const syls = item.pinyin.trim().split(/\s+/);
+  const syls = charSyllables(item.hanzi, item.pinyin);
   hanziChars(item.hanzi).forEach((ch, i) => {
-    if (syls[i] && !charReadings.has(ch)) charReadings.set(ch, syls[i]);
+    // The 哪 of 哪儿 nǎr reads nǎ on its own; an erhua 儿 has no syllable.
+    if (syls[i] && !charReadings.has(ch)) charReadings.set(ch, withoutErhua(syls[i]));
   });
 }
 
