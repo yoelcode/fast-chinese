@@ -97,7 +97,7 @@ describe('coverage', () => {
 describe('tiers', () => {
   const list: EssentialEntry[] = ['甲', '乙', '丙'].map((h) => ({ word: word(h), example: firstSentence }));
 
-  it('are the top 25, 50, 100 and 200, then the whole list', () => {
+  it('are the top 25, 50, 100, 200 and 500, then the whole list', () => {
     const entries = essentialEntries();
     const result = tiers(entries, new Set(), real);
     expect(result.map((t) => t.size)).toEqual([...TIER_SIZES.filter((n) => n < entries.length), entries.length]);

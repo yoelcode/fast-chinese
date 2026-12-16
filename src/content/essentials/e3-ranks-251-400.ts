@@ -1,7 +1,7 @@
 import type { Essential, Item } from '../types';
 
 /**
- * Essentials, SUBTLEX-CH frequency ranks 251 and beyond: the most frequent words of spoken Mandarin,
+ * Essentials, SUBTLEX-CH frequency ranks 251–400: the most frequent words of spoken Mandarin,
  * in frequency order (factory/work-orders/WO-014-essentials-word-list.md).
  * `items` holds only the words and example sentences the course does not
  * already define; entries may point at course items and course sentences by id.
@@ -2732,10 +2732,4 @@ export const essentials: Essential[] = [
   { word: 'huanying', example: 's-huanying-lai-zhongguo' }, // 398 欢迎 · 欢迎来中国！
   { word: 'gan-dare', example: 's-wo-bu-gan' }, // 399 敢 · 我不敢。
   { word: 'xiongdi', example: 's-women-shi-hao-xiongdi' }, // 400 兄弟 · 我们是好兄弟。
-  { word: 'mang', example: 's-jintian-wo-hen-mang' }, // 413 忙 · 今天我很忙。
-  { word: 'bei-cup', example: 's-lai-liang-bei-pijiu' }, // 445 杯 · 来两杯啤酒。
-  { word: 'dong', example: 's-wo-bu-dong' }, // 485 懂 · 我不懂。
-  { word: 'yuan-far', example: 's-jiudian-yuan-ma' }, // 508 远 · 酒店远吗？
-  { word: 'wang-toward', example: 's-wang-zuo-zou' }, // 556 往 · 往左走。
-  { word: 'n5', example: 's-jintian-xingqi-wu' }, // 563 五 · 今天星期五。
 ];

@@ -84,26 +84,28 @@ export function modeFor(item: Item, mode: ChooseMode): ChooseMode {
 }
 
 /** True when `other` would be an unfair wrong option for `target`. */
-function clashes(target: Item, other: Item, mode: ChooseMode): boolean {
+function clashes(target: Item, other: Item): boolean {
   if (other.id === target.id || other.hanzi === target.hanzi) return true;
   if (other.meaning.es === target.meaning.es || other.meaning.en === target.meaning.en) return true;
-  // Homophones (他 / 她) cannot be told apart by ear.
-  if (isListenMode(mode) && other.pinyin.toLowerCase() === target.pinyin.toLowerCase()) return true;
+  // Homophones never sit side by side: 他 / 她 cannot be told apart by ear, and
+  // variant spellings of one word (呆 / 待, both dāi "to stay") would both be right.
+  if (other.pinyin.toLowerCase() === target.pinyin.toLowerCase()) return true;
   return false;
 }
 
 /**
  * Picks wrong options. Items from the same lesson come first (they are the
  * most confusable, which is what makes recall effortful), then earlier ones.
+ * The same rules hold in every mode, so `_mode` is kept only for the callers.
  */
-export function pickOptions(target: Item, near: Item[], far: Item[], mode: ChooseMode, rng: Rng, count = 3): Item[] {
+export function pickOptions(target: Item, near: Item[], far: Item[], _mode: ChooseMode, rng: Rng, count = 3): Item[] {
   const chosen: Item[] = [];
   const take = (candidates: Item[], sameKind: boolean) => {
     for (const c of shuffle(candidates, rng)) {
       if (chosen.length >= count) return;
       if (sameKind && c.kind !== target.kind) continue;
-      if (clashes(target, c, mode)) continue;
-      if (chosen.some((x) => x.id === c.id || clashes(x, c, mode))) continue;
+      if (clashes(target, c)) continue;
+      if (chosen.some((x) => x.id === c.id || clashes(x, c))) continue;
       chosen.push(c);
     }
   };
@@ -122,12 +124,18 @@ function isSingleToned(item: Item): boolean {
 function buildTiles(item: Item, pool: Item[], rng: Rng): string[] {
   const tokens = item.tokens ?? [];
   const vocabulary = new Set<string>();
+  const readings = new Map<string, string>();
   for (const p of pool) {
-    if (p.kind === 'word') vocabulary.add(p.hanzi);
+    if (p.kind === 'word') {
+      vocabulary.add(p.hanzi);
+      if (!readings.has(p.hanzi)) readings.set(p.hanzi, p.pinyin.toLowerCase());
+    }
     for (const t of p.tokens ?? []) vocabulary.add(t);
   }
+  // A spare tile that sounds like a token could be a right answer too (呆 / 待, both dāi).
+  const tokenReadings = new Set(tokens.map((t) => readings.get(t)).filter((r) => r !== undefined));
   const extras = shuffle(
-    [...vocabulary].filter((w) => !tokens.includes(w) && w.length <= 3),
+    [...vocabulary].filter((w) => !tokens.includes(w) && w.length <= 3 && !tokenReadings.has(readings.get(w) ?? '')),
     rng,
   ).slice(0, tokens.length <= 2 ? 2 : 3);
   return shuffle([...tokens, ...extras], rng);

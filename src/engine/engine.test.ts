@@ -196,12 +196,14 @@ describe('exercise generator', () => {
     }
   });
 
-  it('never offers a homophone as a wrong answer by ear', () => {
+  it('never offers a homophone as a wrong answer, by ear or by eye', () => {
     const he = getItem('ta-he');
     const she = getItem('ta-she');
-    for (let seed = 0; seed < 30; seed++) {
-      const options = pickOptions(he, items, [], 'listen-hanzi', seeded(seed));
-      expect(options).not.toContain(she);
+    for (const mode of ['listen-hanzi', 'read', 'recall'] as const) {
+      for (let seed = 0; seed < 30; seed++) {
+        const options = pickOptions(he, items, [], mode, seeded(seed));
+        expect(options).not.toContain(she);
+      }
     }
   });
 

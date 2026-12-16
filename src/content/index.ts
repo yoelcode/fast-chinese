@@ -193,7 +193,11 @@ export function loadEssentials(): Promise<void> {
     return Promise.all([
       import('./essentials/e1-ranks-1-100'),
       import('./essentials/e2-ranks-101-250'),
-      import('./essentials/e3-ranks-251-plus'),
+      import('./essentials/e3-ranks-251-400'),
+      import('./essentials/e4-ranks-401-550'),
+      import('./essentials/e5-ranks-551-700'),
+      import('./essentials/e6-ranks-701-850'),
+      import('./essentials/e7-ranks-851-1000'),
     ]).then(
       (modules) => {
         registerEssentials(modules);

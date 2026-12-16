@@ -137,7 +137,7 @@ export function frequencyPer(perMillion: number): { n: number; per: number } {
 
 // ── Tiers ───────────────────────────────────────────────────
 
-export const TIER_SIZES = [25, 50, 100, 200];
+export const TIER_SIZES = [25, 50, 100, 200, 500];
 
 export interface Tier {
   /** How many entries from the top of the list the tier holds. */
@@ -149,7 +149,7 @@ export interface Tier {
   share: number;
 }
 
-/** The first 25, 50, 100 and 200 entries, then the whole list. */
+/** The first 25, 50, 100, 200 and 500 entries, then the whole list. */
 export function tiers(list: readonly EssentialEntry[], known: Set<string>, freq: FrequencyTable): Tier[] {
   const sizes = [...TIER_SIZES.filter((n) => n < list.length), list.length];
   return sizes.map((size, i) => {

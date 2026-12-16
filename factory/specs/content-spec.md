@@ -105,8 +105,12 @@ Short dialogues or stories in `src/content/readings.ts` that let the learner rea
 - **Moving a word into a lesson.** A lesson that later teaches an Essentials word moves the item into its unit file and keeps the id. An item lives in one place.
 - **Examples.**
   - 2 to 7 tokens, said by real people. The word is one of the tokens, split the way SUBTLEX-CH splits it.
+  - Check splits against the full SUBTLEX-CH list, not just the top 2000. When the word joins a neighbour into a listed word:
+    - a transparent combination (三点, 在家, 喝茶) is fine;
+    - a word with its own meaning (心跳 "heartbeat", 没事儿 "it's nothing", 十分 "very") is not, so the example changes.
   - Every token is a course word, an Essentials word or a top-2000 word.
-- **What stays out.** Profanity, film-only words (杀, 枪, 上帝) and segmentation fragments (么, 之) are left out. Each one is recorded with its reason in the work order that wrote the list.
+- **Homophones and variant spellings.** Two items with the same pinyin are never offered as each other's wrong answer, in any exercise mode. So variant spellings of one word (呆 / 待, both dāi) may both be listed.
+- **What stays out.** Profanity, film-only words (杀, 枪, 上帝), proper names (杰克) and segmentation fragments (么, 之) are left out. Each one is recorded with its reason in the work order that wrote the list.
 
 ## Self-check before handing to review
 

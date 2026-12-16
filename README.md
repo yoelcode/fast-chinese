@@ -28,10 +28,10 @@ Notes for testing:
 - **Profile → Testing → Unlock every lesson** opens the whole course without playing it in order.
 - Progress is stored on the device. Profile has export, import and erase.
 
-## What is in version 0.4
+## What is in version 0.5
 
 - **Course:** 20 lessons in 7 units: tones, pinyin for Spanish and English speakers, greetings, people and countries, numbers, pictographic characters, shopping, asking for help, yes/no answers, food, ordering, paying, today and tomorrow, telling the time, days and dates, asking where things are, directions, getting around by metro, taxi and plane
-- **Essentials:** the Pareto principle for vocabulary. In SUBTLEX-CH, a corpus of 33.5 million words of film and TV subtitles, the 100 most frequent words make up 56% of what is said. A separate mode in the Practice tab teaches the 383 most frequent useful words (71% of speech) in frequency order, five at a time, each with an example sentence. A coverage meter shows the share of spoken Chinese made of words you know, and grows after every session. Frequencies: Cai, Q. & Brysbaert, M. (2010), SUBTLEX-CH, freely available data from Ghent University
+- **Essentials:** the Pareto principle for vocabulary. In SUBTLEX-CH, a corpus of 33.5 million words of film and TV subtitles, the 100 most frequent words make up 56% of what is said. A separate mode in the Practice tab teaches the 869 most frequent useful words of the top 1000 (79% of speech) in frequency order, five at a time, each with an example sentence. A coverage meter shows the share of spoken Chinese made of words you know, and grows after every session. Frequencies: Cai, Q. & Brysbaert, M. (2010), SUBTLEX-CH, freely available data from Ghent University
 - **Exercises (10 types):** teaching cards, reading, listening, tone recognition, pair matching, sentence building, character writing with stroke order, speaking, typing the pinyin, mini dialogues
 - **Mini dialogues:** hear a short exchange between two people and pick the missing reply. The first exercise where meaning comes from context
 - **Graded readings:** one short story or dialogue per lesson, using only words already taught. Tap a word for its meaning, hear each line, hide the text to train the ear, then answer comprehension questions
