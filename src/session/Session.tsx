@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getLesson, getUnit, itemsUpTo, lessonOrder, type Item } from '../content';
-import { coverage, essentialEntries, exampleFor, frequencyIfLoaded, knownWords, practiceCards } from '../engine/essentials';
+import { coverage, essentialEntries, exampleFor, formatPercent, frequencyIfLoaded, knownWords, practiceCards, solidWords } from '../engine/essentials';
 import { buildEssentials, buildLesson, buildReview, buildUnitTest, isGraded, shuffle, UNIT_TEST_PASS, type Step } from '../engine/exercises';
 import { toneOf } from '../engine/pinyin';
 import { sfx } from '../engine/sfx';
@@ -47,10 +47,11 @@ export type SessionSource =
 
 export type SessionOutcome =
   | { type: 'lesson'; lessonId: string; accuracy: number; outcome: LessonOutcome }
-  | { type: 'review'; accuracy: number; outcome: ReviewOutcome }
+  /** `coverage`: the share of speech known well, before and after; null when it did not grow or could not be measured. */
+  | { type: 'review'; accuracy: number; outcome: ReviewOutcome; coverage: { before: number; after: number } | null }
   | { type: 'reading'; readingId: string; accuracy: number; outcome: ReadingOutcome }
   | { type: 'test'; unitId: string; accuracy: number; outcome: UnitTestOutcome }
-  /** `coverage` is null only if the frequency table never loaded. */
+  /** `coverage` counts words seen (new words are not known well yet); null only if the frequency table never loaded. */
   | { type: 'essentials'; accuracy: number; outcome: EssentialsOutcome; coverage: { before: number; after: number } | null };
 
 interface SessionProps {
@@ -136,7 +137,15 @@ export function Session({ source, onExit }: SessionProps) {
       setFinished({ type: 'essentials', accuracy, outcome, coverage: freq ? { before, after: share() } : null });
     } else {
       const results = [...itemResult.current].map(([id, correct]) => ({ id, correct }));
-      setFinished({ type: 'review', accuracy, outcome: completeReview(results) });
+      // A review is where words become known well, so it shows that coverage growing.
+      const freq = frequencyIfLoaded();
+      const share = () => (freq ? coverage(solidWords(getState().cards), freq) : 0);
+      const before = share();
+      const outcome = completeReview(results);
+      const after = share();
+      // Shown only when the rounded number moves: «0 % → 0 %» is no reward.
+      const grew = after > before && formatPercent(after, 'en') !== formatPercent(before, 'en');
+      setFinished({ type: 'review', accuracy, outcome, coverage: freq && grew ? { before, after } : null });
     }
   };
 

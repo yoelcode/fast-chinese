@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { essentialItems, findItem, getItem, getLesson, lessonOrder, type Item } from '../content';
-import { coverage, formatPercent, knownWords } from '../engine/essentials';
+import { coverage, formatPercent, knownWords, solidWords } from '../engine/essentials';
+import { CoverageBar } from '../ui/CoverageBar';
 import { stripTones } from '../engine/pinyin';
 import { primeSpeech } from '../engine/speech';
 import { DAY, dueCards, strength, type Card } from '../engine/srs';
@@ -79,8 +80,10 @@ function EssentialsCard({ onOpen }: { onOpen: () => void }) {
   const ready = useEssentials() === 'ready';
   // `ready` is a dependency on purpose: Essentials cards only resolve once their content has loaded.
   const known = useMemo(() => knownWords(cards), [cards, ready]);
+  const solid = useMemo(() => solidWords(cards), [cards, ready]);
   // Until the frequency table and the Essentials words arrive (a moment after start-up) the number is a dash.
-  const share = freq && ready ? coverage(known, freq) : null;
+  const share = freq && ready ? coverage(solid, freq) : null;
+  const seenShare = freq && ready ? coverage(known, freq) : null;
   return (
     <button type="button" className="card essentials-card" onClick={onOpen}>
       <span className="essentials-card-head">
@@ -91,16 +94,7 @@ function EssentialsCard({ onOpen }: { onOpen: () => void }) {
         <span className="essentials-card-num">{share === null ? '–' : formatPercent(share, lang)}</span>
         <IconChevron size={18} />
       </span>
-      <span
-        className="progress progress-thin"
-        role="progressbar"
-        aria-label={t('coverage')}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={share === null ? undefined : Math.round(share * 100)}
-      >
-        <span className="progress-fill" style={{ width: `${(share ?? 0) * 100}%` }} />
-      </span>
+      <CoverageBar solid={share} seen={seenShare} />
     </button>
   );
 }

@@ -177,8 +177,18 @@ export const strings = {
   essentialsSub: { es: 'Las palabras más usadas del chino hablado', en: 'The most used words in spoken Chinese' },
   coverage: { es: 'Cobertura', en: 'Coverage' },
   coverageLead: {
-    es: 'de lo que se dice en chino son palabras que ya conoces',
-    en: 'of spoken Chinese is words you already know',
+    es: 'de lo que se dice en chino son palabras que ya dominas',
+    en: 'of spoken Chinese is words you know well',
+  },
+  coverageSeen: {
+    es: 'Con las que ya has visto llegas al {p}. Una palabra pasa a dominada cuando la aciertas en un repaso, otro día.',
+    en: 'With the words you have seen, you reach {p}. A word counts as known well once you get it right in a review on a later day.',
+  },
+  coverageGainSeen: { es: 'Cobertura · vistas', en: 'Coverage · seen' },
+  coverageGainSolid: { es: 'Cobertura · dominadas', en: 'Coverage · known well' },
+  coverageInfoStages: {
+    es: 'La cifra grande cuenta solo las palabras que dominas: las que has acertado en un repaso al menos un día después de aprenderlas. La parte clara de la barra son las que ya has visto.',
+    en: 'The big number counts only the words you know well: the ones you got right in a review at least a day after learning them. The light part of the bar is the ones you have seen.',
   },
   coverageAbout: { es: '¿Qué mide esta cifra?', en: 'What does this number measure?' },
   coverageInfoWords: {
@@ -208,7 +218,8 @@ export const strings = {
   tierTop: { es: 'Las {n} más usadas', en: 'The top {n}' },
   tierAll: { es: 'Todas ({n})', en: 'All of them ({n})' },
   tierShare: { es: '{p} del habla', en: '{p} of speech' },
-  wordKnown: { es: 'ya la conoces', en: 'known' },
+  wordKnown: { es: 'ya la dominas', en: 'known well' },
+  wordSeen: { es: 'vista, por consolidar', en: 'seen, not consolidated yet' },
   wordUnknown: { es: 'por aprender', en: 'not learned yet' },
   wordRank: { es: 'Puesto {rank} · {n} de cada {per} palabras', en: 'Rank {rank} · {n} in every {per} words' },
   inASentence: { es: 'En una frase', en: 'In a sentence' },

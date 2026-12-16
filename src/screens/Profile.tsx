@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findItem, hanziChars, lessonOrder, type Lang } from '../content';
-import { coverage, formatPercent, knownWords } from '../engine/essentials';
+import { coverage, formatPercent, solidWords } from '../engine/essentials';
 import { strength } from '../engine/srs';
 import { canRecognize, hasChineseVoice, onVoicesChanged, speakChecked, speechInfo, type SpeakOutcome } from '../engine/speech';
 import { useT } from '../i18n/ui';
@@ -59,7 +59,7 @@ export function Profile() {
   const freq = useFrequency();
   const ready = useEssentials() === 'ready';
   // `ready` is a dependency on purpose: Essentials cards only resolve once their content has loaded.
-  const knownHanzi = useMemo(() => knownWords(state.cards), [state.cards, ready]);
+  const knownHanzi = useMemo(() => solidWords(state.cards), [state.cards, ready]);
   const file = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [message, setMessage] = useState<string | null>(null);

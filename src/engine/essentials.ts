@@ -8,7 +8,7 @@
  */
 import { essentialItems, essentials, essentialsReady, findItem, items, type Item, type Lang } from '../content';
 import { isNeutralSyllable } from './pinyin';
-import type { Card } from './srs';
+import { strength, type Card } from './srs';
 
 export interface FrequencyTable {
   /** 1-based rank of each word in the frequency list. */
@@ -98,13 +98,30 @@ export function spokenText(text: string): string {
 // ── Known words and coverage ────────────────────────────────
 
 /**
- * Hanzi of every word the learner knows. A card for any word item counts,
- * course or Essentials: 饺子 learned in a lesson is as known as 的.
+ * Hanzi of every word the learner has seen. A card for any word item counts,
+ * course or Essentials: 饺子 learned in a lesson is as seen as 的.
  */
 export function knownWords(cards: Record<string, Card>): Set<string> {
+  return wordsWith(cards, () => true);
+}
+
+/**
+ * Memory strength from which a word counts as consolidated: its card's
+ * interval has reached 3 days, which takes a right answer in a review on a
+ * later day than the one it was learned. A wrong answer drops it again.
+ */
+export const SOLID_STRENGTH = 2;
+
+/** Hanzi of every word the learner knows well: seen, and consolidated in review. */
+export function solidWords(cards: Record<string, Card>): Set<string> {
+  return wordsWith(cards, (card) => strength(card) >= SOLID_STRENGTH);
+}
+
+function wordsWith(cards: Record<string, Card>, keep: (card: Card) => boolean): Set<string> {
   const out = new Set<string>();
-  for (const id of Object.keys(cards)) {
-    const item = findItem(id);
+  for (const card of Object.values(cards)) {
+    if (!keep(card)) continue;
+    const item = findItem(card.id);
     if (item?.kind === 'word') out.add(item.hanzi);
   }
   return out;

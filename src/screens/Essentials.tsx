@@ -8,6 +8,7 @@ import {
   knownWords,
   nextToLearn,
   PRACTICE_MIN,
+  solidWords,
   tiers,
   type EssentialEntry,
   type FrequencyTable,
@@ -17,6 +18,7 @@ import { primeSpeech } from '../engine/speech';
 import { useT } from '../i18n/ui';
 import { useStore } from '../state/store';
 import { AudioButton } from '../ui/audio';
+import { CoverageBar } from '../ui/CoverageBar';
 import { useFrequency } from '../ui/frequency';
 import { IconClose, IconInfo } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
@@ -40,10 +42,13 @@ function EssentialsScreen({ freq, onExit, onLearn, onPractise }: EssentialsProps
   const { t, lang } = useT();
   const { cards } = useStore();
   const list = essentialEntries();
+  // Seen words decide what to teach next; words known well (consolidated in review) are what the meter counts.
   const known = useMemo(() => knownWords(cards), [cards]);
-  const share = coverage(known, freq);
-  const tierList = tiers(list, known, freq);
-  const [selected, setSelected] = useState(() => currentTier(tierList));
+  const solid = useMemo(() => solidWords(cards), [cards]);
+  const share = coverage(solid, freq);
+  const seenShare = coverage(known, freq);
+  const tierList = tiers(list, solid, freq);
+  const [selected, setSelected] = useState(() => currentTier(tiers(list, known, freq)));
   const [about, setAbout] = useState(false);
   const [open, setOpen] = useState<EssentialEntry | null>(null);
 
@@ -68,17 +73,8 @@ function EssentialsScreen({ freq, onExit, onLearn, onPractise }: EssentialsProps
         <section className="card review-hero coverage-hero">
           <span className="review-count">{formatPercent(share, lang)}</span>
           <span className="coverage-lead">{t('coverageLead')}</span>
-          <div
-            className="progress progress-thin coverage-bar"
-            role="progressbar"
-            aria-label={t('coverage')}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(share * 100)}
-            aria-valuetext={formatPercent(share, lang)}
-          >
-            <div className="progress-fill" style={{ width: `${share * 100}%` }} />
-          </div>
+          <CoverageBar solid={share} seen={seenShare} className="coverage-bar" />
+          {seenShare > share && <p className="hint coverage-seen">{t('coverageSeen', { p: formatPercent(seenShare, lang) })}</p>}
           {next.length > 0 ? (
             <button
               type="button"
@@ -133,14 +129,15 @@ function EssentialsScreen({ freq, onExit, onLearn, onPractise }: EssentialsProps
         </h2>
         <section className="card word-tiles">
           {list.slice(0, tier.size).map((e) => {
-            const isKnown = known.has(e.word.hanzi);
+            const stage = solid.has(e.word.hanzi) ? 'known' : known.has(e.word.hanzi) ? 'seen' : 'new';
+            const stageLabel = { known: t('wordKnown'), seen: t('wordSeen'), new: t('wordUnknown') }[stage];
             return (
               <button
                 key={e.word.id}
                 type="button"
-                className={`word-tile ${isKnown ? 'is-known' : ''}`}
+                className={`word-tile ${stage === 'new' ? '' : `is-${stage}`}`}
                 lang="zh-Hans"
-                aria-label={`${e.word.hanzi}, ${e.word.pinyin}, ${e.word.meaning[lang]} (${isKnown ? t('wordKnown') : t('wordUnknown')})`}
+                aria-label={`${e.word.hanzi}, ${e.word.pinyin}, ${e.word.meaning[lang]} (${stageLabel})`}
                 onClick={() => setOpen(e)}
               >
                 {e.word.hanzi}
@@ -154,6 +151,7 @@ function EssentialsScreen({ freq, onExit, onLearn, onPractise }: EssentialsProps
         <Sheet onClose={() => setAbout(false)} label={t('coverageAbout')}>
           <h2 className="sheet-title">{t('coverageAbout')}</h2>
           <p className="sheet-text">{t('coverageInfoWords')}</p>
+          <p className="sheet-text">{t('coverageInfoStages')}</p>
           <p className="sheet-text">{t('coverageInfoGoal')}</p>
           <p className="sheet-text">{t('coverageInfoLeftOut')}</p>
           <p className="hint">{t('coverageInfoSource')}</p>

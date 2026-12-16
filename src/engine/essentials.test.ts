@@ -8,6 +8,7 @@ import {
   formatPercent,
   frequencyPer,
   knownWords,
+  solidWords,
   LEARN_BATCH,
   makeFrequencyTable,
   nextToLearn,
@@ -16,7 +17,7 @@ import {
   tiers,
   type EssentialEntry,
 } from './essentials';
-import { newCard, type Card } from './srs';
+import { DAY, newCard, review, type Card } from './srs';
 
 await loadEssentials();
 
@@ -56,6 +57,19 @@ describe('known words', () => {
     const all = [...items, ...essentialItems].filter((i) => i.kind === 'word');
     const known = knownWords(cardsFor([firstWord.id]));
     for (const item of all.filter((i) => i.hanzi === firstWord.hanzi)) expect(known.has(item.hanzi)).toBe(true);
+  });
+});
+
+describe('words known well', () => {
+  it('need a right answer in a review on a later day, and drop again after a wrong one', () => {
+    const now = Date.now();
+    const learned = newCard(firstWord.id, now);
+    expect(solidWords({ [learned.id]: learned }).size).toBe(0);
+    const reviewed = review(learned, true, now + DAY);
+    expect([...solidWords({ [reviewed.id]: reviewed })]).toEqual([firstWord.hanzi]);
+    const missed = review(reviewed, false, now + 4 * DAY);
+    expect(solidWords({ [missed.id]: missed }).size).toBe(0);
+    expect(knownWords({ [missed.id]: missed }).has(firstWord.hanzi)).toBe(true);
   });
 });
 

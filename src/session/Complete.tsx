@@ -34,13 +34,13 @@ function useCountUp(from: number, to: number, ms = 1100, delay = 450): number {
   return value;
 }
 
-/** «Cobertura 38 % → 41 %»: the share of speech the learner now knows, counting up. */
-function CoverageGain({ before, after }: { before: number; after: number }) {
-  const { t, lang } = useT();
+/** «Cobertura 38 % → 41 %»: the share of speech the learner has now seen, or now knows well, counting up. */
+function CoverageGain({ before, after, label }: { before: number; after: number; label: string }) {
+  const { lang } = useT();
   const shown = useCountUp(before, after);
   return (
     <p className="coverage-gain">
-      <span className="eyebrow">{t('coverage')}</span>
+      <span className="eyebrow">{label}</span>
       <span className="sr-only">
         {formatPercent(before, lang)} → {formatPercent(after, lang)}
       </span>
@@ -82,7 +82,8 @@ export function Complete({ result, onDone }: CompleteProps) {
         </div>
         <h1 className="complete-title">{title}</h1>
 
-        {result.type === 'essentials' && result.coverage && <CoverageGain {...result.coverage} />}
+        {result.type === 'essentials' && result.coverage && <CoverageGain {...result.coverage} label={t('coverageGainSeen')} />}
+        {result.type === 'review' && result.coverage && <CoverageGain {...result.coverage} label={t('coverageGainSolid')} />}
 
         {stars > 0 && (
           <div className="stars stars-lg" aria-label={`${stars} / 3`}>

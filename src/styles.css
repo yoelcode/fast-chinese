@@ -1619,9 +1619,9 @@ button:disabled {
 .essentials-card-head { display: flex; align-items: center; gap: 12px; }
 .essentials-card-head > svg { color: var(--muted); flex: none; }
 .essentials-card-num { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.essentials-card .progress,
-.coverage-bar { display: block; align-self: stretch; }
-.essentials-card .progress-fill { display: block; }
+.coverage-progress { display: block; position: relative; align-self: stretch; }
+.coverage-progress .progress-fill { display: block; position: absolute; inset: 0 auto 0 0; }
+.coverage-progress .progress-fill-seen { opacity: 0.35; }
 
 .essentials .reader-head-title { padding-right: 0; }
 .essentials-body {
@@ -1634,6 +1634,7 @@ button:disabled {
 .coverage-hero .review-count { white-space: nowrap; }
 .coverage-lead { color: var(--ink-2); font-weight: 600; text-wrap: balance; max-width: 32ch; }
 .coverage-bar { margin: 6px 0 10px; }
+.coverage-seen { margin: -4px 0 6px; max-width: 34ch; text-wrap: balance; }
 .coverage-hero .btn-ghost { margin-top: -2px; }
 
 .tier-row { text-align: left; }
@@ -1658,6 +1659,7 @@ button:disabled {
   line-height: 1;
 }
 .word-tile.is-known { border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink); }
+.word-tile.is-seen { border: 1px solid var(--ink-2); background: var(--surface); color: var(--ink); }
 
 .essential-example {
   display: flex;
