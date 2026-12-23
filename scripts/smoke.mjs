@@ -50,6 +50,11 @@ const sandbox = process.env.CI ? ['--no-sandbox'] : [];
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--mute-audio', `--lang=${lang}`, ...sandbox] });
 
 const problems = [];
+/** What the learner was looking at when it crashed. */
+const screenText = async () => {
+  const page = (await browser.pages()).at(-1);
+  return page?.evaluate(() => document.body.innerText.slice(0, 300)).catch(() => 'unreadable');
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = false;
 
@@ -330,6 +335,7 @@ try {
 } catch (err) {
   failed = true;
   console.error('smoke: crashed —', err);
+  problems.push(`crashed: ${err?.message ?? err}`, `screen: ${await screenText()}`);
 } finally {
   await browser.close();
   await new Promise((r) => server.httpServer.close(r));
@@ -338,6 +344,8 @@ try {
 if (problems.length > 0 || failed) {
   console.error(`smoke: FAILED (${lang}, ${scheme})`);
   for (const p of [...new Set(problems)]) console.error('  - ' + p);
+  // On GitHub, also as annotations: they can be read without signing in, unlike the log.
+  if (process.env.GITHUB_ACTIONS) for (const p of [...new Set(problems)].slice(0, 9)) console.log(`::error title=smoke (${lang}, ${scheme})::${p.replaceAll('\n', ' ')}`);
   process.exit(1);
 }
 console.log(`smoke: OK (${lang}, ${scheme}) — screenshots in .smoke/`);
