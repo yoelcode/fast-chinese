@@ -69,7 +69,12 @@ try {
     if (m.type() === 'error') problems.push(`console: ${m.text()}`);
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
-  page.on('requestfailed', (r) => problems.push(`request failed: ${r.url()}`));
+  page.on('requestfailed', (r) => {
+    const reason = r.failure()?.errorText;
+    // Going on before a voice clip has loaded cancels it, as it should. Any other failure counts.
+    if (r.url().startsWith('blob:') && reason === 'net::ERR_ABORTED') return;
+    problems.push(`request failed (${reason}): ${r.url()}`);
+  });
   page.on('response', (r) => {
     if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`);
   });
