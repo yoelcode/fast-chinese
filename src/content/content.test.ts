@@ -184,6 +184,30 @@ describe('lesson dialogues', () => {
   });
 });
 
+describe('role-plays', () => {
+  const cases = lessons.flatMap((l) => (l.rolePlay ? [[l.id, l, l.rolePlay] as const] : []));
+
+  it.runIf(cases.length > 0).each(cases)('%s is a conversation of known lines', (_name, lesson, play) => {
+    const known = new Map(itemsUpTo(lesson.id).map((i) => [i.id, i]));
+    expect(filled(play.scene)).toBe(true);
+    expect(play.lines.length).toBeGreaterThanOrEqual(4);
+    expect(play.lines.length).toBeLessThanOrEqual(6);
+    for (const line of play.lines) {
+      expect(known.has(line.item), `${line.item} is not taught by ${lesson.id} or earlier`).toBe(true);
+    }
+    // The learner speaks at least twice, and the other person at least twice.
+    const yours = play.lines.filter((l) => l.speaker === play.you);
+    expect(yours.length).toBeGreaterThanOrEqual(2);
+    expect(play.lines.length - yours.length).toBeGreaterThanOrEqual(2);
+    // Nothing is said twice by the learner: each line is a new thing to recall.
+    expect(new Set(yours.map((l) => l.item)).size).toBe(yours.length);
+    // At least one of the learner's lines belongs to this unit.
+    const unit = units.find((u) => u.lessons.includes(lesson.id))!;
+    const own = new Set(unit.lessons.flatMap((id) => lessons.find((l) => l.id === id)!.items));
+    expect(yours.some((l) => own.has(l.item)), 'no learner line is from this unit').toBe(true);
+  });
+});
+
 describe('units', () => {
   it('reference existing lessons and are bilingual', () => {
     const ids = new Set(lessons.map((l) => l.id));

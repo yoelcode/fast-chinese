@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { findItem, hanziChars, lessonOrder, type Lang } from '../content';
 import { coverage, formatPercent, solidWords } from '../engine/essentials';
+import { isInstalled, isIOS } from '../engine/platform';
 import { strength } from '../engine/srs';
-import { canRecognize, hasChineseVoice, onVoicesChanged, speakChecked, speechInfo, type SpeakOutcome } from '../engine/speech';
+import { canRecognize, NORMAL_RATE, speakChecked, speechInfo, type SpeakOutcome } from '../engine/speech';
+import { applyUpdate, checkForUpdate, useUpdateReady, type UpdateCheck } from '../engine/update';
+import { SLOW_RATE } from '../ui/audio';
 import { useT } from '../i18n/ui';
 import {
   currentStreak,
@@ -16,7 +19,47 @@ import {
 } from '../state/store';
 import { useEssentials } from '../ui/essentials';
 import { useFrequency } from '../ui/frequency';
+import { IconDownload } from '../ui/icons';
+import { InstallHint } from '../ui/InstallHint';
 import { Sheet } from '../ui/Sheet';
+
+const UPDATE_TEXT = { checking: 'updateChecking', latest: 'updateLatest', downloading: 'updateDownloading', failed: 'updateFailed' } as const;
+
+/** Which version this is, and the button that brings the next one. */
+function AppVersion() {
+  const { t, lang } = useT();
+  const ready = useUpdateReady();
+  const [status, setStatus] = useState<UpdateCheck | 'checking' | null>(null);
+  const date = new Date(__BUILT_AT__).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replaceAll(' ', '\u00a0');
+
+  const check = async () => {
+    setStatus('checking');
+    setStatus(await checkForUpdate());
+  };
+
+  return (
+    <>
+      <InstallHint t={t} />
+      <section className="card rows" id="app-update">
+        {ready ? (
+          <button type="button" className="row row-btn row-update" onClick={applyUpdate}>
+            <IconDownload size={20} />
+            <span>{t('updateReady')}</span>
+            <span className="review-cta-arrow">{t('updateApply')}</span>
+          </button>
+        ) : (
+          <button type="button" className="row row-btn" onClick={() => void check()} disabled={status === 'checking'}>
+            {t('updateCheck')}
+          </button>
+        )}
+      </section>
+      <div className="note install-why" role="status">
+        {!ready && status && <p>{t(UPDATE_TEXT[status])}</p>}
+        <p>{t('version', { v: __APP_VERSION__, date })}</p>
+      </div>
+    </>
+  );
+}
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -63,16 +106,11 @@ export function Profile() {
   const file = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [voice, setVoice] = useState(hasChineseVoice);
-
   const [test, setTest] = useState<SpeakOutcome | 'running' | null>(null);
-
-  useEffect(() => onVoicesChanged(() => setVoice(hasChineseVoice())), []);
 
   const runAudioTest = async () => {
     setTest('running');
-    setTest(await speakChecked('你好', settings.slowAudio ? 0.6 : 0.85));
-    setVoice(hasChineseVoice());
+    setTest(await speakChecked('你好', settings.slowAudio ? SLOW_RATE : NORMAL_RATE));
   };
   const info = speechInfo();
 
@@ -187,7 +225,6 @@ export function Profile() {
         <Toggle label={t('setSound')} checked={settings.sound} onChange={(sound) => set({ sound })} />
         <Toggle label={t('setSlow')} checked={settings.slowAudio} onChange={(slowAudio) => set({ slowAudio })} />
       </section>
-      {!voice && <p className="note">{t('voiceMissing')}</p>}
 
       <section className="card rows" id="audio-test">
         <button type="button" className="row row-btn" onClick={() => void runAudioTest()} disabled={test === 'running'}>
@@ -197,11 +234,16 @@ export function Profile() {
       {test && (
         <div className="note audio-report" role="status">
           <p>{test === 'running' ? t('audioTesting') : test === 'ok' ? t('audioOk') : t('audioFailed', { code: test })}</p>
-          <p>{info.chosen ? t('audioVoice', { name: info.chosen }) : t('audioNoVoice', { n: info.voices })}</p>
-          {test !== 'running' && (test !== 'ok' || !info.chosen) && <p>{t('audioHowTo')}</p>}
+          {test !== 'running' && info.lastSource === 'clip' && <p>{t('audioRecorded')}</p>}
+          {test !== 'running' && info.lastSource === 'device' && (
+            <>
+              <p>{info.chosen ? t('audioVoice', { name: info.chosen }) : t('audioNoVoice', { n: info.voices })}</p>
+              {(test !== 'ok' || !info.chosen) && <p>{t('audioHowTo')}</p>}
+            </>
+          )}
         </div>
       )}
-      {settings.speaking && !canRecognize() && <p className="note">{t('micInfo')}</p>}
+      {settings.speaking && !canRecognize() && <p className="note">{t(isIOS && isInstalled() ? 'micInfoInstalled' : 'micInfo')}</p>}
 
       <h2 className="section-title">{t('data')}</h2>
       <section className="card rows">
@@ -231,12 +273,24 @@ export function Profile() {
         </p>
       )}
 
+      <h2 className="section-title">{t('versionTitle')}</h2>
+      <AppVersion />
+
       <h2 className="section-title">{t('testing')}</h2>
       <section className="card rows">
         <Toggle label={t('unlockAll')} checked={settings.unlockAll} onChange={(unlockAll) => set({ unlockAll })} />
       </section>
 
-      <p className="hint center">{t('version', { v: __APP_VERSION__ })}</p>
+      <p className="note">
+        {t('voiceCredits')}{' '}
+        <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noreferrer">
+          {t('voiceSource')}
+        </a>
+        {' · '}
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
+          {t('voiceLicence')}
+        </a>
+      </p>
 
       {confirmReset && (
         <Sheet onClose={() => setConfirmReset(false)} label={t('resetData')}>

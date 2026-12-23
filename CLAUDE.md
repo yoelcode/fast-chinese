@@ -16,6 +16,7 @@ Every agent working in this repo reads this file. The detailed rules live in `fa
 | `npm run smoke` | Plays the built app in a real browser, screenshots into `.smoke/` |
 | `npm run check` | All of the above in order. **This is the definition of done.** |
 | `npm run icons` | Regenerates the app icons |
+| `scripts/make-audio.py` | Records the voice clips that are missing. Needed after adding any Chinese text; setup is at the top of the file |
 
 GitHub Actions runs `npm run check` on every push to `master` and on every pull request (`.github/workflows/check.yml`), in Spanish/light and English/dark.
 
@@ -48,7 +49,7 @@ factory/         How agents build this product: specs, roadmap, work orders
 4. **Chinese must be verified.** Hanzi, pinyin (with tone marks) and meanings are checked by the `linguist-reviewer` agent, a different agent from the one that wrote them. Never ship Chinese that only its author has read.
 5. **History must be sourced.** Every date and claim in a history card is checked against two independent sources and stays conservative ("is thought to", "about") where historians disagree.
 6. **One visual language.** Colours come from the tokens in `src/styles.css`. No new colours, fonts, shadows or dependencies without a design work order. No emoji in the interface; icons are SVG.
-7. **Speech goes through `src/engine/speech.ts`.** Nothing else touches the Web Speech API, so the native builds can swap it.
+7. **Speech goes through `src/engine/speech.ts`.** It plays the recorded clip in `public/audio/` and falls back to the device voice. Nothing else touches the Web Speech API, so the native builds can swap it. New Chinese text needs its clip: `npm test` fails until it is recorded.
 8. **`npm run check` passes before a work order is reported done.** Report failures as failures.
 
 ## How work flows

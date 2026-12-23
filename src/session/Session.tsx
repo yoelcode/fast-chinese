@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getLesson, getUnit, itemsUpTo, lessonOrder, type Item } from '../content';
 import { coverage, essentialEntries, exampleFor, formatPercent, frequencyIfLoaded, knownWords, practiceCards, solidWords } from '../engine/essentials';
-import { buildEssentials, buildLesson, buildReview, buildUnitTest, isGraded, shuffle, UNIT_TEST_PASS, type Step } from '../engine/exercises';
+import { buildEssentials, buildLesson, buildReview, buildUnitTest, isGraded, shuffle, silenced, UNIT_TEST_PASS, type Step } from '../engine/exercises';
 import { toneOf } from '../engine/pinyin';
 import { sfx } from '../engine/sfx';
 import { onSpeechProblem, stopSpeaking } from '../engine/speech';
@@ -19,7 +19,7 @@ import {
   type UnitTestOutcome,
   type ReviewOutcome,
 } from '../state/store';
-import { AudioButton, usePlay } from '../ui/audio';
+import { AudioButton, preloadAudio, usePlay } from '../ui/audio';
 import { IconCheck, IconClose } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Word } from '../ui/Word';
@@ -29,6 +29,7 @@ import { ChooseStep } from './steps/ChooseStep';
 import { DialogueStep } from './steps/DialogueStep';
 import { MatchStep } from './steps/MatchStep';
 import { TypeStep } from './steps/TypeStep';
+import { RolePlayStep } from './steps/RolePlayStep';
 import { SpeakStep } from './steps/SpeakStep';
 import { TeachStep } from './steps/TeachStep';
 import { TipStep } from './steps/TipStep';
@@ -95,12 +96,23 @@ function stepItem(step: Step): Item | null {
   return 'item' in step ? step.item : null;
 }
 
+/** Every Chinese text a step may say. */
+function stepTexts(step: Step): string[] {
+  if (step.kind === 'tip') return (step.tip.examples ?? []).map((ex) => ex.hanzi);
+  if (step.kind === 'match') return step.items.map((i) => i.hanzi);
+  if (step.kind === 'roleplay' || step.kind === 'dialogue') return step.lines.map((l) => l.item.hanzi);
+  if (step.kind === 'build') return [step.item.hanzi, ...step.tiles];
+  return step.kind === 'write' ? [step.char] : [step.item.hanzi];
+}
+
 export function Session({ source, onExit }: SessionProps) {
   const { t, l } = useT();
   const play = usePlay();
   const [queue, setQueue] = useState<Step[]>(() => buildQueue(source));
   const [index, setIndex] = useState(0);
   const [feedback, setFeedback] = useState<Result | null>(null);
+  /** How the last answer came about, for the wording of the feedback. */
+  const [how, setHow] = useState<AnswerExtra>({});
   const [quitting, setQuitting] = useState(false);
   const [finished, setFinished] = useState<SessionOutcome | null>(null);
 
@@ -114,6 +126,9 @@ export function Session({ source, onExit }: SessionProps) {
   const progress = total === 0 ? 1 : (index + (feedback ? 1 : 0)) / total;
 
   useEffect(() => () => stopSpeaking(), []);
+
+  // The whole session's voice, up front: it plays at once and survives losing the connection.
+  useEffect(() => preloadAudio(queue.flatMap(stepTexts)), []);
 
   const [soundProblem, setSoundProblem] = useState<null | 'short' | 'open' | 'dismissed'>(null);
   useEffect(() => onSpeechProblem(() => setSoundProblem((s) => s ?? 'short')), []);
@@ -162,7 +177,7 @@ export function Session({ source, onExit }: SessionProps) {
     if (result === 'skip') {
       let next = queue;
       if (extra?.muteSpeaking) {
-        next = queue.filter((s, i) => i <= index || s.kind !== 'speak');
+        next = [...queue.slice(0, index + 1), ...silenced(queue.slice(index + (step.kind === 'speak' && step.recall ? 0 : 1)), learnedWithEssentials())];
         setQueue(next);
       }
       advance(next);
@@ -177,7 +192,7 @@ export function Session({ source, onExit }: SessionProps) {
     }
 
     if (correct) sfx.correct();
-    else sfx.wrong();
+    else if (!extra?.gaveUp) sfx.wrong();
 
     if (!correct) {
       const count = retries.current.get(origin) ?? 0;
@@ -192,10 +207,11 @@ export function Session({ source, onExit }: SessionProps) {
     }
 
     const item = stepItem(step);
-    // Speaking steps already heard the learner; a dialogue plays itself through after the answer.
-    if (item && step.kind !== 'speak' && step.kind !== 'dialogue') {
+    // Reading aloud already heard the model; said from memory, it is heard now to compare; a dialogue plays itself through after the answer.
+    if (item && !(step.kind === 'speak' && !step.recall) && step.kind !== 'dialogue') {
       window.setTimeout(() => void play(step.kind === 'write' ? step.char : item.hanzi), correct ? 350 : 500);
     }
+    setHow(extra ?? {});
     setFeedback(result);
   };
 
@@ -272,16 +288,17 @@ export function Session({ source, onExit }: SessionProps) {
         {step.kind === 'build' && <BuildStep step={step} locked={locked} onAnswer={handleAnswer} />}
         {step.kind === 'write' && <WriteStep step={step} locked={locked} onAnswer={handleAnswer} />}
         {step.kind === 'speak' && <SpeakStep step={step} locked={locked} onAnswer={handleAnswer} />}
+        {step.kind === 'roleplay' && <RolePlayStep step={step} locked={locked} onAnswer={handleAnswer} />}
         {step.kind === 'match' && <MatchStep step={step} locked={locked} onAnswer={handleAnswer} />}
         {step.kind === 'type' && <TypeStep step={step} locked={locked} onAnswer={handleAnswer} />}
         {step.kind === 'dialogue' && <DialogueStep step={step} locked={locked} onAnswer={handleAnswer} />}
 
         {feedback && (
-          <div className={`feedback ${feedback === 'correct' ? 'feedback-ok' : 'feedback-bad'}`} role="status">
+          <div className={`feedback ${feedback === 'correct' ? 'feedback-ok' : how.gaveUp ? 'feedback-plain' : 'feedback-bad'}`} role="status">
             <div className="feedback-text">
               <p className="feedback-title">
                 {feedback === 'correct' && <IconCheck size={20} />}
-                {feedback === 'correct' ? t('correct') : t('almost')}
+                {t(feedback === 'correct' ? (how.toneOnly ? 'correctTone' : 'correct') : how.gaveUp ? 'saidLikeThis' : 'almost')}
               </p>
               {item && (
                 <div className="feedback-item">

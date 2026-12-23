@@ -30,6 +30,26 @@ export const IconPath = (p: IconProps) => (
   </Svg>
 );
 
+export const IconShare = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 15V3.500M8 7l4-3.500L16 7" />
+    <path d="M8 10.500H6.500v9.500h11v-9.500H16" />
+  </Svg>
+);
+
+export const IconMore = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5.500 12h.01M12 12h.01M18.500 12h.01" strokeWidth={3} />
+  </Svg>
+);
+
+export const IconDownload = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 4v11M7.500 10.800 12 15l4.500-4.200" />
+    <path d="M5 19.500h14" />
+  </Svg>
+);
+
 export const IconReview = (p: IconProps) => (
   <Svg {...p}>
     <path d="M20 12a8 8 0 1 1-2.6-5.9" />

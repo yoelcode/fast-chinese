@@ -420,6 +420,21 @@ export const lessons: Lesson[] = [
     write: ['在', '远', '近'],
     toneDrills: 2,
     unlocks: 'h-marco-polo',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-jiudian-yuan-ma' },
+          { speaker: 'b', item: 's-bu-yuan-hen-jin', gap: { wrong: ['s-jintian-xingqi-wu', 's-jiaozi-hen-haochi'] } },
+        ],
+      },
+      {
+        lines: [
+          { speaker: 'a', item: 's-cesuo-zai-nar' },
+          { speaker: 'b', item: 'nar-there', gap: { wrong: ['mingtian', 'xianjin'] } },
+          { speaker: 'a', item: 'xiexie' },
+        ],
+      },
+    ],
   },
   {
     id: 'l-directions',
@@ -457,6 +472,21 @@ export const lessons: Lesson[] = [
     write: ['左', '右', '走'],
     toneDrills: 3,
     unlocks: 'h-compass',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-cesuo-zai-nar' },
+          { speaker: 'b', item: 's-wang-you-zou-bu-yuan', gap: { wrong: ['s-tai-gui-le', 's-fuwuyuan-maidan'] } },
+        ],
+      },
+      {
+        lines: [
+          { speaker: 'a', item: 's-jiudian-yuan-ma' },
+          { speaker: 'b', item: 's-bu-yuan-hen-jin' },
+          { speaker: 'b', item: 's-dao-le', gap: { wrong: ['s-wo-bu-chi-rou', 's-ni-shengri-ji-yue-ji-hao'] } },
+        ],
+      },
+    ],
   },
   {
     id: 'l-transport',
@@ -494,6 +524,36 @@ export const lessons: Lesson[] = [
     write: ['车', '火', '坐'],
     toneDrills: 2,
     unlocks: 'h-grand-canal',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-women-dache-qu-jiudian' },
+          { speaker: 'b', item: 's-wo-zuo-ditie-qu', gap: { wrong: ['s-jiaozi-hen-haochi', 's-mingtian-shi-wo-shengri'] } },
+        ],
+      },
+      {
+        lines: [
+          { speaker: 'a', item: 'nihao' },
+          { speaker: 'b', item: 's-huochezhan-zai-nar', gap: { wrong: ['s-wo-zuo-ditie-qu', 's-bu-yuan-hen-jin'] } },
+          { speaker: 'a', item: 's-yizhi-wang-qian-zou' },
+        ],
+      },
+    ],
+    rolePlay: {
+      scene: {
+        es: 'Vas por la calle con la maleta. Ya has saludado a un señor y ahora le preguntas por la estación de tren y por el baño.',
+        en: 'You are out on the street with your suitcase. You have just said hello to a man; now ask him for the train station and the restroom.',
+      },
+      you: 'b',
+      lines: [
+        { speaker: 'b', item: 's-huochezhan-zai-nar' },
+        { speaker: 'a', item: 's-yizhi-wang-qian-zou' },
+        { speaker: 'b', item: 's-cesuo-zai-nar' },
+        { speaker: 'a', item: 's-wang-you-zou-bu-yuan' },
+        { speaker: 'b', item: 'xiexie' },
+        { speaker: 'a', item: 'bukeqi' },
+      ],
+    },
   },
 ];
 

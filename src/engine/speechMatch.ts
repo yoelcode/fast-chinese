@@ -4,11 +4,11 @@
  * so we compare by sound: characters → toneless pinyin, using our own content
  * as the dictionary.
  */
-import { hanziChars, items } from '../content';
+import { essentialItems, essentialsReady, hanziChars, items, type Item } from '../content';
 import { charSyllables, stripTones, withoutErhua } from './pinyin';
 
 const readings = new Map<string, Set<string>>();
-for (const item of items) {
+function learn(item: Item): void {
   const chars = hanziChars(item.hanzi);
   const syls = charSyllables(item.hanzi, item.pinyin);
   chars.forEach((ch, i) => {
@@ -17,6 +17,18 @@ for (const item of items) {
     readings.get(ch)!.add(stripTones(syls[i]));
     readings.get(ch)!.add(stripTones(withoutErhua(syls[i])));
   });
+}
+
+items.forEach(learn);
+
+/** The Essentials arrive after start-up; their characters join the dictionary then. */
+let essentialsLearned = false;
+function dictionary(): Map<string, Set<string>> {
+  if (!essentialsLearned && essentialsReady()) {
+    essentialsLearned = true;
+    essentialItems.forEach(learn);
+  }
+  return readings;
 }
 
 const DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -41,13 +53,29 @@ function soundsLike(expected: string, heard: string): boolean {
   const a = Array.from(expected);
   const b = Array.from(heard);
   if (a.length !== b.length) return false;
+  const known = dictionary();
   return a.every((ch, i) => {
     if (ch === b[i]) return true;
-    const want = readings.get(ch);
-    const got = readings.get(b[i]);
+    const want = known.get(ch);
+    const got = known.get(b[i]);
     if (!want || !got) return false;
     return [...want].some((r) => got.has(r));
   });
+}
+
+const TIME_WORDS = new Set(['今天', '明天', '昨天', '现在', '晚上', '早上', '下午', '中午', '上午']);
+const SUBJECTS = new Set(['我', '你', '您', '他', '她', '我们', '你们', '他们', '她们']);
+
+/**
+ * The other ways of saying a sentence that are just as right. A time word goes
+ * before or after the subject: 明天我们去吃饭 and 我们明天去吃饭.
+ */
+export function equivalents(item: Item): string[] {
+  const tokens = item.tokens ?? [];
+  const out = [item.hanzi];
+  const [a, b] = tokens;
+  if ((TIME_WORDS.has(a) && SUBJECTS.has(b)) || (SUBJECTS.has(a) && TIME_WORDS.has(b))) out.push([b, a, ...tokens.slice(2)].join(''));
+  return out;
 }
 
 export function matchesSpeech(expectedHanzi: string, alternatives: string[]): boolean {

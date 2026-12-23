@@ -97,6 +97,36 @@ export const strings = {
   tryAgain: { es: 'Inténtalo otra vez', en: 'Try again' },
   iSaidIt: { es: 'Ya lo he dicho', en: 'I said it' },
   selfCheck: { es: 'Escucha, repite en voz alta e imita la melodía.', en: 'Listen, repeat aloud and copy the melody.' },
+  checksMelody: { es: 'Toca y repite. Comprobamos el tono.', en: 'Tap and repeat. We check the tone.' },
+  checksWords: {
+    es: 'Toca y habla. Comprobamos las palabras, no los tonos: imita bien la melodía.',
+    en: 'Tap and speak. We check the words, not the tones: copy the melody closely.',
+  },
+  qSpeakRecall: { es: 'Dilo en chino', en: 'Say it in Chinese' },
+  sayFromMemory: { es: 'Toca y dilo de memoria', en: 'Tap and say it from memory' },
+  selfRecall: { es: 'Dilo en voz alta y después mira la respuesta.', en: 'Say it aloud, then see the answer.' },
+  didYouSayIt: { es: '¿Lo habías dicho así?', en: 'Is that what you said?' },
+  seeAnswer: { es: 'Ver la respuesta', en: 'See the answer' },
+  saidRight: { es: 'Sí, así', en: 'Yes, like that' },
+  saidWrong: { es: 'No me ha salido', en: 'I missed it' },
+  qRolePlay: { es: 'Ahora, una conversación', en: 'Now, a conversation' },
+  rolePlayHow: {
+    es: 'La otra persona te habla. Cuando te toque, verás qué decir en español: dilo en chino.',
+    en: 'The other person talks to you. On your turn you see what to say in English: say it in Chinese.',
+  },
+  rolePlayDone: { es: 'Conversación completa', en: 'Conversation complete' },
+  rolePlayAll: { es: 'Has dicho todas tus frases sin ver la respuesta.', en: 'You said every line without seeing the answer.' },
+  rolePlaySome: { es: 'Sin ver la respuesta: {n} de {total} frases.', en: 'Without seeing the answer: {n} of {total} lines.' },
+  rolePlayNone: { es: 'La próxima vez, intenta decir alguna frase antes de ver la respuesta.', en: 'Next time, try saying a line before you see the answer.' },
+  sayThis: { es: 'Te toca. Di:', en: 'Your turn. Say:' },
+  sayInChinese: { es: 'Toca y dilo en chino', en: 'Tap and say it in Chinese' },
+  tapToRepeat: { es: 'Toca para repetir. A veces nos equivocamos nosotros.', en: 'Tap to try again. Sometimes the mistake is ours.' },
+  saidLikeThis: { es: 'Se dice así:', en: 'This is how you say it:' },
+  correctTone: { es: 'Tono correcto', en: 'Right tone' },
+  chartModel: { es: 'Modelo', en: 'Model' },
+  nowYouSayIt: { es: 'Ahora dilo tú', en: 'Now you say it' },
+  you: { es: 'Tú', en: 'You' },
+  otherPerson: { es: 'La otra persona', en: 'The other person' },
   cantSpeak: { es: 'Ahora no puedo hablar', en: "I can't speak now" },
   quitTitle: { es: '¿Salir de la lección?', en: 'Leave the lesson?' },
   quitBody: { es: 'Perderás el avance de esta sesión.', en: 'You will lose the progress of this session.' },
@@ -258,6 +288,10 @@ export const strings = {
     es: 'Empieza a media altura y sube, como un «¿Sí?» de sorpresa.',
     en: 'Start mid-high and rise, like a surprised "Yes?".',
   },
+  trainerHint2Dip: {
+    es: 'Tu voz ha bajado antes de subir. Sube desde el principio, como un «¿Sí?» de sorpresa.',
+    en: 'Your voice dropped before it rose. Rise from the start, like a surprised "Yes?".',
+  },
   trainerHint3: {
     es: 'Baja hasta tu voz más grave y deja que rebote al final: «Bueeeno…».',
     en: 'Drop to your lowest voice and let it bounce up at the end, like a doubtful "Well…".',
@@ -271,8 +305,8 @@ export const strings = {
     en: "I couldn't hear you well. Get closer to the microphone and say the whole syllable.",
   },
   trainerDisclaimer: {
-    es: 'El reconocimiento es orientativo: fíjate sobre todo en la forma de tu curva.',
-    en: 'Recognition is a guide: focus on the shape of your curve.',
+    es: 'El reconocimiento es orientativo: también se equivoca. Fíjate sobre todo en la forma de tu curva.',
+    en: 'Recognition is a guide and makes mistakes. Focus on the shape of your curve.',
   },
   micInsecure: {
     es: 'El micrófono solo funciona si la app se abre con https o en localhost. En la versión instalada desde la tienda funcionará directamente.',
@@ -299,10 +333,6 @@ export const strings = {
   setWriting: { es: 'Ejercicios de escritura', en: 'Writing exercises' },
   setSound: { es: 'Efectos de sonido', en: 'Sound effects' },
   setSlow: { es: 'Audio lento', en: 'Slow audio' },
-  voiceMissing: {
-    es: 'Este dispositivo no tiene voz en chino instalada. Añádela en los ajustes de idioma del sistema para oír el audio.',
-    en: 'This device has no Chinese voice installed. Add one in your system language settings to hear the audio.',
-  },
   audioTest: { es: 'Probar audio', en: 'Test audio' },
   audioTesting: { es: 'Reproduciendo 你好…', en: 'Playing 你好…' },
   audioOk: {
@@ -313,7 +343,8 @@ export const strings = {
     es: 'No se ha podido reproducir ({code}). Instala o descarga la voz en chino del sistema y vuelve a probar.',
     en: 'It could not play ({code}). Install or download the system Chinese voice and try again.',
   },
-  audioVoice: { es: 'Voz: {name}', en: 'Voice: {name}' },
+  audioRecorded: { es: 'Voz: la grabada para la app.', en: 'Voice: the one recorded for the app.' },
+  audioVoice: { es: 'Voz del dispositivo: {name}', en: 'Device voice: {name}' },
   audioNoVoice: { es: 'Voz: ninguna en chino (hay {n} voces en total)', en: 'Voice: no Chinese one ({n} voices in total)' },
   audioHowTo: {
     es: 'Android: Ajustes → Sistema → Idioma → Salida de texto a voz → Motor de Google → Instalar datos de voz → Chino (Mandarín, China). iPhone: Ajustes → Accesibilidad → Contenido leído → Voces → Chino (China continental). La ruta exacta cambia según la marca del móvil.',
@@ -322,6 +353,10 @@ export const strings = {
   audioProblem: {
     es: 'El audio no ha sonado. Pulsa para ver cómo arreglarlo.',
     en: 'The audio did not play. Tap to see how to fix it.',
+  },
+  micInfoInstalled: {
+    es: 'En la app instalada, el iPhone no permite el reconocimiento de voz. En las frases, compara con el audio y decide tú si lo has dicho bien; el tono de las sílabas sueltas lo sigue corrigiendo la app. Si la abres en Safari, también comprueba las frases, pero el progreso va aparte.',
+    en: 'In the installed app, iPhone does not allow speech recognition. For sentences, compare with the audio and judge yourself; the app still checks the tone of single syllables. If you open it in Safari it checks sentences too, but progress there is separate.',
   },
   micInfo: {
     es: 'El reconocimiento de voz no está disponible en este navegador: los ejercicios de hablar serán de escuchar y repetir.',
@@ -338,7 +373,40 @@ export const strings = {
   cancel: { es: 'Cancelar', en: 'Cancel' },
   testing: { es: 'Pruebas', en: 'Testing' },
   unlockAll: { es: 'Abrir todas las lecciones', en: 'Unlock every lesson' },
-  version: { es: 'Versión {v}', en: 'Version {v}' },
+  voiceCredits: {
+    es: 'Voces: las palabras son de Chen Wang y Yue Tan, del proyecto Audio-CMN (2015, con Nicolas Vion y Hugo Pierre Lopez), licencia CC BY-SA 4.0, recortadas y con el volumen igualado. Las frases las dice una voz artificial, Kokoro (Apache 2.0).',
+    en: 'Voices: words are by Chen Wang and Yue Tan, from the Audio-CMN project (2015, with Nicolas Vion and Hugo Pierre Lopez), licensed CC BY-SA 4.0, trimmed and evened out in volume. Sentences are said by an artificial voice, Kokoro (Apache 2.0).',
+  },
+  voiceSource: { es: 'Ver Audio-CMN', en: 'See Audio-CMN' },
+  voiceLicence: { es: 'Ver la licencia', en: 'See the licence' },
+  versionTitle: { es: 'Versión', en: 'Version' },
+  version: {
+    es: 'Versión instalada: {v} ({date})',
+    en: 'Installed version: {v} ({date})',
+  },
+
+  installTitle: { es: 'Instálala en tu iPhone', en: 'Install it on your iPhone' },
+  installStep1: { es: 'En Safari, pulsa Compartir', en: 'In Safari, tap Share' },
+  installStep1b: {
+    es: '¿No lo ves? Pulsa antes',
+    en: 'Can’t see it? First tap',
+  },
+  installStep2: {
+    es: 'Baja y elige «Añadir a pantalla de inicio» (o «Agregar…»). Si no sale, pulsa «Ver más».',
+    en: 'Scroll down and choose “Add to Home Screen”. If it is missing, tap “View More”.',
+  },
+  installStep3: { es: 'Pulsa «Añadir» y ábrela desde su icono.', en: 'Tap “Add” and open it from its icon.' },
+  installWhy: {
+    es: 'Hazlo antes de empezar: lo que avances en el navegador no pasa a la app instalada.',
+    en: 'Do it before you start: progress made in the browser does not move to the installed app.',
+  },
+  updateReady: { es: 'Hay una versión nueva', en: 'There is a new version' },
+  updateApply: { es: 'Actualizar', en: 'Update' },
+  updateCheck: { es: 'Buscar actualización', en: 'Check for updates' },
+  updateChecking: { es: 'Buscando…', en: 'Checking…' },
+  updateLatest: { es: 'Ya tienes la última versión.', en: 'You have the latest version.' },
+  updateDownloading: { es: 'Descargando la versión nueva…', en: 'Downloading the new version…' },
+  updateFailed: { es: 'No se ha podido comprobar. ¿Tienes conexión?', en: 'Could not check. Are you online?' },
 } satisfies Record<string, L10n>;
 
 export type StringKey = keyof typeof strings;

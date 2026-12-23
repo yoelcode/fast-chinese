@@ -149,6 +149,20 @@ try {
           seen.add('dialogue-feedback');
           await shot(`${label}-dialogue-feedback`);
         }
+      } else if (kind === 'roleplay') {
+        // No microphone here: look at each answer and go on, like a learner who needs help.
+        await click('.step-footer .btn-primary');
+        for (let turn = 0; turn < 8 && !(await has('.roleplay-result')); turn++) {
+          await page.waitForSelector('.roleplay-turn, .roleplay-result', { timeout: 20000 });
+          if (await has('.roleplay-result')) break;
+          if (turn === 0) await shot(`${label}-roleplay-turn`);
+          await click('.roleplay-turn .footer-row .btn');
+          if (turn === 0) await shot(`${label}-roleplay-answer`);
+          await click('.roleplay-turn .footer-row .btn');
+        }
+        check(await has('.roleplay-result'), 'role-play never reached its end');
+        await shot(`${label}-roleplay-end`);
+        await click('.step-footer .btn-primary');
       } else if (kind === 'speak') {
         await click('.footer-row .btn-ghost');
       } else if (kind === 'match') {
@@ -189,17 +203,18 @@ try {
   await click('.sheet .btn-primary');
   await shot('history');
 
-  // Second lesson covers building, writing and speaking; the fourth, a dialogue
+  // Second lesson covers building, writing and speaking; the fourth, a dialogue; the fifth, a role-play
   await click('.tab:nth-child(1)');
   check((await page.$$('.lesson.is-done')).length === 1, 'lesson 1 not marked done');
   await shot('home-after');
-  for (const lessonLabel of ['lesson2', 'lesson3', 'lesson4']) {
+  for (const lessonLabel of ['lesson2', 'lesson3', 'lesson4', 'lesson5']) {
     await click('.lesson.is-current');
     await click('.sheet .btn-primary');
     const seen = await play(lessonLabel);
     if (lessonLabel === 'lesson2') check(seen.has('build') && seen.has('speak'), 'lesson 2 lacks build/speak steps');
     if (lessonLabel === 'lesson3') check(seen.has('write'), 'lesson 3 lacks a write step');
     if (lessonLabel === 'lesson4') check(seen.has('dialogue'), 'lesson 4 lacks a dialogue step');
+    if (lessonLabel === 'lesson5') check(seen.has('roleplay'), 'lesson 5 lacks its role-play');
     await click('.complete .step-footer .btn-primary');
   }
 
@@ -299,6 +314,11 @@ try {
 
   await click('.tab:nth-child(4)');
   await shot('profile');
+  // The voice is the recorded one, not the device's
+  await click('#audio-test .row-btn');
+  await page.waitForFunction(() => document.querySelectorAll('.audio-report p').length > 1, { timeout: 15000 }).catch(() => {});
+  const report = await page.$eval('.audio-report', (el) => el.textContent).catch(() => '');
+  check(/grabada para la app|recorded for the app/.test(report), `the recorded voice did not play: ${report}`);
 
   // Wide screen
   await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });

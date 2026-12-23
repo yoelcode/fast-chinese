@@ -131,7 +131,7 @@ export const items: Item[] = [
     pinyin: 'wǒ men qù chī fàn',
     kind: 'sentence',
     tokens: ['我们', '去', '吃', '饭'],
-    meaning: { es: 'Vamos a comer.', en: "We're going to eat." },
+    meaning: { es: 'Vamos a comer.', en: "Let's go eat." },
   },
 
   // ── l-ordering ───────────────────────────────────────────
@@ -367,7 +367,7 @@ export const items: Item[] = [
     pinyin: 'fú wù yuán mǎi dān',
     kind: 'sentence',
     tokens: ['服务员', '买单'],
-    meaning: { es: '¡Camarero, la cuenta!', en: 'Check, please!' },
+    meaning: { es: '¡Camarero, la cuenta!', en: 'Excuse me! Check, please.' },
   },
   {
     id: 's-wo-meiyou-xianjin',
@@ -415,6 +415,20 @@ export const lessons: Lesson[] = [
     ],
     write: ['米', '肉', '饭'],
     unlocks: 'h-chopsticks',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-wo-hen-e' },
+          { speaker: 'b', item: 's-women-qu-chi-fan', gap: { wrong: ['s-wo-hui-shuo-yidian-zhongwen', 's-dui-wo-shi-xibanya-ren'] } },
+        ],
+      },
+      {
+        lines: [
+          { speaker: 'a', item: 's-ni-yao-zhege-ma' },
+          { speaker: 'b', item: 's-wo-bu-chi-rou', gap: { wrong: ['s-ni-hui-shuo-zhongwen-ma', 's-ta-shi-wo-mama'] } },
+        ],
+      },
+    ],
   },
   {
     id: 'l-ordering',
@@ -452,6 +466,15 @@ export const lessons: Lesson[] = [
     write: ['来', '杯'],
     toneDrills: 3,
     unlocks: 'h-noodles',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 'nihao' },
+          { speaker: 'b', item: 's-lai-yi-wan-miantiao', gap: { wrong: ['s-dui-wo-shi-xibanya-ren', 's-meiwenti-wo-bang-ni'] } },
+          { speaker: 'a', item: 'hao' },
+        ],
+      },
+    ],
   },
   {
     id: 'l-paying',
@@ -495,6 +518,37 @@ export const lessons: Lesson[] = [
     ],
     write: ['太', '块'],
     unlocks: 'h-paper-money',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-yigong-duoshao-qian' },
+          { speaker: 'b', item: 's-99' },
+          { speaker: 'a', item: 's-tai-gui-le', gap: { wrong: ['s-wo-hen-e', 's-wo-bu-chi-rou'] } },
+        ],
+      },
+      {
+        lines: [
+          { speaker: 'a', item: 's-fuwuyuan-maidan' },
+          { speaker: 'b', item: 's-99' },
+          { speaker: 'a', item: 's-wo-meiyou-xianjin', gap: { wrong: ['s-women-qu-chi-fan', 's-wo-yao-liang-wan-mifan'] } },
+        ],
+      },
+    ],
+    rolePlay: {
+      scene: {
+        es: 'Has terminado de comer en un restaurante de Pekín y no llevas efectivo. Pides la cuenta.',
+        en: 'You have finished your meal at a restaurant in Beijing and have no cash on you. You ask for the check.',
+      },
+      you: 'b',
+      lines: [
+        { speaker: 'b', item: 's-fuwuyuan-maidan' },
+        { speaker: 'a', item: 's-99' },
+        { speaker: 'b', item: 's-wo-meiyou-xianjin' },
+        { speaker: 'a', item: 'meiguanxi' },
+        { speaker: 'b', item: 'xiexie' },
+        { speaker: 'a', item: 'bukeqi' },
+      ],
+    },
   },
 ];
 

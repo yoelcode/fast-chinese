@@ -320,6 +320,20 @@ export const lessons: Lesson[] = [
     items: ['nihao', 'xiexie', 'bukeqi', 'zaijian', 'duibuqi', 'meiguanxi', 's-ni-hao-ma', 's-xiexie-mama'],
     write: ['好'],
     unlocks: 'h-confucius',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 'xiexie' },
+          { speaker: 'b', item: 'bukeqi', gap: { wrong: ['duibuqi', 'nihao'] } },
+        ],
+      },
+      {
+        lines: [
+          { speaker: 'a', item: 'duibuqi' },
+          { speaker: 'b', item: 'meiguanxi', gap: { wrong: ['bukeqi', 'nihao'] } },
+        ],
+      },
+    ],
   },
   {
     id: 'l-people',
@@ -396,6 +410,19 @@ export const lessons: Lesson[] = [
         ],
       },
     ],
+    rolePlay: {
+      scene: {
+        es: 'Primer día de clase en Pekín. Vienes de España y una compañera se acerca a saludarte.',
+        en: 'First day of class in Beijing. You are from Spain, and a classmate comes over to say hello.',
+      },
+      you: 'b',
+      lines: [
+        { speaker: 'a', item: 'nihao' },
+        { speaker: 'b', item: 'nihao' },
+        { speaker: 'a', item: 's-ni-shi-meiguo-ren-ma' },
+        { speaker: 'b', item: 's-wo-shi-xibanya-ren' },
+      ],
+    },
   },
 ];
 

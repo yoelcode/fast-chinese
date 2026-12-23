@@ -4,13 +4,15 @@ import { items, type Item } from '../content';
 import { shuffle } from '../engine/exercises';
 import { micStatus, recordSyllable, type MicError, type RecordingSession } from '../engine/mic';
 import { toneOf } from '../engine/pinyin';
-import { analyseSyllable, TONE_SHAPES, type Tone, type ToneGuess } from '../engine/pitch';
+import { analyseSyllable, passesFor, type Tone, type ToneGuess } from '../engine/pitch';
 import { sfx } from '../engine/sfx';
 import { stopSpeaking } from '../engine/speech';
 import { useT } from '../i18n/ui';
 import { awardPracticeXp, useStore } from '../state/store';
 import { AudioButton } from '../ui/audio';
+import { ContourChart } from '../ui/ContourChart';
 import { IconClose, IconMic } from '../ui/icons';
+import { toneHint } from '../ui/toneHint';
 import { Word } from '../ui/Word';
 
 /** Single-syllable words with a full tone: the material for the trainer. */
@@ -27,35 +29,6 @@ type Phase = 'idle' | 'listening' | 'result';
 interface Attempt {
   contour: number[];
   guess: ToneGuess | null;
-}
-
-const W = 300;
-const H = 150;
-const ST_PER_LEVEL = 2.5;
-const ST_RANGE = 7; // semitones above and below the centre line
-
-/** Learner's pitch (semitones around its mean) drawn over the target tone shape. */
-function ContourChart({ target, contour, live }: { target: Tone; contour: number[]; live: number[] }) {
-  const y = (st: number) => H / 2 - (Math.max(-ST_RANGE, Math.min(ST_RANGE, st)) / ST_RANGE) * (H / 2 - 10);
-  const shape = TONE_SHAPES[target];
-  const shapeMean = shape.reduce((a, b) => a + b, 0) / shape.length;
-  const targetPath = shape
-    .map((lvl, i) => `${i === 0 ? 'M' : 'L'}${20 + (i * (W - 40)) / (shape.length - 1)} ${y((lvl - shapeMean) * ST_PER_LEVEL)}`)
-    .join(' ');
-  const line = (values: number[]) => {
-    if (values.length < 2) return '';
-    const mean = values.reduce((a, b) => a + b, 0) / values.length;
-    return values.map((v, i) => `${i === 0 ? 'M' : 'L'}${20 + (i * (W - 40)) / (values.length - 1)} ${y(v - mean)}`).join(' ');
-  };
-  return (
-    <svg className="contour-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-hidden="true">
-      {[0.25, 0.5, 0.75].map((f) => (
-        <line key={f} x1="10" x2={W - 10} y1={H * f} y2={H * f} className="art-guide" />
-      ))}
-      <path d={targetPath} className={`contour-target tone-stroke-${target}`} />
-      {contour.length > 1 ? <path d={line(contour)} className="contour-voice" /> : <path d={line(live)} className="contour-voice is-live" />}
-    </svg>
-  );
 }
 
 export function ToneTrainer({ onExit }: { onExit: () => void }) {
@@ -108,7 +81,7 @@ export function ToneTrainer({ onExit }: { onExit: () => void }) {
       const { contour, guess } = analyseSyllable(rec.samples, rec.sampleRate);
       setAttempt({ contour, guess });
       if (guess) {
-        const right = guess.tone === target;
+        const right = passesFor(guess, target);
         right ? sfx.correct() : sfx.wrong();
         setScore((sc) => ({ right: sc.right + (right ? 1 : 0), tries: sc.tries + 1 }));
       }
@@ -136,7 +109,7 @@ export function ToneTrainer({ onExit }: { onExit: () => void }) {
   };
 
   const guess = attempt?.guess ?? null;
-  const right = guess?.tone === target;
+  const right = guess !== null && passesFor(guess, target);
 
   return (
     <div className="session trainer">
@@ -179,7 +152,7 @@ export function ToneTrainer({ onExit }: { onExit: () => void }) {
                 <p>
                   <strong>{t('trainerHeard', { n: guess.tone })}</strong>
                 </p>
-                <p>{t(`trainerHint${target}`)}</p>
+                <p>{t(toneHint(target, guess.tone))}</p>
               </>
             )}
           </div>

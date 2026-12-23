@@ -2,7 +2,14 @@
  * Audio in and out. Everything goes through this file so that the native
  * builds (Capacitor) can swap the Web Speech API for native plugins without
  * touching the screens. See docs/store-release.md.
+ *
+ * Speaking plays the recorded clip of a text (clips.ts). The device's own
+ * Chinese voice is the fallback, for a text without a clip or without connection.
  */
+import { playClip, preloadClips, stopClip, unlockClips } from './clips';
+import { isInstalled, isIOS } from './platform';
+
+export { preloadClips };
 
 const synth: SpeechSynthesis | undefined = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
 
@@ -23,28 +30,12 @@ function pickVoice(): void {
     null;
 }
 
-const voiceListeners = new Set<() => void>();
-
 if (synth) {
   pickVoice();
-  const onChange = () => {
-    pickVoice();
-    voiceListeners.forEach((l) => l());
-  };
   // Older Android WebViews only support the property, not addEventListener.
-  if (synth.addEventListener) synth.addEventListener('voiceschanged', onChange);
-  else synth.onvoiceschanged = onChange;
+  if (synth.addEventListener) synth.addEventListener('voiceschanged', pickVoice);
+  else synth.onvoiceschanged = pickVoice;
 }
-
-/** Voices load asynchronously in most browsers; subscribe to know when they arrive. */
-export function onVoicesChanged(listener: () => void): () => void {
-  voiceListeners.add(listener);
-  return () => voiceListeners.delete(listener);
-}
-
-const isIOS =
-  typeof navigator !== 'undefined' &&
-  (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 /**
  * iOS only lets a page speak after speech was started from a tap. Call this in
@@ -53,6 +44,7 @@ const isIOS =
  * queue stuck, which silences everything that follows.
  */
 export function primeSpeech(): void {
+  unlockClips();
   if (!synth || !isIOS || synth.speaking || synth.pending) return;
   const u = new SpeechSynthesisUtterance('\u3002'); // "。": a pause, not a sound
   u.volume = 0;
@@ -65,15 +57,14 @@ export function canSpeak(): boolean {
   return !!synth;
 }
 
-export function hasChineseVoice(): boolean {
-  if (!voice) pickVoice();
-  return !!voice;
-}
+/** The rate `speak` treats as normal: a recorded clip plays as recorded. */
+export const NORMAL_RATE = 0.85;
 
 /** What happened the last time the app tried to speak. Shown in Profile → audio test. */
 export type SpeakOutcome = 'ok' | 'unsupported' | 'no-start' | `error:${string}`;
 
 let lastOutcome: SpeakOutcome | null = null;
+let lastSource: 'clip' | 'device' | null = null;
 
 /**
  * Chrome garbage-collects an utterance that nothing references, and then its
@@ -139,10 +130,25 @@ function attempt(text: string, rate: number, withVoice: boolean, gen: number): P
  * Says Chinese text aloud. Resolves when finished, failed or unsupported, with
  * what happened. Never rejects.
  */
-export async function speakChecked(text: string, rate = 0.85): Promise<SpeakOutcome> {
-  if (!synth) return (lastOutcome = 'unsupported');
-  if (!voice) pickVoice();
+export async function speakChecked(text: string, rate = NORMAL_RATE): Promise<SpeakOutcome> {
   const gen = ++generation;
+  stopClip();
+  const clip = await playClip(text, rate / NORMAL_RATE, () => gen === generation);
+  if (clip === 'stopped' || gen !== generation) return 'ok'; // a newer call took over
+  if (clip === 'ok' || clip === 'error:not-allowed') {
+    lastSource = 'clip';
+    return (lastOutcome = clip);
+  }
+  lastSource = 'device';
+  return speakWithDevice(text, rate, gen);
+}
+
+async function speakWithDevice(text: string, rate: number, gen: number): Promise<SpeakOutcome> {
+  if (!synth) {
+    problemListeners.forEach((l) => l('unsupported'));
+    return (lastOutcome = 'unsupported');
+  }
+  if (!voice) pickVoice();
   if (synth.speaking || synth.pending) {
     synth.cancel();
     // Chrome (desktop and Android) drops a speak() issued right after cancel().
@@ -166,12 +172,13 @@ export async function speakChecked(text: string, rate = 0.85): Promise<SpeakOutc
 }
 
 /** Says Chinese text aloud. Resolves when finished (or immediately if unsupported). */
-export function speak(text: string, rate = 0.85): Promise<void> {
+export function speak(text: string, rate = NORMAL_RATE): Promise<void> {
   return speakChecked(text, rate).then(() => undefined);
 }
 
 export function stopSpeaking(): void {
   generation++;
+  stopClip();
   synth?.cancel();
 }
 
@@ -189,11 +196,13 @@ export interface SpeechInfo {
   chineseVoices: string[];
   chosen: string | null;
   lastOutcome: SpeakOutcome | null;
+  /** Where the last sound came from: the recorded voice or the device's. */
+  lastSource: 'clip' | 'device' | null;
 }
 
 /** A snapshot for the audio test in Profile. */
 export function speechInfo(): SpeechInfo {
-  if (!synth) return { supported: false, voices: 0, chineseVoices: [], chosen: null, lastOutcome };
+  if (!synth) return { supported: false, voices: 0, chineseVoices: [], chosen: null, lastOutcome, lastSource };
   if (!voice) pickVoice();
   const all = synth.getVoices();
   return {
@@ -202,6 +211,7 @@ export function speechInfo(): SpeechInfo {
     chineseVoices: all.filter(isChineseMainland).map((v) => `${v.name} (${v.lang}${v.localService ? '' : ', online'})`),
     chosen: voice ? voice.name : null,
     lastOutcome,
+    lastSource,
   };
 }
 
@@ -234,8 +244,13 @@ function recognitionCtor(): (new () => RecognitionLike) | undefined {
   return (w.SpeechRecognition ?? w.webkitSpeechRecognition) as (new () => RecognitionLike) | undefined;
 }
 
-/** Speech recognition needs browser support and a secure context (https or localhost). */
+/**
+ * Speech recognition needs browser support and a secure context (https or localhost).
+ * An iPhone app on the Home Screen has the interface but not the service behind
+ * it, so it would listen for ever (WebKit bug 225298).
+ */
 export function canRecognize(): boolean {
+  if (isIOS && isInstalled()) return false;
   return !!recognitionCtor() && typeof window !== 'undefined' && window.isSecureContext;
 }
 
@@ -246,6 +261,8 @@ export interface ListenSession {
   result: Promise<string[]>;
   stop(): void;
 }
+
+const LISTEN_LIMIT_MS = 12_000;
 
 export function listen(): ListenSession {
   const Ctor = recognitionCtor();
@@ -261,6 +278,11 @@ export function listen(): ListenSession {
   const result = new Promise<string[]>((resolve, reject) => {
     let heard: string[] = [];
     let failed: ListenError | null = null;
+    // Some browsers start listening, never hear back from their service and never end.
+    const limit = window.setTimeout(() => {
+      rec.stop();
+      window.setTimeout(() => reject('unavailable' satisfies ListenError), 1500);
+    }, LISTEN_LIMIT_MS);
     rec.onresult = (e) => {
       for (let i = 0; i < e.results.length; i++) {
         const r = e.results[i];
@@ -271,6 +293,7 @@ export function listen(): ListenSession {
       failed = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'denied' : e.error === 'no-speech' ? 'nothing' : 'unavailable';
     };
     rec.onend = () => {
+      window.clearTimeout(limit);
       heard = heard.filter(Boolean);
       if (heard.length > 0) resolve(heard);
       else reject(failed ?? ('nothing' satisfies ListenError));
@@ -278,6 +301,7 @@ export function listen(): ListenSession {
     try {
       rec.start();
     } catch {
+      window.clearTimeout(limit);
       reject('unavailable' satisfies ListenError);
     }
   });

@@ -70,6 +70,7 @@ export function recordSyllable({ maxMs = 2500, tailMs = 450, onPitch, onLevel }:
         const finish = () => {
           if (finished) return;
           finished = true;
+          window.clearTimeout(limit);
           proc.disconnect();
           source.disconnect();
           stream.getTracks().forEach((tr) => tr.stop());
@@ -84,6 +85,8 @@ export function recordSyllable({ maxMs = 2500, tailMs = 450, onPitch, onLevel }:
           resolve({ samples, sampleRate: ctx.sampleRate });
         };
         stopNow = finish;
+        // iPhone may hand over a microphone that never delivers sound (a call, another app).
+        const limit = window.setTimeout(finish, maxMs + 1500);
 
         proc.onaudioprocess = (e) => {
           if (finished) return;

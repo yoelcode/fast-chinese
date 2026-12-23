@@ -76,6 +76,8 @@ export interface Lesson {
   unlocks: string;
   /** Short exchanges where the learner picks the missing reply. One is played per session. */
   dialogues?: Dialogue[];
+  /** A conversation at the end of a unit where the learner says one side aloud, from memory. */
+  rolePlay?: RolePlay;
 }
 
 /** One turn of a lesson dialogue. */
@@ -94,6 +96,19 @@ export interface DialogueLine {
 /** Two or three turns between two people; meaning comes from the exchange. */
 export interface Dialogue {
   lines: DialogueLine[];
+}
+
+/**
+ * A whole exchange played out loud. The app says one side; for each line of the
+ * other side the learner sees only its meaning and says the Chinese from memory.
+ */
+export interface RolePlay {
+  /** The situation, in one sentence. */
+  scene: L10n;
+  /** The speaker the learner plays. */
+  you: 'a' | 'b';
+  /** Four to six turns; every `item` is a sentence or expression already taught. */
+  lines: { speaker: 'a' | 'b'; item: string }[];
 }
 
 export interface Unit {

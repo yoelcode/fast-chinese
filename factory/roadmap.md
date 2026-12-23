@@ -4,7 +4,7 @@ Owned by `curriculum-architect` (curriculum) and the product owner (product). Up
 
 ## Where we are: v0.5
 
-Seven units, 20 lessons, 136 words and expressions, 64 sentences, 151 characters, 20 history cards, 15 graded readings. Essentials mode: the 869 most frequent useful words of spoken Mandarin, from the top 1000 (79% of speech in SUBTLEX-CH), each with an example sentence, outside the lesson path, with a coverage meter. Ten exercise types (the newest: typed pinyin and mini dialogues), spaced-repetition review, a skip-ahead test per unit, a tone trainer with microphone pitch tracking, a searchable phrasebook with a full-screen card to show a waiter, streak, daily goal, Spanish and English interface, installable PWA.
+Seven units, 20 lessons, 136 words and expressions, 67 sentences, 151 characters, 20 history cards, 15 graded readings. Essentials mode: the 869 most frequent useful words of spoken Mandarin, from the top 1000 (79% of speech in SUBTLEX-CH), each with an example sentence, outside the lesson path, with a coverage meter. Eleven exercise types (the newest: role-plays), spaced-repetition review, a skip-ahead test per unit, a tone trainer with microphone pitch tracking, recorded audio for every text (native speakers for words, an AI voice for sentences), speaking from memory, five role-plays, a searchable phrasebook with a full-screen card to show a waiter, streak, daily goal, Spanish and English interface, installable PWA.
 
 ## Curriculum
 
@@ -32,14 +32,17 @@ History cards still to write (one per new lesson), in rough order: the Great Can
 | Item | Why | Owner |
 | --- | --- | --- |
 | Independent language review of units 1–4 | The v0.1 Chinese was written and checked by one agent. Gate G2 demands a second | `linguist-reviewer` (WO-002) |
+| Installable from a link, with one-tap updates (WO-020) | The owner tests each version on an iPhone before the store release | `release-engineer` |
 | Capacitor shell for iOS and Android | The owner wants store releases | `release-engineer` (WO-003) |
 | Native speech adapter | Web Speech is missing in iOS and Android webviews | `frontend-engineer` (WO-004) |
-| Recorded or neural audio per item | Text-to-speech quality varies by device; some devices have no Chinese voice | `frontend-engineer` + content |
+| Recorded audio for every text (shipped, WO-017) | Text-to-speech quality varied by device, and some had no Chinese voice. New Chinese needs its clip: `scripts/make-audio.py` | `frontend-engineer` |
+| Speaking that listens (shipped, WO-018) | Tones of single syllables are checked; sentences are said from memory and checked by their words. Judging tones in longer words needs a better method or data from learners | `frontend-engineer` |
+| Role-plays (shipped: one in each of units 2, 4, 5, 6 and 7, WO-019) | The learner says one side of a conversation. One per new unit | `lesson-author` + `linguist-reviewer` |
 | Essentials mode (shipped, WO-014, WO-015, WO-016) | The Pareto principle for vocabulary. In SUBTLEX-CH (spoken Mandarin from subtitles), the top 100 words make up 56% of speech, the top 300 make up 70% and the top 1000 make up 81.5%. A separate mode teaches them in frequency order, with one example sentence each and a coverage meter. Extended to rank 1000 in v0.5 (WO-016). Later: use the gaps to choose words for units 8–10 | `lesson-author` + `linguist-reviewer` + `frontend-engineer` |
 | Phrasebook and "show it" (shipped) | Search the whole course; show a phrase full screen to a local | `frontend-engineer` |
-| Dialogue exercise (shipped: 4 lessons) | Short two-person exchanges, pick the missing reply. Add one to every lesson that has a natural exchange | `lesson-author` + `linguist-reviewer` |
+| Dialogue exercise (shipped: every lesson with a natural exchange) | Short two-person exchanges, pick the missing reply. Add one to every lesson that has a natural exchange | `lesson-author` + `linguist-reviewer` |
 | Graded readings (shipped: one per lesson) | Stories and dialogues with only known words, tap for meaning, audio per line, comprehension questions. One per new lesson from now on | `lesson-author` + `linguist-reviewer` |
-| Tone trainer with your voice (shipped: single syllables) | Draws the learner's pitch over the model. Next: the 20 two-syllable tone pairs | `frontend-engineer` |
+| Tone trainer with your voice (shipped: single syllables) | Draws the learner's pitch over the model. Two-syllable tone pairs were tried and are not reliable yet (WO-018) | `frontend-engineer` |
 | FSRS scheduler | More efficient than the SM-2 variant; fewer reviews for the same retention | `frontend-engineer` |
 | Typing pinyin answers (shipped) | Production without multiple choice; in lessons and for mature review cards | `frontend-engineer` |
 | Unit tests (shipped) | Non-beginners pass a unit's test (80% first try) and skip it. Next: a single placement test at onboarding | `curriculum-architect` + engineer |

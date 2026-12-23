@@ -84,6 +84,27 @@ dialogues: [
 - Wrong replies are written by you, not drawn at random, because only a person can tell that a reply does not fit. The test is the reading one: could a careful listener defend another option? An indirect answer can be the right one ("I'm Spanish" to "Are you American?"), but no wrong option may also be a natural reply.
 - A real exchange, not two textbook sentences side by side. The linguist reviewer checks that a native speaker would say this reply to this line.
 
+## Role-plays
+
+The last lesson of a unit may carry one `rolePlay`: a whole conversation in which the learner says one side aloud, seeing only the meaning of each line. It is the closest thing in the app to a real conversation.
+
+```ts
+rolePlay: {
+  scene: { es: 'Estás en un puesto y quieres pagar.', en: 'You are at a stall and want to pay.' },
+  you: 'b',
+  lines: [
+    { speaker: 'a', item: 's-…' },
+    { speaker: 'b', item: 's-…' },
+  ],
+},
+```
+
+- Lines are items, as in lesson dialogues.
+- **[test]** Four to six lines, two or more for each speaker, all taught in this lesson or earlier. The learner never says the same line twice, and at least one of their lines comes from this unit.
+- `scene` gives the situation and who the learner is, so that each line follows from the last without explanation.
+- Prefer sentences the learner would really say. The meaning is the only prompt, so avoid a line whose meaning could be said in another way already taught.
+- The learner's lines should be the useful half: the customer, not the waiter.
+
 ## Graded readings
 
 Short dialogues or stories in `src/content/readings.ts` that let the learner read and hear known words in context. Reading lots of text you almost fully understand is one of the fastest ways to grow vocabulary.

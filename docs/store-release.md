@@ -42,4 +42,4 @@ These change every year, so they are deliberately not written down here as facts
 
 ## Web release
 
-The web version can go live at any time on any static host: upload `dist/`. HTTPS is required for installation, offline support and the microphone.
+The web version is published to GitHub Pages by the `deploy` job in `.github/workflows/check.yml`, after the check passes on `master` (WO-020). Any other static host works too: upload `dist/`. HTTPS is required for installation, offline support and the microphone.

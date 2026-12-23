@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { essentialItems, getItem, getLesson, getUnit, items, itemsUpTo, lessons, loadEssentials, units } from '../content';
 import { strings } from '../i18n/ui';
 import { essentialEntries, isBareParticle, LEARN_BATCH, spokenText } from './essentials';
-import { buildEssentials, buildLesson, buildReview, buildUnitTest, isGraded, pickOptions, UNIT_TEST_WORDS, type Step } from './exercises';
+import { buildEssentials, buildLesson, buildReview, buildUnitTest, isGraded, pickOptions, silenced, UNIT_TEST_WORDS, type Step } from './exercises';
 import { lineText, resolveLine, sentenceTokenPinyin } from './reading';
 import { charSyllables, checkPinyin, isNeutralSyllable, pinyinFits, stripTones, syllables, toneOf, withTone, withoutErhua } from './pinyin';
-import { matchesSpeech, numberToHanzi } from './speechMatch';
+import { equivalents, matchesSpeech, numberToHanzi } from './speechMatch';
 import { DAY, dueCards, newCard, review, strength } from './srs';
 
 await loadEssentials();
@@ -247,6 +247,44 @@ describe('exercise generator', () => {
     const steps = buildReview(cards, learned, { speaking: true, writing: true, rng: seeded(5) });
     expect(steps.length).toBe(12);
     expect(steps.every(isGraded)).toBe(true);
+    // Nothing is asked from memory before its first successful review.
+    expect(steps.some((s) => s.kind === 'speak' && s.recall)).toBe(false);
+  });
+
+  it('asks for known words and sentences aloud from memory', () => {
+    const learned = items.slice(0, 40);
+    const cards = learned.map((i) => ({ ...newCard(i.id, 0), reps: 3 }));
+    const say = (offset: number) => buildReview(cards.slice(offset), learned, { speaking: true, writing: true, rng: seeded(5) }).filter((s) => s.kind === 'speak');
+    expect(say(0).length + say(12).length).toBeGreaterThan(0);
+    expect([...say(0), ...say(12)].every((s) => s.kind === 'speak' && s.recall)).toBe(true);
+    expect(buildReview(cards, learned, { speaking: false, writing: true, rng: seeded(5) }).some((s) => s.kind === 'speak')).toBe(false);
+  });
+
+  it('keeps the reviews of a learner who cannot speak now, in writing', () => {
+    const [word] = items;
+    const recall: Step = { key: 'a', kind: 'speak', item: word, recall: true };
+    const aloud: Step = { key: 'b', kind: 'speak', item: word, recall: false };
+    const talk = buildLesson(lessons.find((l) => l.rolePlay)!, { speaking: true, writing: true, rng: seeded(1) }).find((s) => s.kind === 'roleplay')!;
+    const out = silenced([recall, aloud, talk], items);
+    expect(out.map((s) => s.kind)).toEqual(['choose']);
+    expect(out[0].kind === 'choose' && out[0].item).toBe(word);
+  });
+
+  it('ends a unit with its role-play, only when speaking is on', () => {
+    for (const lesson of lessons.filter((l) => l.rolePlay)) {
+      const on = buildLesson(lesson, { speaking: true, writing: true, rng: seeded(2) });
+      expect(on[on.length - 1].kind).toBe('roleplay');
+      expect(buildLesson(lesson, { speaking: false, writing: true, rng: seeded(2) }).some((s) => s.kind === 'roleplay')).toBe(false);
+    }
+  });
+});
+
+describe('spoken word order', () => {
+  it('takes a time word before or after the subject', () => {
+    const item = getItem('s-mingtian-women-qu-chi-fan');
+    expect(equivalents(item).some((h) => matchesSpeech(h, ['我们明天去吃饭']))).toBe(true);
+    expect(equivalents(item).some((h) => matchesSpeech(h, ['去吃饭我们明天']))).toBe(false);
+    expect(equivalents(getItem('s-wo-yao-zhege'))).toHaveLength(1);
   });
 });
 

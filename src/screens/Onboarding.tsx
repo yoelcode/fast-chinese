@@ -3,6 +3,7 @@ import type { Lang } from '../content';
 import { translate, type StringKey } from '../i18n/ui';
 import { finishOnboarding, updateSettings, useStore } from '../state/store';
 import { IconCheck } from '../ui/icons';
+import { InstallHint } from '../ui/InstallHint';
 
 const GOALS: { xp: number; minutes: number; label: StringKey }[] = [
   { xp: 15, minutes: 5, label: 'goalCasual' },
@@ -25,6 +26,8 @@ export function Onboarding() {
         </div>
         <h1 className="onboarding-title">{t('obTitle')}</h1>
         <p className="lead">{t('obLead')}</p>
+
+        <InstallHint t={t} />
 
         <ul className="points">
           {(['obPoint1', 'obPoint2', 'obPoint3'] as const).map((k) => (

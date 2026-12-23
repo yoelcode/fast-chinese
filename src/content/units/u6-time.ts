@@ -325,6 +325,14 @@ export const items: Item[] = [
     tokens: ['明天', '是', '我', '生日'],
     meaning: { es: '¡Mañana es mi cumpleaños!', en: "Tomorrow is my birthday!" },
   },
+  {
+    id: 's-mingtian-women-qu-chi-fan',
+    hanzi: '明天我们去吃饭！',
+    pinyin: 'míng tiān wǒ men qù chī fàn',
+    kind: 'sentence',
+    tokens: ['明天', '我们', '去', '吃', '饭'],
+    meaning: { es: '¡Mañana vamos a comer!', en: "Let's go eat tomorrow!" },
+  },
 ];
 
 export const lessons: Lesson[] = [
@@ -404,6 +412,21 @@ export const lessons: Lesson[] = [
     write: ['点', '分', '半'],
     toneDrills: 3,
     unlocks: 'h-su-song',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-xianzai-ji-dian' },
+          { speaker: 'b', item: 's-xianzai-san-dian-ban', gap: { wrong: ['s-wo-mingtian-qu-zhongguo', 's-wo-meiyou-xianjin'] } },
+        ],
+      },
+      {
+        lines: [
+          { speaker: 'a', item: 's-xianzai-ji-dian' },
+          { speaker: 'b', item: 's-cha-wu-fen-ba-dian', gap: { wrong: ['s-yigong-duoshao-qian', 's-wo-wanshang-bu-he-cha'] } },
+          { speaker: 'a', item: 'xiexie' },
+        ],
+      },
+    ],
   },
   {
     id: 'l-dates',
@@ -439,6 +462,7 @@ export const lessons: Lesson[] = [
       's-jintian-xingqi-wu',
       's-ni-shengri-ji-yue-ji-hao',
       's-mingtian-shi-wo-shengri',
+      's-mingtian-women-qu-chi-fan',
     ],
     write: ['年', '号', '生'],
     toneDrills: 2,
@@ -451,6 +475,21 @@ export const lessons: Lesson[] = [
         ],
       },
     ],
+    rolePlay: {
+      scene: {
+        es: 'Estás en la biblioteca con un amigo chino y te has quedado sin batería en el móvil. Se acerca tu cumpleaños y te gustaría celebrarlo con él.',
+        en: 'You are at the library with a Chinese friend and your phone has died. Your birthday is coming up and you would like to celebrate with him.',
+      },
+      you: 'b',
+      lines: [
+        { speaker: 'b', item: 's-xianzai-ji-dian' },
+        { speaker: 'a', item: 's-cha-wu-fen-ba-dian' },
+        { speaker: 'b', item: 's-ni-xianzai-mang-ma' },
+        { speaker: 'a', item: 's-jintian-wo-hen-mang' },
+        { speaker: 'b', item: 's-mingtian-shi-wo-shengri' },
+        { speaker: 'a', item: 's-mingtian-women-qu-chi-fan' },
+      ],
+    },
   },
 ];
 

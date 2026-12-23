@@ -7,11 +7,13 @@ import pkg from './package.json' with { type: 'json' };
 // web host, inside a Capacitor shell (App Store / Play Store) and from a subfolder.
 export default defineConfig({
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __BUILT_AT__: JSON.stringify(new Date().toISOString()) },
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // A new version waits until the learner accepts it: see src/engine/update.ts.
+      registerType: 'prompt',
+      injectRegister: null,
       includeAssets: ['icons/*.png', 'icons/*.svg', 'hanzi/*.json'],
       manifest: {
         name: 'Fast Chinese',
@@ -31,7 +33,18 @@ export default defineConfig({
         ],
       },
       workbox: {
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,json,woff2}'],
+        // About 1,950 voice clips: too many to install up front. Each one is kept
+        // the first time it is heard (or preloaded by a session) and works offline after.
+        runtimeCaching: [
+          {
+            urlPattern: /\/audio\/[0-9a-f]+\.mp3/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'voice', expiration: { maxEntries: 2500 }, cacheableResponse: { statuses: [200] }, rangeRequests: true },
+          },
+        ],
       },
     }),
   ],

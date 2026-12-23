@@ -5,7 +5,7 @@
  * sentence building → writing → a dialogue → speaking.
  */
 import { essentialItems, getItem, getLesson, hanziChars, items, itemsUpTo, lessonItems, type Item, type Lesson, type Tip, type Unit } from '../content';
-import type { Dialogue } from '../content/types';
+import type { Dialogue, L10n } from '../content/types';
 import { exampleFor, isBareParticle } from './essentials';
 import { charSyllables, syllables, toneOf, withoutErhua } from './pinyin';
 import type { Card } from './srs';
@@ -32,10 +32,16 @@ export type Step = { key: string } & (
   | { kind: 'tone'; item: Item }
   | { kind: 'build'; item: Item; tiles: string[] }
   | { kind: 'write'; item: Item; char: string; pinyin: string }
-  | { kind: 'speak'; item: Item }
+  /**
+   * Say it aloud. `recall`: only the meaning is shown and the learner says the
+   * Chinese from memory; otherwise they read it and copy the melody.
+   */
+  | { kind: 'speak'; item: Item; recall: boolean }
   /** Type the pinyin of a word you see and hear. */
   | { kind: 'type'; item: Item }
   | { kind: 'match'; items: Item[] }
+  /** A whole conversation: the learner says the lines of `you` from their meaning. */
+  | { kind: 'roleplay'; scene: L10n; you: 'a' | 'b'; lines: DialogueTurn[] }
   /**
    * Lines play one by one; at `gap` the learner picks the reply among `options`.
    * `item` is the right reply, so the review scheduler and feedback treat it like any answer.
@@ -47,7 +53,7 @@ export type StepKind = Step['kind'];
 
 /** Steps that are answered right or wrong (and re-queued when wrong). */
 export function isGraded(step: Step): boolean {
-  return step.kind !== 'tip' && step.kind !== 'teach';
+  return step.kind !== 'tip' && step.kind !== 'teach' && step.kind !== 'roleplay';
 }
 
 export interface BuildOptions {
@@ -254,9 +260,14 @@ export function buildLesson(lesson: Lesson, opts: BuildOptions): Step[] {
         words.filter((w) => w.hanzi.length >= 2),
         rng,
       ).slice(0, 1),
+      // One syllable on its own: the melody of a single tone, checked by its pitch.
+      ...shuffle(words.filter(isSingleToned), rng).slice(0, 1),
     ];
-    if (speakTargets.length === 0 && words.length > 0) speakTargets.push(shuffle(words, rng)[0]);
-    for (const item of speakTargets) steps.push({ key: key('speak'), kind: 'speak', item });
+    for (const item of speakTargets) steps.push({ key: key('speak'), kind: 'speak', item, recall: false });
+    if (lesson.rolePlay) {
+      const { scene, you, lines } = lesson.rolePlay;
+      steps.push({ key: key('roleplay'), kind: 'roleplay', scene, you, lines: lines.map((l) => ({ speaker: l.speaker, item: getItem(l.item) })) });
+    }
   }
 
   const dialogues = lesson.dialogues ?? [];
@@ -367,8 +378,8 @@ export function buildReview(cards: Card[], learned: Item[], opts: BuildOptions):
     if (item.kind === 'sentence') {
       if (i % 2 === 0 && item.tokens) {
         steps.push({ key: key('build'), kind: 'build', item, tiles: buildTiles(item, learned, rng) });
-      } else if (opts.speaking && i % 3 === 0) {
-        steps.push({ key: key('speak'), kind: 'speak', item });
+      } else if (opts.speaking && (i % 3 === 0 || card.reps >= 2)) {
+        steps.push({ key: key('speak'), kind: 'speak', item, recall: card.reps >= 2 });
       } else {
         steps.push({ key: key('choose'), kind: 'choose', item, mode: 'listen', hint: false, options: pickOptions(item, near, learned, 'listen', rng) });
       }
@@ -383,12 +394,31 @@ export function buildReview(cards: Card[], learned: Item[], opts: BuildOptions):
       steps.push({ key: key('type'), kind: 'type', item });
       return;
     }
+    // …or said from memory: what a conversation asks for.
+    if (opts.speaking && card.reps >= 2 && i % 5 === 4 && !isBareParticle(item)) {
+      steps.push({ key: key('speak'), kind: 'speak', item, recall: true });
+      return;
+    }
     // Young cards get recognition, mature cards get the harder recall.
     const mode = modeFor(item, card.reps <= 1 ? (i % 2 === 0 ? 'read' : 'listen') : i % 2 === 0 ? 'recall' : 'listen-hanzi');
     steps.push({ key: key('choose'), kind: 'choose', item, mode, hint: card.reps <= 1, options: pickOptions(item, near, learned, mode, rng) });
   });
 
   return steps;
+}
+
+/**
+ * The rest of a session for a learner who cannot speak right now. Words to say
+ * from memory are asked in writing instead, so their review is not lost.
+ */
+export function silenced(steps: Step[], pool: Item[], rng: Rng = Math.random): Step[] {
+  return steps.flatMap((step): Step[] => {
+    if (step.kind === 'roleplay') return [];
+    if (step.kind !== 'speak') return [step];
+    if (!step.recall) return [];
+    const { item } = step;
+    return [{ key: step.key, kind: 'choose', item, mode: 'recall', hint: false, options: pickOptions(item, pool, items, 'recall', rng) }];
+  });
 }
 
 export const UNIT_TEST_WORDS = 10;

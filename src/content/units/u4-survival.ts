@@ -117,6 +117,14 @@ export const items: Item[] = [
     tokens: ['我', '要', '喝', '茶'],
     meaning: { es: 'Quiero beber té.', en: 'I want to drink tea.' },
   },
+  {
+    id: 's-ni-yao-zhege-ma',
+    hanzi: '你要这个吗？',
+    pinyin: 'nǐ yào zhè ge ma',
+    kind: 'sentence',
+    tokens: ['你', '要', '这个', '吗'],
+    meaning: { es: '¿Quieres esto?', en: 'Do you want this one?' },
+  },
 
   // ── l-help ───────────────────────────────────────────────
   {
@@ -328,6 +336,14 @@ export const items: Item[] = [
     tokens: ['没问题', '我', '帮', '你'],
     meaning: { es: '¡No hay problema, te ayudo!', en: "No problem, I'll help you!" },
   },
+  {
+    id: 's-ni-yao-he-cha-ma',
+    hanzi: '你要喝茶吗？',
+    pinyin: 'nǐ yào hē chá ma',
+    kind: 'sentence',
+    tokens: ['你', '要', '喝', '茶', '吗'],
+    meaning: { es: '¿Quieres beber té?', en: 'Do you want to drink some tea?' },
+  },
 ];
 
 export const lessons: Lesson[] = [
@@ -365,9 +381,25 @@ export const lessons: Lesson[] = [
       's-zhege-duoshao-qian',
       's-wo-meiyou-qian',
       's-wo-yao-he-cha',
+      's-ni-yao-zhege-ma',
     ],
     write: ['有', '个'],
     unlocks: 'h-ming',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-ni-yao-zhege-ma' },
+          { speaker: 'b', item: 's-zhege-duoshao-qian', gap: { wrong: ['s-ta-shi-wo-mama', 's-ta-ye-shi-zhongguo-ren'] } },
+        ],
+      },
+      {
+        lines: [
+          { speaker: 'a', item: 's-zhege-duoshao-qian' },
+          { speaker: 'b', item: 's-35' },
+          { speaker: 'a', item: 's-wo-yao-zhege', gap: { wrong: ['s-ni-hao-ma', 's-ta-shi-wo-baba'] } },
+        ],
+      },
+    ],
   },
   {
     id: 'l-help',
@@ -407,6 +439,14 @@ export const lessons: Lesson[] = [
     write: ['中', '文', '不'],
     toneDrills: 3,
     unlocks: 'h-pinyin',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-ni-hui-shuo-zhongwen-ma' },
+          { speaker: 'b', item: 's-wo-hui-shuo-yidian-zhongwen', gap: { wrong: ['s-wo-meiyou-qian', 's-wo-yao-zhege'] } },
+        ],
+      },
+    ],
   },
   {
     id: 'l-yes-no',
@@ -450,10 +490,40 @@ export const lessons: Lesson[] = [
       's-keyi-ma',
       's-wo-bu-zhidao',
       's-meiwenti-wo-bang-ni',
+      's-ni-yao-he-cha-ma',
     ],
     write: ['对', '可', '知'],
     toneDrills: 2,
     unlocks: 'h-wall',
+    dialogues: [
+      {
+        lines: [
+          { speaker: 'a', item: 's-qing-bang-wo' },
+          { speaker: 'b', item: 's-meiwenti-wo-bang-ni', gap: { wrong: ['s-dui-wo-shi-xibanya-ren', 's-wo-yao-he-cha'] } },
+        ],
+      },
+      {
+        lines: [
+          { speaker: 'a', item: 's-keyi-ma' },
+          { speaker: 'b', item: 'xing', gap: { wrong: ['nihao', 's-dui-wo-shi-xibanya-ren'] } },
+        ],
+      },
+    ],
+    rolePlay: {
+      scene: {
+        es: 'Estás en un mercado de Pekín y te gusta algo de un puesto. La vendedora te habla.',
+        en: 'You are at a market in Beijing and something on a stall catches your eye. The seller talks to you.',
+      },
+      you: 'b',
+      lines: [
+        { speaker: 'a', item: 's-ni-hui-shuo-zhongwen-ma' },
+        { speaker: 'b', item: 's-wo-hui-shuo-yidian-zhongwen' },
+        { speaker: 'a', item: 's-ni-yao-zhege-ma' },
+        { speaker: 'b', item: 's-zhege-duoshao-qian' },
+        { speaker: 'a', item: 's-35' },
+        { speaker: 'b', item: 's-wo-yao-zhege' },
+      ],
+    },
   },
 ];
 

@@ -15,7 +15,9 @@
 | **Comprehensible sentences** | Every sentence is built only from words already taught, so it is always understandable. | Enforced by `content.test.ts` |
 | **Generation** | Building a sentence yourself, even imperfectly, beats being shown it. | `BuildStep` |
 | **Meaning from context** | A phrase heard as the reply in a real exchange is tied to *when* it is said, not just to its translation. The bridge from knowing words to following a conversation. It also applies **Chunks** and **Active recall**: the learner retrieves the whole reply after hearing the exchange so far. | `DialogueStep`, `dialogues` on a lesson; one per lesson session, never in reviews or unit tests |
-| **Shadowing** | Saying the word aloud right after hearing it fixes pronunciation and tone. | `SpeakStep`, audio after every answer |
+| **Shadowing** | Saying the word aloud right after hearing it fixes pronunciation and tone. Every lesson checks one lone syllable by its pitch, so a wrong tone is noticed; anything longer is checked by its words only, and the screen says so. | `SpeakStep`, `pitch.ts`, audio after every answer |
+| **Speaking from memory** | In a conversation nobody shows you the sentence. Seeing only the meaning and saying the Chinese is the recall that speaking needs. | `SpeakStep` with `recall`, in reviews of words already remembered once |
+| **Rehearsal** | A whole exchange said out loud, one side each, before doing it for real. | `RolePlayStep`, `rolePlay` on the last lesson of a unit |
 | **Motor memory** | Writing a character in stroke order makes its shape stick. | `WriteStep`, `StrokeBox` |
 | **Components over strokes** | Characters are combinations of a few hundred recurring parts. Teach the parts and their stories. | Lesson `l-pictures`, item notes, pictograph art |
 | **Native-language leverage** | Start from what the learner's own language already gives them. | See below |

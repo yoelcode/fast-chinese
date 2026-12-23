@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { getLesson, lessonItems, readingsAfter, units, type Lesson } from '../content';
 import { primeSpeech } from '../engine/speech';
 import { dueCards } from '../engine/srs';
+import { applyUpdate, useUpdateReady } from '../engine/update';
 import { useT } from '../i18n/ui';
 import { currentStreak, isLessonUnlocked, isReadingUnlocked, nextLessonId, todayXp, useStore } from '../state/store';
-import { IconBook, IconCheck, IconFlame, IconLock, IconReview, IconStar } from '../ui/icons';
+import { IconBook, IconCheck, IconDownload, IconFlame, IconLock, IconReview, IconStar } from '../ui/icons';
 import { Sheet } from '../ui/Sheet';
 import { Word, Zh } from '../ui/Word';
 
@@ -50,6 +51,7 @@ export function Home({ onStartLesson, onStartReview, onStartReading, onStartTest
   const { t, l } = useT();
   const state = useStore();
   const [open, setOpen] = useState<Lesson | null>(null);
+  const updateReady = useUpdateReady();
   const [lockedHint, setLockedHint] = useState<string | null>(null);
 
   const streak = currentStreak(state);
@@ -95,6 +97,14 @@ export function Home({ onStartLesson, onStartReview, onStartReading, onStartTest
           {streak}
         </span>
       </header>
+
+      {updateReady && (
+        <button type="button" className="card review-cta update-cta" onClick={applyUpdate}>
+          <IconDownload size={22} />
+          <span>{t('updateReady')}</span>
+          <span className="review-cta-arrow">{t('updateApply')}</span>
+        </button>
+      )}
 
       <section className="card today">
         <GoalRing value={xp} goal={goal} />
