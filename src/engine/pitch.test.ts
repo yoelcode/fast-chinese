@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { analyseSyllable, classifyContour, cleanContour, detectPitch, passesFor, pitchTrack, type Tone } from './pitch';
+import { estimateFrom, knownVoice, rememberVoice, usualPitch } from './voiceRange';
 
 const RATE = 16000;
 
@@ -73,7 +74,8 @@ describe('tone recognition', () => {
   it('gives the benefit of the doubt, but not to another tone', () => {
     const fall = analyseSyllable(syllable(lerp([270, 245, 200, 160, 135])), RATE).guess!;
     expect(passesFor(fall, 4)).toBe(true);
-    for (const tone of [1, 2, 3] as Tone[]) expect(passesFor(fall, tone)).toBe(false);
+    // Not knowing the voice, a small fall may also be a low third tone (see below).
+    for (const tone of [1, 2] as Tone[]) expect(passesFor(fall, tone)).toBe(false);
     // Close between a level and a rising voice: either passes.
     expect(passesFor({ tone: 1, scores: { 1: 3, 2: 4.5, 3: 9, 4: 9 } }, 2)).toBe(true);
   });
@@ -85,5 +87,59 @@ describe('tone recognition', () => {
   it('needs enough voice to judge', () => {
     expect(cleanContour([null, 200, null, null, null, null, 201, null])).toEqual([]);
     expect(classifyContour([])).toBeNull();
+  });
+
+  // Each of these is a right tone that an earlier version called wrong.
+  it.each<[string, Tone, number[], number]>([
+    ['a third tone that stays down', 3, [165, 135, 118, 112, 110, 110], 0.45],
+    ['a third tone that bounces far', 3, [128, 108, 96, 92, 95, 112, 140, 158, 160], 0.8],
+    ['a third tone in a deep voice', 3, [84, 66, 55, 50, 52, 66, 84], 0.7],
+    ['a second tone with a wide rise', 2, [125, 122, 124, 140, 175, 220, 240], 0.55],
+    ['a fourth tone that falls fast', 4, [280, 270, 240, 180, 125], 0.2],
+    ['a first tone that sinks a little', 1, [214, 212, 208, 204, 200], 0.6],
+  ])('accepts %s', (_, tone, points, seconds) => {
+    expect(passesFor(analyseSyllable(syllable(lerp(points), seconds, 48000), 48000).guess!, tone)).toBe(true);
+  });
+
+  it('tells a low third tone from a fourth by height, once it knows the voice', () => {
+    const usual = 12 * Math.log2(2); // 200 Hz
+    const low = analyseSyllable(syllable(lerp([165, 135, 118, 112, 110, 110]), 0.45), RATE, usual).guess!;
+    expect([passesFor(low, 3), passesFor(low, 4)]).toEqual([true, false]);
+    const high = analyseSyllable(syllable(lerp([290, 280, 240, 190, 150]), 0.35), RATE, usual).guess!;
+    expect([passesFor(high, 3), passesFor(high, 4)]).toEqual([false, true]);
+  });
+
+  it('only learns the voice from a tone whose shape leaves no doubt', () => {
+    const heard = (points: number[], seconds = 0.6) => analyseSyllable(syllable(lerp(points), seconds), RATE).guess!.clear;
+    expect(heard([210, 210, 209, 210])).toBe(1);
+    expect(heard([170, 165, 185, 215, 250])).toBe(2);
+    expect(heard([190, 150, 128, 150, 205])).toBe(3);
+    expect(heard([260, 230, 205, 185, 170])).toBeUndefined();
+  });
+
+  it('leaves out an overtone that appears after the voice', () => {
+    const track = [...Array(20).fill(250), ...Array(6).fill(null), ...Array(12).fill(495)];
+    expect(cleanContour(track)).toHaveLength(20);
+  });
+});
+
+describe('the usual pitch of a voice', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is not trusted until there are a few attempts, and one wrong tone does not move it', () => {
+    const right = ([1, 2, 3, 4] as Tone[]).map((tone) => estimateFrom({ 1: 14.4, 2: 9, 3: 5.8, 4: 13.6 }[tone], tone));
+    expect(usualPitch(right.slice(0, 3))).toBeNull();
+    expect(usualPitch(right)).toBeCloseTo(12);
+    expect(usualPitch([...right, estimateFrom(5.8, 1)])).toBeCloseTo(12);
+  });
+
+  it('is remembered on the device, and survives broken storage', () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
+    for (let i = 0; i < 40; i++) rememberVoice(14.4, 1);
+    expect(knownVoice()).toBeCloseTo(12);
+    expect(JSON.parse([...store.values()][0])).toHaveLength(15);
+    store.set([...store.keys()][0], '{broken');
+    expect(knownVoice()).toBeNull();
   });
 });

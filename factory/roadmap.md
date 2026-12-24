@@ -42,7 +42,7 @@ History cards still to write (one per new lesson), in rough order: the Great Can
 | Phrasebook and "show it" (shipped) | Search the whole course; show a phrase full screen to a local | `frontend-engineer` |
 | Dialogue exercise (shipped: every lesson with a natural exchange) | Short two-person exchanges, pick the missing reply. Add one to every lesson that has a natural exchange | `lesson-author` + `linguist-reviewer` |
 | Graded readings (shipped: one per lesson) | Stories and dialogues with only known words, tap for meaning, audio per line, comprehension questions. One per new lesson from now on | `lesson-author` + `linguist-reviewer` |
-| Tone trainer with your voice (shipped: single syllables) | Draws the learner's pitch over the model. Two-syllable tone pairs were tried and are not reliable yet (WO-018) | `frontend-engineer` |
+| Tone trainer with your voice (shipped: single syllables) | Draws the learner's pitch over the model. Made fair to other voices, deep ones and quiet phones in WO-021. Two-syllable tone pairs were tried and are not reliable yet (WO-018) | `frontend-engineer` |
 | FSRS scheduler | More efficient than the SM-2 variant; fewer reviews for the same retention | `frontend-engineer` |
 | Typing pinyin answers (shipped) | Production without multiple choice; in lessons and for mature review cards | `frontend-engineer` |
 | Unit tests (shipped) | Non-beginners pass a unit's test (80% first try) and skip it. Next: a single placement test at onboarding | `curriculum-architect` + engineer |

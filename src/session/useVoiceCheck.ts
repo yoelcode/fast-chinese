@@ -5,6 +5,7 @@ import { syllables, toneOf } from '../engine/pinyin';
 import { analyseSyllable, passesFor, type Tone } from '../engine/pitch';
 import { canRecognize, listen, stopSpeaking, type ListenError } from '../engine/speech';
 import { equivalents, matchesSpeech } from '../engine/speechMatch';
+import { knownVoice, rememberVoice } from '../engine/voiceRange';
 import type { StringKey } from '../i18n/ui';
 
 /**
@@ -101,13 +102,14 @@ export function useVoiceCheck(item: Item, wantMelody: boolean, locked: boolean, 
       s.result.then(
         ({ samples, sampleRate }) => {
           if (stale()) return;
-          const { contour, guess } = analyseSyllable(samples, sampleRate);
+          const { contour, guess, middle } = analyseSyllable(samples, sampleRate, knownVoice());
           if (!guess) {
             setNotice('trainerNoVoice');
             setPhase('missed');
             return;
           }
           const target = toneOf(item.pinyin) as Tone;
+          if (middle !== null && guess.clear) rememberVoice(middle, guess.clear);
           const good = passesFor(guess, target);
           setMelody({ target, contour, heard: good ? null : guess.tone });
           setPhase(good ? 'idle' : 'missed');

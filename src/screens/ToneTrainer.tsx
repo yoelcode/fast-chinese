@@ -7,6 +7,7 @@ import { toneOf } from '../engine/pinyin';
 import { analyseSyllable, passesFor, type Tone, type ToneGuess } from '../engine/pitch';
 import { sfx } from '../engine/sfx';
 import { stopSpeaking } from '../engine/speech';
+import { knownVoice, rememberVoice } from '../engine/voiceRange';
 import { useT } from '../i18n/ui';
 import { awardPracticeXp, useStore } from '../state/store';
 import { AudioButton } from '../ui/audio';
@@ -78,7 +79,8 @@ export function ToneTrainer({ onExit }: { onExit: () => void }) {
     session.current = s;
     try {
       const rec = await s.result;
-      const { contour, guess } = analyseSyllable(rec.samples, rec.sampleRate);
+      const { contour, guess, middle } = analyseSyllable(rec.samples, rec.sampleRate, knownVoice());
+      if (middle !== null && guess?.clear) rememberVoice(middle, guess.clear);
       setAttempt({ contour, guess });
       if (guess) {
         const right = passesFor(guess, target);

@@ -41,6 +41,8 @@ Judging the tones of whole sentences. A list of role-plays outside their lesson.
 
 ## Result
 
+> The tone figures below did not hold for other speakers: see WO-021.
+
 **The tone check that shipped before was wrong too often.** On 386 native syllables the old `pitch.ts` recognised 254. It was compared with textbook shapes, and lost the voice in creaky third tones. The new one follows the smoothest pitch through the whole recording and compares it with how two native speakers really say each tone. The Tone Trainer uses it too.
 
 | Lone syllables, native speakers | Right word accepted | Wrong tone caught |

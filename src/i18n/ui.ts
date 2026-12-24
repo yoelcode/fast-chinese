@@ -293,8 +293,8 @@ export const strings = {
     en: 'Your voice dropped before it rose. Rise from the start, like a surprised "Yes?".',
   },
   trainerHint3: {
-    es: 'Baja hasta tu voz más grave y deja que rebote al final: «Bueeeno…».',
-    en: 'Drop to your lowest voice and let it bounce up at the end, like a doubtful "Well…".',
+    es: 'Baja enseguida a tu voz más grave. Al final puede quedarse ahí o rebotar, como en «Bueeeno…».',
+    en: 'Drop to your lowest voice at once. At the end it can stay there or bounce up, like a doubtful "Well…".',
   },
   trainerHint4: {
     es: 'Empieza alto y cae en seco, como un «¡No!» rotundo.',
